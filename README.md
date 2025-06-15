@@ -49,43 +49,65 @@ The CI pipeline will run tests on every commit for all feature branches. If any 
 - **Push early & often**: Commit and push frequently—even small, incremental changes help surface issues quickly.  
 - Tiny commits are fine (and encouraged); they keep the pipeline green and make reviews smoother.
 
-
-
-<details><summary>Click show diagram</summary>
-
 ### CI Workflow
 
 ```mermaid
-flowchart TD
-  A[Create feature branch] --> B[Work on feature]
-  B --> C[Make a commit]
-  C --> D[Push commit to remote feature branch]
-  D --> E[Automated tests run]
-  E --> F{Feature complete?}
-  F -- No --> B
-  F -- Yes --> G[Open Merge Request to `main`]
-  G --> H[Code review by approver]
-  H --> I{Approved?}
-  I -- No --> X[Fix issues based on approver comments]
-  X --> G
-  I -- Yes --> J[Merge into `main`]
-  J --> K[Web-driver & CI tests]
-  K --> L{Did all tests pass?}
-  L -- Yes --> M{Manual trigger}
-  M --> N[New version deployed to production]
-  L -- No --> O[Test failure: deployment blocked]
-  O --> P[Create bugfix branch off `main`]
-  P --> Q[Work on bugfix]
-  Q --> R[Make a commit]
-  R --> S[Push & Automated tests run]
-  S --> T{Did bugfix tests pass?}
-  T -- No --> Q
-  T -- Yes --> U[Merge bugfix into `main`]
-  U --> M
+flowchart TB
+ subgraph FeatureBranch["Feature Branches"]
+        B["Work on feature / bugfix"]
+        A["Developer"]
+        C["Push commits"]
+        D["Unit Tests, Lint, Coverage"]
+        E["Open MR to main"]
+        F["Re-run tests on MR"]
+        G{"All tests pass?"}
+        H["Code review & approval"]
+        I{"Approved?"}
+        J["Merge into main"]
+  end
+ subgraph Preprod["Main → Preprod"]
+        K["Build & tag image: CI_REGISTRY_IMAGE:preprod-SHA"]
+        L["Push image to GitLab Registry"]
+        M["Run E2E tests on preprod image"]
+        N["Deploy to shared staging environment"]
+  end
+ subgraph ReleasePrep["Weekly Sprint Review"]
+        O{"Ready to release?"}
+        Hotfix["Hotfix"]
+        Q["Manual promote-to-prod MR"]
+  end
+ subgraph Production["Production"]
+        R["Smoke tests on prod MR"]
+        S["Merge into production"]
+        T["Tag image: CI_REGISTRY_IMAGE:prod-CI_COMMIT_TAG"]
+        U["Push prod image to registry"]
+        V["Deploy to production - Blue/Green behind NGINX"]
+  end
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G -- No --> B
+    G -- Yes --> H
+    H --> I
+    I -- No --> B
+    I -- Yes --> J
+    J --> K
+    K --> L
+    L --> M
+    M --> N
+    N --> O
+    O -- No --> Hotfix
+    Hotfix --> O
+    O -- Yes --> Q
+    Q --> R
+    R --> S
+    S --> T
+    T --> U
+    U --> V
   ```
-
-</details>
-
 
 ### Step by step
 
@@ -96,10 +118,15 @@ flowchart TD
 5. Automated tests run against every commit
 6. Once your feature is ready, open a Merge Request into main
 7. Approver reviews the code
-8. When approved, merge into main gets triggered, which also triggers web-driver & CI tests
-9. After passing automated checks, someone will have to manually approve the code to be deployed into production environment to make sure that the app **NEVER** breaks 
-10. ``realistically something will probably break anyway ˙◠˙``
-11. New code is now deployed to the production environment
+8. When approved, the merge triggers a new docker image to be built with a 'preprod' tag & deploys to a staging environment, web driver tests are then run on this.
+10. The docker image is saved to the container registry
+11. After passing automated checks, will have to manually approve the code to be deployed into production branch during our weekly sprint review to make sure that the app **NEVER** breaks
+
+12. **realistically something will probably break anyway ˙◠˙**
+13. The merge triggers another docker image to be built - this time it gets tagged with 'release' so that we can easily refer back to it if we need to rollback the release
+14. This image is also saved to the registry
+15. The image is deployed to the production server 
+14. `The new version of the app is now live`
 
 ## 📋 Guidelines / Best Practices
 
@@ -113,13 +140,15 @@ To make sure that the CI rules get triggered, name your branches using this patt
 
   - `feature` - This tag is for all the feature branches, it will just act as a trigger for automated testing etc.
 
-  - `bugfix` - This is basically the same thing as the feature tag, but for small things like spelling mistakes and stuff like that.
+  - `bugfix` - This has the same rules as the `feature` tag, but it's for small things like spelling mistakes and stuff like that.
 
-  - `hotfix` - This tag will specifically be reserved for when something is broken on main and needs an urgent fix before the new version can be deployed.
+  - `hotfix` - This tag will specifically be reserved for when something has broken the production branch and needs an urgent fix.
+
+    > ***The `hotfix` tag will bypass the main branch rules and all checks. It will only be used in extreme circumstances like if we break something 5 minutes before a demo***  
 
 - `<description>`: A short description of what the code does or changes, all lowercase, separated by hyphens. (e.g. `add-login-page`)
 
-**Examples**  
+**Examples**
 - `feature/add-login-page`
 - `bugfix/fix-typo-on-home`
 - `hotfix/putting-out-the-fire-in-the-server-room`
