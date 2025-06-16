@@ -39,6 +39,54 @@ With this enabled, saving any file will automatically format it according to you
 4. Enable **Allow auto-make to start even if application is currently running**  
 5. Click **Apply**  
 
+## 🏠 Local Development
+
+> This section will be updated once we have fully set up the project, this is just an example of how this will work for now.
+
+We run the Spring Boot app locally like everyone is used to, but use docker containers to act as the database and any other dependencies so we don't have to connect to the real ones. This just means that everyone will have everything running on their local machines without having to install any dependencies themselves.
+
+### Prerequisites
+
+- Docker & Docker Compose installed on your local machine
+
+#### 1. Where to find the setup files:
+***This part hasn't been done yet so don't worry for now***
+
+[link to a infra repo?]()
+
+#### 2. Run the dependencies
+
+The docker compose file has not been created yet, but once it has this will just be a case of running the command 
+
+> `docker-compose -f docker-compose-dev.yml up -d`
+
+this will start the database container and any other dependencies that we need to run the app locally.
+
+#### 3. Run the app
+
+just run the app like normal. There will be profiles set up in the spring boot project that will automatically switch to the dev profile when you're working locally so there will be no need to set up the database connection and stuff like that.
+
+#### 4. Tear down the containers
+
+When you're done working for the day run this command to stop the containers from running until your next coding session:
+
+> `docker-compose -f docker-compose.dev.yml down`
+
+
+### Changes to the Database Structure
+
+If there has been changes made to the database structure by you, or any changes that you're pulling from main then you will need to run this command:
+
+> `docker-compose -f docker-compose.dev.yml down -v`
+
+This will stop the container from running and delete the volumes so that the database can be re-initialised.
+
+then you can re-run:
+
+> `docker-compose -f docker-compose-dev.yml up -d`
+
+to start up the new version of the database.
+
 
 ## 🤖 Pipeline Info
 
