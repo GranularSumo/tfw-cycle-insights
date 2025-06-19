@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload an Image</title>
+    <script src="./js/image-upload.js" defer></script>
+    <link rel="stylesheet" href="./css/Image-upload.css">
+</head>
+<body>
+<form>
+    <label for="image"><h3>Upload an Image</h3></label>
+    <input type="file" name="image" id="image" accept="image/png, image/jpeg"/>
+    <button type="submit" id="submit-button">Submit</button>
+</form>
+
+<div id="drop-zone-container">
+    <div id="drop-zone">
+        <p>Drop a <strong>PNG</strong> or <strong>JPEG</strong> in this box</p>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#drop-zone-container {
+    background: rgba(159, 203, 218, 0.49);
+    padding: 5px;
+    width: 50vw;
+    border-radius: 10px;
+}
+
+#drop-zone {
+    border: 2px dashed rgba(88, 119, 129, 0.48);
+    border-radius: 10px;
+    height: 50vh;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.is-dragover {
+    background-color: white;
+}
+
+form {
+    padding: 2em;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: 1em;
+}
