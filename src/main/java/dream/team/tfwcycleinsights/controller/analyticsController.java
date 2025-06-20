@@ -16,10 +16,10 @@ public class analyticsController {
         this.analyticsService = analyticsService;
     }
 
-    @GetMapping("/chart")
+    @GetMapping("/analytics")
     public String showChart(Model model) {
         List<chartData> displayData = analyticsService.generateMockData("example");
-        model.addAttribute("graphData", displayData);
+        model.addAttribute("displayData", displayData);
         model.addAttribute("stationName",displayData.get(0).getStationName());
         model.addAttribute("startDate", displayData.get(0).getDate());
         model.addAttribute("endDate", displayData.get(displayData.size() - 1).getDate());

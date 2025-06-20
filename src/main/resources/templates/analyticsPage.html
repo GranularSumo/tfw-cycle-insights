@@ -2,9 +2,20 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Station Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
+<h2 th:text="'Station: ' + ${stationName}">Station:</h2>
+<p th:text="${startDate} + ' to ' + ${endDate}">Date Range</p>
+
+<canvas id="analyticsChart" width="300" height="150"></canvas>
+
+<script th:inline="javascript">
+    window.chartData = /*[[${displayData}]]*/ [];
+</script>
+<script th:src="@{/js/chart.js}"></script>
 </body>
 </html>
+
