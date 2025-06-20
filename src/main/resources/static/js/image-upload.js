@@ -1,39 +1,61 @@
-document.getElementById("submit-button").addEventListener("click", function (event) {
-    event.preventDefault()
-    console.log(Math.floor(Math.random() * 101));
-});
-
+const ALLOWED_TYPES = ["image/png", "image/jpeg"];
+const dropZone = document.getElementById("drop-zone");
 document.getElementById("drop-zone").addEventListener("drop", dropHandler);
-
 document.getElementById("drop-zone").addEventListener("dragover", dragOverHandler);
+document.getElementById("drop-zone").addEventListener("dragleave", dragLeaveHandler);
+document.getElementById("image").addEventListener("change", handleSubmit);
 
-function dropHandler(e) {
-    console.log("files dropped");
-    e.preventDefault();
-    if (e.dataTransfer.items) {
-        [...e.dataTransfer.items].forEach((item, i) => {
-            if (item.kind === 'file') {
-                const file = item.getAsFile();
-                console.log(`... file[${i}].name = ${file.name}`);
-            }
-        });
-    } else {
-        [...e.dataTransfer.files].forEach((file, i) => {
-            console.log(`... file[${i}].name = ${file.name}`);
-        });
-    }
+function rejectUpload(reason) {
+    alert(reason);
+    console.warn(reason);
 }
 
-const dropZone = document.getElementById("drop-zone");
+function validateFile(fileList) {
+    if (fileList.length !== 1) {
+        rejectUpload("Please upload a single file at a time.");
+        return null;
+    }
+
+    const file = fileList[0];
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+        rejectUpload("Only PNG and JPEG file types are allowed.")
+        return null;
+    }
+
+    return file;
+}
 
 function dragOverHandler(e) {
-    console.log("File(s) in drop zone");
     e.preventDefault();
     dropZone.classList.add('is-dragover');
 }
 
-['dragleave', 'drop'].forEach(type =>
-    dropZone.addEventListener(type, () =>
-        dropZone.classList.remove('is-dragover')
-    )
-);
+function dragLeaveHandler(e) {
+    dropZone.classList.remove('is-dragover');
+}
+
+function dropHandler(e) {
+    console.log("files dropped");
+    e.preventDefault();
+    dropZone.classList.remove('is-dragover');
+    handleSubmit(e);
+}
+
+function handleSubmit(e) {
+    let fileList;
+
+    if (e.dataTransfer) {
+        fileList = e.dataTransfer.files;
+    } else {
+        fileList = e.target.files;
+    }
+
+    const file = validateFile(fileList);
+    if (!file) return;
+    console.log(`Chosen file: ${file.name}`);
+    console.log(
+        `Detecting the number of bicycles in ${file.name}…\n` +
+        `Bicycles detected: ${Math.floor(Math.random() * 1001)}`
+    );
+}

@@ -7,17 +7,19 @@
     <link rel="stylesheet" href="./css/Image-upload.css">
 </head>
 <body>
-<form>
-    <label for="image"><h3>Upload an Image</h3></label>
-    <input type="file" name="image" id="image" accept="image/png, image/jpeg"/>
-    <button type="submit" id="submit-button">Submit</button>
-</form>
+
+<input type="file" name="image" id="image" accept="image/png, image/jpeg" hidden/>
 
 <div id="drop-zone-container">
     <div id="drop-zone">
-        <p>Drop a <strong>PNG</strong> or <strong>JPEG</strong> in this box</p>
+        <p>
+            <label for="image" class="browse-link"><strong>Choose an image </strong></label>
+            or drag one here.
+        </p>
     </div>
 </div>
+
+<p>The image will be analysed and the number of bicycles will be returned.</p>
 
 </body>
 </html>
