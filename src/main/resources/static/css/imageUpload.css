@@ -15,19 +15,24 @@ body {
 
 #drop-zone-container {
     background: rgba(159, 203, 218, 0.49);
-    padding: 15px;
+    padding: 10px;
     width: 50vw;
-    border-radius: 10px;
+    border-radius: 5px;
 }
 
 #drop-zone {
-    border: 3px dashed rgba(88, 119, 129, 0.48);
-    border-radius: 10px;
+    border: 2px dashed rgba(88, 119, 129, 0.48);
     height: 50vh;
     text-align: center;
     display: flex;
     flex-direction: column;
     justify-content: center;
+}
+
+#drop-zone img {
+    margin: 0 auto;
+    width: 200px;
+    height: 200px;
 }
 
 .is-dragover {

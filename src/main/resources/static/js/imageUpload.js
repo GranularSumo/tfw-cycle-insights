@@ -54,8 +54,29 @@ function handleSubmit(e) {
     const file = validateFile(fileList);
     if (!file) return;
     console.log(`Chosen file: ${file.name}`);
+    let count = Math.floor(Math.random() * 1001)
     console.log(
         `Detecting the number of bicycles in ${file.name}…\n` +
-        `Bicycles detected: ${Math.floor(Math.random() * 1001)}`
+        `Bicycles detected: ${count}`
     );
+    sendResultsToServer(count);
+}
+
+async function sendResultsToServer(count) {
+    const headers = {"Content-Type": "application/json"};
+
+    const res = await fetch("/upload", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({count})      // { "bicycles": 123 }
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+        console.error("Server error:", data);
+        alert(data.error || "Upload failed");
+        return;
+    }
+
+    console.log("Server confirmed:", data);
 }
