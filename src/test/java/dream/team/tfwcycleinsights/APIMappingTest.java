@@ -1,6 +1,5 @@
 package dream.team.tfwcycleinsights;
 
-import com.jayway.jsonpath.JsonPath;
 import dream.team.tfwcycleinsights.controller.HistoricalDataChartAPIController;
 import dream.team.tfwcycleinsights.controller.HistoricalDataChartViewController;
 import org.junit.jupiter.api.Test;
@@ -11,7 +10,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,13 +18,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         HistoricalDataChartViewController.class})
 public class APIMappingTest {
 
-    private static final Logger log =
-            LoggerFactory.getLogger(APIMappingTest.class);
     @Autowired
     private MockMvc mvc;
 
     @Test
-    public void TestHistoricalGraphAPIMapping() throws Exception {
+    public void testHistoricalGraphAPIMapping() throws Exception {
         mvc.perform(get("/HistoricalDataView"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.years",
@@ -34,7 +30,7 @@ public class APIMappingTest {
     }
 
     @Test
-    public void TestHistoricalGraphViewMapping() throws Exception {
+    public void testHistoricalGraphViewMapping() throws Exception {
         mvc.perform(get("http://localhost:8080/HistoricalView"))
                 .andExpect(status().isOk());
 
