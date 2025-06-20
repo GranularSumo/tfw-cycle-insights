@@ -5,6 +5,7 @@ import java.util.Map;
 
 public class HistoricalDataDTO {
 
+
     private List<Integer> years;
     //Create List to store Years
     private Map<Integer, List<Integer>> allData;
