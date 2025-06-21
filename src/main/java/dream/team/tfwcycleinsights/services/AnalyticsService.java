@@ -34,4 +34,3 @@ public class AnalyticsService {
         return dataMultiple;
     }
 }
-
