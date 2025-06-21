@@ -1,4 +1,4 @@
-package dream.team.tfwcycleinsights.DTO;
+package dream.team.tfwcycleinsights.dto;
 
 public record BicycleCountDTO(int count) {
 }
