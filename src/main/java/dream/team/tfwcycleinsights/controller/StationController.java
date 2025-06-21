@@ -32,7 +32,7 @@ public class StationController {
         return new ModelAndView("searchFilter");
     }
 
-    // 2) With the `search` param → returns a list of matching stations, if there is any
+    // 2) With the `search` param it returns a list of matching stations
     @GetMapping(value = "/stations", params = "search")
     @ResponseBody
     public List<Station> search(@RequestParam("search") String search) {
