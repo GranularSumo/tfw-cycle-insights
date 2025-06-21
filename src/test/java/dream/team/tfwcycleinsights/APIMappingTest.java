@@ -19,6 +19,7 @@ public class APIMappingTest {
     @Autowired
     private MockMvc mvc;
 
+    //Testing APIMapping for fetching data for graphs
     @Test
     public void testHistoricalGraphAPIMapping() throws Exception {
         mvc.perform(get("/HistoricalDataView"))
@@ -27,9 +28,10 @@ public class APIMappingTest {
                         contains(2020, 2021, 2022, 2023, 2024)));
     }
 
+    //Testing fetching of chart display in html
     @Test
     public void testHistoricalGraphViewMapping() throws Exception {
-        mvc.perform(get("http://localhost:8080/HistoricalView"))
+        mvc.perform(get("/HistoricalView"))
                 .andExpect(status().isOk());
 
     }
