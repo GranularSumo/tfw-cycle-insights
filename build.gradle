@@ -57,3 +57,7 @@ tasks.named('jacocoTestReport') {
         csv.required.set(false)
     }
 }
+
+test {
+    useJUnitPlatform()
+}
