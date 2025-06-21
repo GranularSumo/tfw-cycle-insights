@@ -21,7 +21,7 @@ public class AnalyticsController {
     @GetMapping("/analytics")
     public String showChart(Model model) {
         List<ChartData> displayData =
-                analyticsService.generateMockData("example");
+                analyticsService.generateMockData("Cardiff");
         model.addAttribute("displayData", displayData);
         model.addAttribute("stationName", displayData.get(0).getStationName());
         model.addAttribute("startDate", displayData.get(0).getDate());

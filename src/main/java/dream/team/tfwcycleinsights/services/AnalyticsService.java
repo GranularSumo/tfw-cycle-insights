@@ -24,5 +24,14 @@ public class AnalyticsService {
 
         return data;
     }
+
+    public List<ChartData> generateMockDataMultiple(List<String> stationNames) {
+        List<ChartData> dataMultiple = new ArrayList<>();
+        for (String name : stationNames) {
+            dataMultiple.addAll(generateMockData(name));
+        }
+
+        return dataMultiple;
+    }
 }
 
