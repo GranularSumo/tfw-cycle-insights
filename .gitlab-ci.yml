@@ -8,11 +8,13 @@ include:
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  SPRING_APP_DIR: "spring-boot-application"
 
 .cache_def: &gradle_cache
   key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
   paths:
-    - .gradle/caches/
+    - $SPRING_APP_DIR/.gradle/wrapper/
+    - $SPRING_APP_DIR/.gradle/caches/
 
 .rules_def: &dev_rules
   - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix)\/.+$/'
@@ -28,16 +30,12 @@ variables:
 verify-job:
   extends: .gradle-base
   stage: test
-  cache:
-    key: "${CI_JOB_NAME}"
-    paths:
-      - .gradle/wrapper/
-      - .gradle/caches/
   script:
+    - cd $SPRING_APP_DIR
     - echo "Building, linting, testing, and coverage…"
     - ./gradlew build --no-daemon --stacktrace
   artifacts:
     when: always
     paths:
-      - build/reports/checkstyle/
-      - build/reports/jacoco/
+      - $SPRING_APP_DIR/build/reports/checkstyle/
+      - $SPRING_APP_DIR/build/reports/jacoco/
