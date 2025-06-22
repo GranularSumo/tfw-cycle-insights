@@ -60,6 +60,7 @@ tasks.named('jacocoTestReport') {
     }
 }
 
-test {
+tasks.test {
     useJUnitPlatform()
 }
+

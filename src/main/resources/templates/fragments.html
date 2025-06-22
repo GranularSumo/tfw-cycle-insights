@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Fragments</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<div th:fragment="header" class="site-header">
+    <header>
+        <h1>Transport for Wales</h1>
+        <h1>46% Good</h1>
+    </header>
+</div>
+
+
+<div th:fragment="navbar" class="site-navbar">
+    <nav>
+        <ul class="nav-links">
+            <li><a th:href="@{/dashboard}">Dashboard</a></li>
+            <li><a th:href="@{/upload}">Upload</a></li>
+            <li><a th:href="@{/filter}">Filter</a></li>
+            <li><a th:href="@{/analytics}">Analytics</a></li>
+        </ul>
+    </nav>
+</div>
+
+
+<div th:fragment="footer" class="site-footer">
+    <footer>
+        <p>© The Dream Team 2025</p>
+    </footer>
+</div>
+</body>
+</html>
