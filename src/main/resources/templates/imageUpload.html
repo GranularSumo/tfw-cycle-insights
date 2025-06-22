@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload an Image</title>
+    <script th:src="@{/js/imageUpload.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/css/imageUpload.css}">
+</head>
+<body>
+
+<input type="file" name="image" id="image" accept="image/png, image/jpeg" hidden/>
+
+<div id="drop-zone-container">
+    <div id="drop-zone">
+        <img th:src="@{/icons/upload_photo_icon.svg}" alt="upload an image icon">
+        <p>
+            <label for="image" class="browse-link"><strong>Choose an image </strong></label>
+            or drag one here.
+        </p>
+    </div>
+</div>
+
+<p>The image will be analysed and the number of bicycles will be returned.</p>
+
+</body>
+</html>
