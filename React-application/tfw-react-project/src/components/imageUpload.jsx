@@ -1,28 +1,39 @@
 import React, { useRef, useState } from 'react';
 import '../css/imageUpload.css';
 import uploadIcon from '../icons/upload_photo_icon.svg';
+import DropdownFilter from './dropdownFilter';
 
 function ImageUploader() {
     const fileInput = useRef(null);
     const [isDragOver, setIsDragOver] = useState(false);
+    const [filterType, setFilterType] = useState('Train');
+    const [selectedOption, setSelectedOption] = useState(null);
+    const trains = ['Train A', 'Train B', 'Train C'];
+    const stations = ['Station A', 'Station B', 'Station C'];
+    const currentOptions = filterType === 'Train' ? trains : stations;
 
-    const acceptFile = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-        console.log('File selected');
+
+    const acceptFile = (file) => {
+        if (file) {
+            console.log('File selected');
     }
 };
 
+    const fileChange = (event) => {
+        const file = event.target.files[0];
+        acceptFile(file);
+};
+
     const acceptDrop = (event) => {
-    event.preventDefault();
-    setIsDragOver(false);
-    const file = event.dataTransfer.files[0];
-    acceptFile(file);
+        event.preventDefault();
+        setIsDragOver(false);
+        const file = event.dataTransfer.files[0];
+        acceptFile(file);
 };
 
     const dragOver = (event) => {
-    event.preventDefault();
-    setIsDragOver(true);
+        event.preventDefault();
+        setIsDragOver(true);
 };
 
     const endDragOver = () => {
@@ -32,18 +43,31 @@ function ImageUploader() {
 return (
     <div className="drop-zone-container">
         <input type="file" accept="image/png, image/jpeg"
-        ref={fileInput} onChange={acceptFile} style={{ display: 'none' }}/>
+        ref={fileInput} onChange={fileChange} style={{ display: 'none' }}/>
     
     <div className={`drop-zone ${isDragOver ? 'is-dragover' : ''}`}
-                onClick={() => fileInput.current.click()}
-                onDragOver={dragOver}
-                onDragEnter={dragOver}
-                onDragLeave={endDragOver}
-                onDrop={acceptDrop}
-            >
-        <img src={uploadIcon} alt="upload" />
-        <p><strong>Choose an image</strong> or drag one here.</p>
+        onClick={() => fileInput.current.click()} onDragOver={dragOver}
+        onDragEnter={dragOver} onDragLeave={endDragOver} onDrop={acceptDrop}
+    >
+    <img src={uploadIcon} alt="upload" />
+    <p><strong>Choose an image</strong> or drag one here.</p>
     </div>
+    &nbsp;
+    <div className="filter-row">
+    <div className="filter-buttons">
+        <button className={filterType === 'Train' ? 'active' : ''}
+            onClick={() => setFilterType('Train')}>Train</button>
+        <button className={filterType === 'Station' ? 'active' : ''}
+            onClick={() => setFilterType('Station')}>Station</button>
+    </div>
+    <DropdownFilter filterType={filterType} options={currentOptions}
+        selectedOption={selectedOption}
+        onSelect={(option) => {setSelectedOption(option);
+        console.log(`Selected ${filterType}:`, option);
+        }}
+    />
+    </div>
+    &nbsp;
     <p>The image will be analysed and the number of bicycles will be returned.</p>
     </div>
     );
