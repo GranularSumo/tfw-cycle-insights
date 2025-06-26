@@ -1,6 +1,6 @@
 package dream.team.tfwcycleinsights;
 
-import dream.team.tfwcycleinsights.dto.BicycleCountDTO;
+import dream.team.tfwcycleinsights.DTO.BicycleCountDTO;
 import dream.team.tfwcycleinsights.service.BicycleCountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,6 +30,4 @@ public class FileUploadController {
     bicycleCountService.save(dto.count());
     return ResponseEntity.status(HttpStatus.CREATED).body(dto);
   }
-
-
 }
