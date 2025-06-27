@@ -56,9 +56,9 @@ return (
     <div className="filter-row">
     <div className="filter-buttons">
         <button className={filterType === 'Train' ? 'active' : ''}
-            onClick={() => setFilterType('Train')}>Train</button>
+            onClick={() => {setFilterType('Train'); setSelectedOption(null)}}>Train</button>
         <button className={filterType === 'Station' ? 'active' : ''}
-            onClick={() => setFilterType('Station')}>Station</button>
+            onClick={() => {setFilterType('Station'); setSelectedOption(null)}}>Station</button>
     </div>
     <DropdownFilter filterType={filterType} options={currentOptions}
         selectedOption={selectedOption}
