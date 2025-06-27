@@ -31,7 +31,7 @@ function dragOverHandler(e) {
     dropZone.classList.add('is-dragover');
 }
 
-function dragLeaveHandler(e) {
+function dragLeaveHandler() {
     dropZone.classList.remove('is-dragover');
 }
 
@@ -42,7 +42,8 @@ function dropHandler(e) {
     handleSubmit(e);
 }
 
-function handleSubmit(e) {
+
+async function handleSubmit(e) {
     let fileList;
 
     if (e.dataTransfer) {
@@ -53,28 +54,49 @@ function handleSubmit(e) {
 
     const file = validateFile(fileList);
     if (!file) return;
-    console.log(`Chosen file: ${file.name}`);
-    let count = Math.floor(Math.random() * 1001)
-    console.log(
-        `Detecting the number of bicycles in ${file.name}…\n` +
-        `Bicycles detected: ${count}`
-    );
-    sendResultsToServer(count);
+
+    console.log(`Sending ${file.name} to FastAPI for detection…`);
+
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("siteId", "CardiffStation");
+    formData.append("sourceType", "image");
+
+    try {
+        const fastapiRes = await fetch("http://localhost:8000/detect", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!fastapiRes.ok) {
+            const errorData = await fastapiRes.json();
+            console.error("FastAPI error:", errorData);
+            alert(errorData.detail || "FastAPI detection failed");
+            return;
+        }
+
+        const { count, timestamp, siteId, sourceType } = await fastapiRes.json();
+        await sendResultsToServer({count, timestamp, siteId, sourceType});
+
+    } catch (err) {
+        console.error("Error contacting FastAPI:", err);
+        alert("Error contacting detection service");
+    }
 }
 
-async function sendResultsToServer(count) {
-    const headers = {"Content-Type": "application/json"};
+async function sendResultsToServer(result) {
+    const headers = { "Content-Type": "application/json" };
 
     const res = await fetch("/upload", {
         method: "POST",
         headers,
-        body: JSON.stringify({count})      // { "bicycles": 123 }
+        body: JSON.stringify(result)  // full JSON object
     });
 
     const data = await res.json();
     if (!res.ok) {
+        alert("Failed to submit to server");
         console.error("Server error:", data);
-        alert(data.error || "Upload failed");
         return;
     }
 
