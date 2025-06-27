@@ -1,8 +1,5 @@
 import React from "react";
 import "./Dashboard.css";
-import Header from "./Header.jsx";
-import Navbar from "./Navbar.jsx";
-import Footer from "./Footer.jsx";
 
 const Dashboard = () => {
     const totalSpaces = 1668;
@@ -10,13 +7,10 @@ const Dashboard = () => {
     const usageRate = Math.round(((totalSpaces - availableSpaces) / totalSpaces) * 100);
 
     return (
-        <>
-            <Header />
-            <Navbar />
+        <div className="dashboard">
 
             <main>
-                <h2>Yo we got hella cycles</h2>
-                <p>Wish we could count em tho</p>
+                <h2>Dashboard</h2>
 
                 <div className="stats-container">
                     <div id="total">
@@ -36,8 +30,7 @@ const Dashboard = () => {
                 </div>
             </main>
 
-            <Footer />
-        </>
+        </div>
     );
 };
 

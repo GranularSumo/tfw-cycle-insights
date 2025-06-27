@@ -3,7 +3,7 @@ import "./Header.css";
 
 const Header = () => (
     <header>
-        <h1>B.R.A.T. Dashboard</h1>
+        <h1>Header</h1>
     </header>
 );
 

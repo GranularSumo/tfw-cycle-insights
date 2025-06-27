@@ -1,14 +1,11 @@
-html, body {
-    height: 100%;
-    width : 100%;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
+* {
     box-sizing: border-box;
-    background-color: #ffffff;
-    font-family: "HelveticaNeue-Light", "Helvetica Neue Light", "Helvetica Neue",
-    Helvetica, Arial, "Lucida Grande", sans-serif;
-    color: #000000;
+}
+
+body {
+    margin: 0;
+    background-color: #f4f6fc;
+    color: #12164e;
 }
 
 main {
@@ -18,53 +15,54 @@ main {
     justify-content: flex-start;
     align-items: center;
     padding: 2rem;
+    width: 100%;
 }
 
 h2 {
-    color: #cc0000;
-    margin-bottom: 0.5rem;
-}
-
-p {
-    margin: 0.5rem 0;
+    font-size: 2rem;
+    color: #222766;
+    margin-bottom: 1.5rem;
 }
 
 .stats-container {
     display: flex;
     gap: 2rem;
-    margin: 2rem 0;
     flex-wrap: wrap;
     justify-content: center;
+    margin-bottom: 2rem;
 }
 
 .stats-container > div {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: #e7e7e7;
-    border-radius: 8px;
-    box-shadow: inset 0px 5px 11px 0px rgba(255,255,255,0.19),
-    0px 2px 5px 0px rgba(0,0,0,0.2);
+    background-image: linear-gradient(#222766, #12164e);
+    color: white;
+    border-radius: 20px;
+    box-shadow:
+            1px 1px 1px rgba(0, 0, 0, 0.1),
+            2px 2px 2px rgba(0, 0, 0, 0.1),
+            8px 8px 8px rgba(0, 0, 0, 0.1),
+            16px 16px 16px rgba(0, 0, 0, 0.1);
     padding: 1.5rem 2rem;
-    min-width: 150px;
-    text-align: center;
+    min-width: 180px;
+    transition: transform 0.3s;
+}
+
+.stats-container > div:hover {
+    transform: scale(1.05);
 }
 
 .stats-container > div p:first-child {
-    font-weight: bold;
-    color: #cc0000;
+    font-weight: 600;
+    font-size: 1.1rem;
     margin-bottom: 0.5rem;
+    color: #ffffffcc;
 }
 
-#graph {
-    width: 100%;
-    max-width: 700px;
-    background-color: #f5f5f5;
-    border-radius: 10px;
-    border: 2px solid #cc0000;
-    padding: 2rem;
-    text-align: center;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+.stats-container > div p:last-child {
+    font-size: 1.5rem;
+    font-weight: bold;
 }
 
 @media (max-width: 600px) {
@@ -78,4 +76,3 @@ p {
         max-width: 300px;
     }
 }
-
