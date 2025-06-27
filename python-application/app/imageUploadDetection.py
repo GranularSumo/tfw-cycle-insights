@@ -18,7 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 # Or alternatively yolov8n.pt for slightly faster detection
-model = YOLO("yolov8x.pt")
+model = YOLO("../yolov8x.pt")
 
 
 @app.post("/detect")
