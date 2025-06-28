@@ -9,7 +9,8 @@ import reactor.core.publisher.Sinks;
 @RestController
 @RequestMapping("/api")
 public class LiveDashboardController {
-    private final Sinks.Many<String> sink = Sinks.many().multicast().onBackpressureBuffer();
+    private final Sinks.Many<String> sink =
+            Sinks.many().multicast().onBackpressureBuffer();
 
     @CrossOrigin(origins = "http://localhost:5173")
     @PostMapping("/upload")
