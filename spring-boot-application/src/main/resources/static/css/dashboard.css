@@ -94,7 +94,6 @@ p {
     font-size: 2rem;
 }
 
-/* === Navbar === */
 .site-navbar {
     background-color: #990000;
 }
@@ -125,7 +124,6 @@ p {
     border-radius: 5px;
 }
 
-/* === Footer === */
 .site-footer {
     background-color: #cc0000;
     color: white;

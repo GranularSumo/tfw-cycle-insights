@@ -87,7 +87,7 @@ async function handleSubmit(e) {
 async function sendResultsToServer(result) {
     const headers = { "Content-Type": "application/json" };
 
-    const res = await fetch("/upload", {
+    const res = await fetch("http://localhost:8080/api/upload", {
         method: "POST",
         headers,
         body: JSON.stringify(result)  // full JSON object
