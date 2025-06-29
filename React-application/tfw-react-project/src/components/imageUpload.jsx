@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../css/imageUpload.css';
 import uploadIcon from '../icons/upload_photo_icon.svg';
 import DropdownFilter from './dropdownFilter';
@@ -8,10 +8,23 @@ function ImageUploader() {
     const [isDragOver, setIsDragOver] = useState(false);
     const [filterType, setFilterType] = useState('Train');
     const [selectedOption, setSelectedOption] = useState(null);
-    const trains = ['Train A', 'Train B', 'Train C'];
-    const stations = ['Station A', 'Station B', 'Station C'];
+    //Testing backend retrieval for stations and trains
+    const [trains, setTrains] = useState([])
+    const [stations, setStations] = useState([]);
     const currentOptions = filterType === 'Train' ? trains : stations;
 
+    useEffect(() => {
+        fetch("http://localhost:8080/mockApi/mockStationNames")
+            .then(res => res.json())
+            .then(data => setStations(data))
+            .catch(err => console.error("Station fetch error:", err));
+
+            fetch("http://localhost:8080/mockApi/mockTrainNames")
+            .then(res => res.json())
+            .then(data => setTrains(data))
+            .catch(err => console.error("Train fetch error:", err));
+        },
+    []);
 
     const acceptFile = (file) => {
         if (file) {
