@@ -14,7 +14,8 @@ public class LiveDashboardControllerTest {
 
     @Test
     void testHandleUploadEmitsData() {
-        String json = "{\"count\":4,\"timestamp\":\"2025-06-28T16:30:00Z\",\"siteId\":\"test\",\"sourceType\":\"test\"}";
+        String json = "{\"count\":4,\"timestamp\":\"2025-06-28T16:30:00Z\"," +
+                "\"siteId\":\"test\",\"sourceType\":\"test\"}";
 
         webTestClient.post()
                 .uri("/api/upload")
