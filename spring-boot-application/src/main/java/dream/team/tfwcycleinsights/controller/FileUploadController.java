@@ -1,4 +1,4 @@
-package dream.team.tfwcycleinsights;
+package dream.team.tfwcycleinsights.controller;
 
 import dream.team.tfwcycleinsights.DTO.BicycleCountDTO;
 import dream.team.tfwcycleinsights.service.BicycleCountService;
@@ -19,15 +19,15 @@ public class FileUploadController {
 
   @GetMapping("/upload")
   public String upload() {
-    return "imageUpload";
+    return "imageUpload";  // serves imageUpload.html
   }
 
   @PostMapping("/upload")
   @ResponseBody
   public ResponseEntity<BicycleCountDTO> receiveNewCount(
           @RequestBody BicycleCountDTO dto) {
-
-    bicycleCountService.save(dto.count());
+    bicycleCountService.save(dto.count()); // Or save entire dto
     return ResponseEntity.status(HttpStatus.CREATED).body(dto);
   }
 }
+

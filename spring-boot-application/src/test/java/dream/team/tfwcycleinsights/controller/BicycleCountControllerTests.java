@@ -12,6 +12,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 
+import java.time.LocalDateTime;
+
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -23,32 +25,34 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(FileUploadController.class)
 class BicycleCountControllerTests {
 
-  @MockitoBean
-  private BicycleCountService bicycleCountService;
+    @MockitoBean
+    private BicycleCountService bicycleCountService;
 
-  @Autowired
-  private MockMvc mockMvc;
-  @Autowired
-  private ObjectMapper objectMapper;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private ObjectMapper objectMapper;
 
-  @Test
-  void formLoadsCorrectly() throws Exception {
-    mockMvc.perform(get("/upload")).andExpect(status().isOk())
-            .andExpect(view().name("imageUpload"));
-  }
+    @Test
+    void formLoadsCorrectly() throws Exception {
+        mockMvc.perform(get("/upload")).andExpect(status().isOk())
+                .andExpect(view().name("imageUpload"));
+    }
 
-  @Test
-  void submitsCorrectly() throws Exception {
-    BicycleCountDTO count = new BicycleCountDTO(381);
-    String json = objectMapper.writeValueAsString(count);
+    @Test
+    void submitsCorrectly() throws Exception {
+        BicycleCountDTO count = new BicycleCountDTO(1,
+                LocalDateTime.of(2025, 10, 10, 10, 10, 10, 381).toString(),
+                "Station", "CA1");
+        String json = objectMapper.writeValueAsString(count);
 
-    mockMvc.perform(post("/upload").contentType(MediaType.APPLICATION_JSON)
-                    .content(json)).andExpect(status().isCreated())
-            .andExpect(jsonPath("$.count").value(381));
+        mockMvc.perform(post("/upload").contentType(MediaType.APPLICATION_JSON)
+                        .content(json)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.count").value(1));
 
-    verify(bicycleCountService, times(1)).save(381);
+        verify(bicycleCountService, times(1)).save(1);
 
-  }
+    }
 
 
 }
