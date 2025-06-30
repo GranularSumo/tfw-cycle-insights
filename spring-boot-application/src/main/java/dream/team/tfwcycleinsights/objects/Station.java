@@ -1,4 +1,4 @@
-package dream.team.tfwcycleinsights.entity;
+package dream.team.tfwcycleinsights.objects;
 
 import lombok.Getter;
 

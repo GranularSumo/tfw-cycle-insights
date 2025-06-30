@@ -36,7 +36,7 @@ public class AnalyticsApiController {
 
     @GetMapping("/mockTrainNames")
     public List<String> getTrainNames() {
-        return List.of("Thomas ", "Henry", "Gordon", "Percy");
+        return List.of("Thomas", "Henry", "Gordon", "Percy");
     }
 }
 

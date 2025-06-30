@@ -1,4 +1,4 @@
-package dream.team.tfwcycleinsights.service;
+package dream.team.tfwcycleinsights.services;
 
 import org.springframework.stereotype.Service;
 

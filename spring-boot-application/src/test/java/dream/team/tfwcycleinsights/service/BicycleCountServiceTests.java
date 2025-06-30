@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.service;
 
+import dream.team.tfwcycleinsights.services.BicycleCountService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

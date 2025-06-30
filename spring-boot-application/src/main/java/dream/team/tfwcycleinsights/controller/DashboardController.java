@@ -1,4 +1,4 @@
-package dream.team.tfwcycleinsights;
+package dream.team.tfwcycleinsights.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;

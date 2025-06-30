@@ -1,4 +1,4 @@
-package dream.team.tfwcycleinsights;
+package dream.team.tfwcycleinsights.controller;
 
 import dream.team.tfwcycleinsights.controller.StationController;
 import org.junit.jupiter.api.Test;

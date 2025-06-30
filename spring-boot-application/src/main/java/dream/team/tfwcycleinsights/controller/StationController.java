@@ -1,6 +1,6 @@
 package dream.team.tfwcycleinsights.controller;
 
-import dream.team.tfwcycleinsights.entity.Station;
+import dream.team.tfwcycleinsights.objects.Station;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
