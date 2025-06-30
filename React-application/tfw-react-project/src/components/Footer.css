@@ -1,0 +1,9 @@
+footer {
+    width: 100%;
+    background-image: linear-gradient(to right, #12164e, #222766);
+    color: white;
+    text-align: center;
+    padding: 1rem 0;
+    font-size: 0.9rem;
+    margin-top: auto;
+}
