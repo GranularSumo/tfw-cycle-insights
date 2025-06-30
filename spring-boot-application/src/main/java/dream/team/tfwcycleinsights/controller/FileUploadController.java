@@ -1,7 +1,7 @@
 package dream.team.tfwcycleinsights.controller;
 
 import dream.team.tfwcycleinsights.DTO.BicycleCountDTO;
-import dream.team.tfwcycleinsights.service.BicycleCountService;
+import dream.team.tfwcycleinsights.services.BicycleCountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -2,7 +2,7 @@ package dream.team.tfwcycleinsights.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.DTO.BicycleCountDTO;
-import dream.team.tfwcycleinsights.service.BicycleCountService;
+import dream.team.tfwcycleinsights.services.BicycleCountService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
