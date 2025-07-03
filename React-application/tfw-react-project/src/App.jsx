@@ -1,17 +1,22 @@
-import React from "react";
+import { Routes, Route } from 'react-router'
+import DashboardLayout from './Layouts/DashboardLayout';
+import ImageUpload from './components/imageUpload'
+import Overview from './components/Overview'
 import './App.css'
-import Dashboard from "./components/Dashboard.jsx";
-import Header from "./components/Header.jsx";
-import Footer from "./components/Footer.jsx";
 
 function App() {
-    return (
-        <div className="App">
-            <Header />
-            <Dashboard />
-            <Footer />
-        </div>
-    );
+  return (
+    <>
+      <div id='dashboard-container'>
+        <DashboardLayout>
+          <Routes>
+            <Route path='/' element={<Overview />} />
+            <Route path='/upload' element={<ImageUpload />} />
+          </Routes>
+        </DashboardLayout>
+      </div>
+    </>
+  )
 }
 
 export default App;
