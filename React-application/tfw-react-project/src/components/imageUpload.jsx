@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import '../css/imageUpload.css';
+import './imageUpload.css';
 import uploadIcon from '../icons/upload_photo_icon.svg';
 import DropdownFilter from './dropdownFilter';
 

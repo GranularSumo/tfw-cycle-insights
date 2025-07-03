@@ -13,8 +13,6 @@ body {
     gap: 20px;
     padding-top: 10px;
     padding-bottom: 10px;
-    border-top: 50px solid darkred;
-    border-bottom: 50px solid darkred;
     }
 
 .drop-zone-container {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import "./Dashboard.css";
+import "./Overview.css";
 
 const Dashboard = () => {
     const totalSpaces = 1668;
