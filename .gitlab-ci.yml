@@ -36,7 +36,6 @@ python-lint:
     - ruff format .
     - ruff check . --fix
     - ruff check .
-    -
     - black --check app/
 
     # Mypy type checks
