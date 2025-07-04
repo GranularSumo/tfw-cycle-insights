@@ -1,0 +1,19 @@
+# FastAPI
+fastapi[all]>=0.115.0
+pydantic>=2.3.0
+
+# Database
+SQLAlchemy>=2.0.0
+
+# Environmental environment
+python-dotenv>=1.0.0
+
+# HTTP client
+requests>=2.30.0
+
+#Opencv
+opencv-python-headless>=4.11.0
+
+# YOLOv8
+ultralytics>=8.0.0
+Pillow>=9.0.0

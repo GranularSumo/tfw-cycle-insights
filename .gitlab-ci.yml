@@ -1,6 +1,7 @@
 image: gradle:8.14.2-jdk21
 
 stages:
+  - lint
   - test
 
 include:
@@ -9,6 +10,7 @@ include:
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   SPRING_APP_DIR: "spring-boot-application"
+  PY_APP_DIR: "python-application"
 
 .cache_def: &gradle_cache
   key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
@@ -22,6 +24,45 @@ variables:
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     when: on_success
   - when: never
+
+python-lint:
+  stage: lint
+  image: python:3.12-slim                 #override default image
+  rules: *dev_rules
+  before_script:
+    - python -m pip install --no-cache-dir ruff black mypy
+  script:
+    - cd $PY_APP_DIR
+    - ruff format .
+    - ruff check .
+    - black --check app/
+
+    # Mypy type checks
+    - mypy --config-file ../pyproject.toml . #mypy tests on set path
+
+python-test:
+  stage: test
+  image: python:3.12-slim
+  rules: *dev_rules
+  cache:
+    key: "$CI_PROJECT_ID-pip"
+    paths:
+      - ~/.cache/pip/
+  before_script:
+    - python -m venv .venv && . .venv/bin/activate
+    - pip install -r $PY_APP_DIR/requirements-dev.txt
+    - pip install -r $PY_APP_DIR/requirements.txt
+    - pip uninstall -y opencv-python opencv-python-headless
+    - pip install opencv-python-headless==4.11.0.86
+  script:
+    - cd $PY_APP_DIR
+    - pytest -q --cov=app --cov=tests --cov-report=xml --cov-report=term-missing
+  artifacts:
+    when: always
+    paths:
+      - $PY_APP_DIR/.coverage
+      - $PY_APP_DIR/coverage.xml
+    #expire_in: 1 week
 
 .gradle-base:
   cache: *gradle_cache
