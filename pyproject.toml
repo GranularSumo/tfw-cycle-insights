@@ -18,7 +18,7 @@ ignore      = ["E501", "F401", "I001",           # Line too long, unused imports
                 "Q000", "Q001", "Q002", "Q003",  # String quoting conflicts
                 "COM812", "COM819",              # Trailing comma issues
                 "ISC002"]                       # Multi-line implicit string concatenation
-select      = ["E", "W", "F", "I"]
+select      = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
 exclude     = ["migrations/", "tests/fixtures/"]
 
 [tool.ruff.format]
@@ -38,3 +38,4 @@ preview = true
 python_version = "3.12"
 ignore_missing_imports = true
 disable_error_code = ["import-untyped"]
+strict = true

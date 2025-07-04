@@ -34,7 +34,9 @@ python-lint:
   script:
     - cd $PY_APP_DIR
     - ruff format .
+    - ruff check . --fix
     - ruff check .
+    -
     - black --check app/
 
     # Mypy type checks
