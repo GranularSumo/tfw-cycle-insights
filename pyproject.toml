@@ -17,7 +17,7 @@ ignore      = ["E501", "F401", "I001",           # Line too long, unused imports
                 "D206", "D300",                  # Docstring formatting and quoting
                 "Q000", "Q001", "Q002", "Q003",  # String quoting conflicts
                 "COM812", "COM819",              # Trailing comma issues
-                "ISC002"]                       # Multi-line implicit string concatenation
+                "ISC002", "B008"]                # Multi-line implicit string concatenation
 select      = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
 exclude     = ["migrations/", "tests/fixtures/"]
 
