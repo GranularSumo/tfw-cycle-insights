@@ -10,7 +10,7 @@ import io
 app = FastAPI()
 
 """
-The following allows making HTTP requests to this FastAPI server 
+The following allows making HTTP requests to this FastAPI server
 through the spring boot servers
 """
 app.add_middleware(
