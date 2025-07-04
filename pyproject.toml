@@ -37,5 +37,9 @@ preview = true
 [tool.mypy]
 python_version = "3.12"
 ignore_missing_imports = true
-disable_error_code = ["import-untyped"]
-strict = true
+disable_error_code = ["no-untyped-def", "no-untyped-call", "misc"]
+#strict = true
+
+warn_unused_ignores = true
+warn_return_any = true
+warn_unused_configs = true

@@ -35,7 +35,6 @@ async def detect_bicycles(
         (as YOLOv8 expects this)
         """
         img = Image.open(io.BytesIO(await image.read())).convert("RGB")
-
         results = model(img)[0]
 
         """
