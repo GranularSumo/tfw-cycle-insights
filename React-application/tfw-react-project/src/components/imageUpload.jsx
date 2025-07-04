@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import './imageUpload.css';
 import uploadIcon from '../icons/upload_photo_icon.svg';
 import DropdownFilter from './dropdownFilter';
+import './imageUpload.css';
 
 function ImageUploader() {
     const fileInput = useRef(null);
@@ -11,6 +11,8 @@ function ImageUploader() {
     //Testing backend retrieval for stations and trains
     const [trains, setTrains] = useState([])
     const [stations, setStations] = useState([]);
+    //Result to return
+    const [bicycleCount, setBicycleCount] = useState(null)
     const currentOptions = filterType === 'Train' ? trains : stations;
 
     useEffect(() => {
@@ -26,9 +28,36 @@ function ImageUploader() {
         },
     []);
 
+    const sendImage = async (file) => {
+        const imageData = new FormData();
+        imageData.append("image", file);
+        imageData.append("type", filterType);
+        imageData.append("location", selectedOption)
+
+        try {
+            const response = await fetch("http://localhost:8080/uploadImage", {
+                method: "POST",
+                body: imageData,
+            });
+
+            if (!response.ok) {
+                throw new Error("Upload error");
+            }
+
+            const bicycleCount = await response.json();
+            setBicycleCount(bicycleCount);
+            console.log("result:", bicycleCount);
+        }
+
+        catch (error) {
+        console.error("Couldn't upload to backend", error);
+        }
+    };
+
     const acceptFile = (file) => {
         if (file) {
             console.log('File selected');
+            sendImage(file);
     }
 };
 
