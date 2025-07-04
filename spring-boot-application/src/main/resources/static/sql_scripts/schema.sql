@@ -1,19 +1,86 @@
-CREATE DATABASE IF NOT EXISTS demo_schema CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE demo_schema;
+DROP DATABASE tfw_cycles;
+
+CREATE DATABASE IF NOT EXISTS tfw_cycles
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+USE tfw_cycles;
+
+
+CREATE TABLE local_authority
+(
+    id   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    CONSTRAINT unique_local_authority_name UNIQUE (name)
+) ENGINE = InnoDB;
+
 
 CREATE TABLE station
 (
-    station_id INT AUTO_INCREMENT PRIMARY KEY,
-    name       VARCHAR(255) NOT NULL
-);
+    id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name               VARCHAR(100) NOT NULL,
+    capacity           INT UNSIGNED NOT NULL,
+    local_authority_id INT UNSIGNED NOT NULL,
+    CONSTRAINT fk_station_local_authority
+        FOREIGN KEY (local_authority_id)
+            REFERENCES local_authority (id)
+            ON UPDATE CASCADE
+            ON DELETE RESTRICT,
+    CONSTRAINT unique_station_name UNIQUE (name)
+) ENGINE = InnoDB;
 
-CREATE TABLE image_upload
+
+CREATE TABLE camera
 (
-    image_upload_id INT AUTO_INCREMENT PRIMARY KEY,
-    uploaded_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    bicycle_count   INT       NOT NULL,
-    station_id      INT       NOT NULL,
-    FOREIGN KEY (station_id) REFERENCES station (station_id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
-);
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    type            VARCHAR(50) NOT NULL,
+    preferred_model ENUM ('YOLOv8','Detectron2','RF-DETR') DEFAULT NULL
+) ENGINE = InnoDB;
+
+
+CREATE TABLE sensor_update_event
+(
+    id        BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    timestamp DATETIME(3) NOT NULL,
+    is_on     TINYINT(1)  NOT NULL COMMENT '1 = active / bike present'
+) ENGINE = InnoDB;
+
+
+CREATE TABLE station_cameras
+(
+    station_id INT UNSIGNED NOT NULL,
+    camera_id  INT UNSIGNED NOT NULL,
+    PRIMARY KEY (station_id, camera_id),
+    CONSTRAINT fk_sc_station FOREIGN KEY (station_id)
+        REFERENCES station (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_sc_camera FOREIGN KEY (camera_id)
+        REFERENCES camera (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+
+CREATE TABLE station_sensors
+(
+    station_id INT UNSIGNED    NOT NULL,
+    sensor_id  BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (station_id, sensor_id),
+    CONSTRAINT fk_ss_station FOREIGN KEY (station_id)
+        REFERENCES station (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_ss_sensor FOREIGN KEY (sensor_id)
+        REFERENCES sensor_update_event (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+
+CREATE TABLE bicycle_count_update
+(
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    camera_id  INT UNSIGNED NOT NULL,
+    timestamp  DATETIME(3)  NOT NULL,
+    bike_count INT UNSIGNED NOT NULL,
+    CONSTRAINT fk_bcu_camera FOREIGN KEY (camera_id)
+        REFERENCES camera (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    INDEX idx_bcu_camera_timestamp (camera_id, timestamp)
+) ENGINE = InnoDB;
