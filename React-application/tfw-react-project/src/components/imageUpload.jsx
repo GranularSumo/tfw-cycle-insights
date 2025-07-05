@@ -7,10 +7,14 @@ function ImageUploader() {
     const fileInput = useRef(null);
     const [isDragOver, setIsDragOver] = useState(false);
     const [filterType, setFilterType] = useState('Train');
-    const [selectedOption, setSelectedOption] = useState(null);
-    //Testing backend retrieval for stations and trains
+    //Refactored selectedOption to 3 states
     const [trains, setTrains] = useState([])
+    const [selectedTrain, setSelectedTrain] = useState(null);
     const [stations, setStations] = useState([]);
+    const [selectedStation, setSelectedStation] = useState(null);
+    const [cameras, setCameras] = useState([]);
+    const [selectedCamera, setSelectedCamera] = useState(null);
+
     //Result to return
     const [bicycleCount, setBicycleCount] = useState(null)
     const currentOptions = filterType === 'Train' ? trains : stations;
@@ -31,8 +35,8 @@ function ImageUploader() {
     const sendImage = async (file) => {
         const imageData = new FormData();
         imageData.append("image", file);
-        imageData.append("type", filterType);
-        imageData.append("location", selectedOption)
+        imageData.append("stationId", selectedStation.id);
+        imageData.append("cameraId", selectedCamera.id)
 
         try {
             const response = await fetch("http://localhost:8080/uploadImage", {
@@ -98,15 +102,24 @@ return (
     <div className="filter-row">
     <div className="filter-buttons">
         <button className={filterType === 'Train' ? 'active' : ''}
-            onClick={() => {setFilterType('Train'); setSelectedOption(null)}}>Train</button>
+            onClick={() => setFilterType('Train')}>Train</button>
         <button className={filterType === 'Station' ? 'active' : ''}
-            onClick={() => {setFilterType('Station'); setSelectedOption(null)}}>Station</button>
+            onClick={() => setFilterType('Station')}>Station</button>
     </div>
-    <DropdownFilter filterType={filterType} options={currentOptions}
-        selectedOption={selectedOption}
-        onSelect={(option) => {setSelectedOption(option);
-        console.log(`Selected ${filterType}:`, option);
+    <DropdownFilter filterType={filterType}
+        options={filterType === 'Train' ? trains : stations}
+        selectedOption={filterType === 'Train' ? selectedTrain : selectedStation}
+        onSelect={(option) => {
+            if (filterType === 'Train') setSelectedTrain(option);
+            else setSelectedStation(option);
         }}
+    />
+    </div>
+    <div classname="camera-dropdown">
+    <DropdownFilter filterType="Camera"
+        options={cameras}
+        selectedOption={selectedCamera}
+        onSelect={setSelectedCamera}
     />
     </div>
     &nbsp;
