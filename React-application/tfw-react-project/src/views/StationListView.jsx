@@ -1,31 +1,9 @@
 import { Link } from 'react-router'
-import { useState, useEffect } from 'react'
+import { useStations } from '../Contexts/StationsContext';
 import './StationListView.css'
 
 export default function StationListView() {
-    const [stations, setStations] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-
-    useEffect(() => {
-        async function fetchStations() {
-            try {
-                const response = await fetch("http://localhost:8080/api/stations");
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const data = await response.json();
-                setStations(data);
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        fetchStations();
-
-    }, []);
+    const { stations, loading, error } = useStations();
 
     if (loading) return <div>Loading Stations...</div>;
     if (error) return <div className='error'>Error: {error}</div>;

@@ -4,12 +4,14 @@ import ImageUpload from './components/imageUpload'
 import Overview from './components/Overview'
 import StationView from './views/StationView'
 import StationListView from './views/StationListView';
+import { StationsProvider } from './Contexts/StationsContext';
 import './App.css'
 
 function App() {
   return (
     <>
       <div id='dashboard-container'>
+        <StationsProvider>
         <DashboardLayout>
           <Routes>
             <Route path='/' element={<Overview />} />
@@ -18,6 +20,7 @@ function App() {
             <Route path='/upload' element={<ImageUpload />} />
           </Routes>
         </DashboardLayout>
+        </StationsProvider>
       </div>
     </>
   )
