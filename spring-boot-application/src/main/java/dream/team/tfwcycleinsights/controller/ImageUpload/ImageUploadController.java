@@ -36,8 +36,8 @@ public class ImageUploadController {
             MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
             body.add("image", new FileStreamer(image.getInputStream(),
                     image.getOriginalFilename()));
-            body.add("type", filterType);
-            body.add("location", location);
+            body.add("siteId", location);
+            body.add("sourceType", filterType);
 
             HttpEntity<MultiValueMap<String, Object>> httpRequest =
                     new HttpEntity<>(body, headers);
