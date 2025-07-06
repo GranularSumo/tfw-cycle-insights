@@ -17,18 +17,22 @@ function ImageUploader() {
 
     //Result to return
     const [bicycleCount, setBicycleCount] = useState(null)
-    const currentOptions = filterType === 'Train' ? trains : stations;
 
     useEffect(() => {
-        fetch("http://localhost:8080/mockApi/mockStationNames")
+        fetch("http://localhost:8080/mockApi/mockStations")
             .then(res => res.json())
             .then(data => setStations(data))
             .catch(err => console.error("Station fetch error:", err));
 
-            fetch("http://localhost:8080/mockApi/mockTrainNames")
+        fetch("http://localhost:8080/mockApi/mockTrains")
             .then(res => res.json())
             .then(data => setTrains(data))
             .catch(err => console.error("Train fetch error:", err));
+
+        fetch("http://localhost:8080/mockApi/mockCameras")
+            .then(res => res.json())
+            .then(data => setCameras(data))
+            .catch(err => console.error("Camera fetch error:", err));
         },
     []);
 
@@ -115,7 +119,7 @@ return (
         }}
     />
     </div>
-    <div classname="camera-dropdown">
+    <div className="camera-dropdown">
     <DropdownFilter filterType="Camera"
         options={cameras}
         selectedOption={selectedCamera}

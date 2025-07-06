@@ -13,13 +13,13 @@ function DropdownFilter({ filterType, options, onSelect, selectedOption }) {
     return (
         <div className="filter-dropdown">
             <button className="dropdown-toggle" onClick={toggleDropdown}>
-                {selectedOption || `Select ${filterType}`}
+            {selectedOption ? (selectedOption.name || selectedOption.id) : `Select ${filterType}`}
             </button>
             {isOpen && (
                 <ul className="dropdown-menu">
                     {options.map((option, index) => (
                         <li key={index} onClick={() => select(option)}>
-                            {option}
+                            {option.name || option.id || JSON.stringify(option)}
                         </li>
                     ))}
                 </ul>
