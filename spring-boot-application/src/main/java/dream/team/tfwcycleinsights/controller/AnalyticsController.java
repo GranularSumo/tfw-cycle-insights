@@ -1,7 +1,7 @@
 package dream.team.tfwcycleinsights.controller;
 
-import dream.team.tfwcycleinsights.objects.ChartData;
-import dream.team.tfwcycleinsights.services.AnalyticsService;
+import dream.team.tfwcycleinsights.object.ChartData;
+import dream.team.tfwcycleinsights.service.AnalyticsService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

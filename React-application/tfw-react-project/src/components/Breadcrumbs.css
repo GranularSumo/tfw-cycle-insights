@@ -1,0 +1,4 @@
+.bread-crumbs {
+    display: flex;
+    gap: 1em;
+}
