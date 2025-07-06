@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service @RequiredArgsConstructor
-public class StationsService {
+public class StationService {
   private final StationRepository stationRepository;
 
   public List<Station> getAllStations() {

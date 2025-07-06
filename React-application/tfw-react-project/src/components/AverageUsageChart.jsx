@@ -30,7 +30,6 @@ export default function AverageUsageChart({ stationId }) {
   if (loading) return <div>Loading chart...</div>;
   if (error)   return <div>Error: {error}</div>;
 
-  // MVP: labels and data straight from the object
   const labels = Object.keys(rawData);
   const seriesData = Object.values(rawData);
 
@@ -41,7 +40,7 @@ export default function AverageUsageChart({ stationId }) {
       type: 'category',
       data: labels,
       name: 'Month',
-      axisLabel: { rotate: 45 },
+      axisLabel: { rotate: 0 },
     },
     yAxis: { type: 'value', name: 'Average Count' },
     series: [{ name: 'Avg Count', type: 'bar', data: seriesData }],

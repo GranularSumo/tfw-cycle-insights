@@ -1,7 +1,7 @@
 package dream.team.tfwcycleinsights.controller;
 
 import dream.team.tfwcycleinsights.object.Station;
-import dream.team.tfwcycleinsights.service.StationsService;
+import dream.team.tfwcycleinsights.service.StationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +14,7 @@ import java.util.List;
 @RestController @RequiredArgsConstructor @RequestMapping("/api")
 @CrossOrigin(origins = "http://localhost:5173")
 public class StationController {
-    private final StationsService stationsService;
+    private final StationService stationService;
 
     //These are some manually hard-coded station names
 //    @PostConstruct
@@ -46,7 +46,7 @@ public class StationController {
 
     @GetMapping("/stations")
     public List<Station> getStations() {
-        return stationsService.getAllStations();
+        return stationService.getAllStations();
     }
 
 }
