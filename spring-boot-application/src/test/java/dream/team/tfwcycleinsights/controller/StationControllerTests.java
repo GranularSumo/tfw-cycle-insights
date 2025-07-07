@@ -38,16 +38,20 @@ public class StationControllerTests {
             "Newport",
             1,
             45);
-    when(stationService.getAllStations()).thenReturn(Arrays.asList(station1, station2));
+    when(stationService.getAllStations())
+            .thenReturn(Arrays.asList(station1, station2));
 
-    mockMvc.perform(get("http://localhost:8080/api/stations").accept(
-                    String.valueOf(MediaType.APPLICATION_JSON)))
+    mockMvc.perform(get("http://localhost:8080/api/stations")
+                    .accept(String.valueOf(MediaType.APPLICATION_JSON)))
             .andExpect(status().isOk())
             .andExpect(content().contentType(
                     String.valueOf(MediaType.APPLICATION_JSON)))
-            .andExpect(jsonPath("$.length()").value(2))
-            .andExpect(jsonPath("$[0].name").value("Cardiff Central"))
-            .andExpect(jsonPath("$[1].capacity").value(45));
+            .andExpect(jsonPath("$.length()")
+                    .value(2))
+            .andExpect(jsonPath("$[0].name")
+                    .value("Cardiff Central"))
+            .andExpect(jsonPath("$[1].capacity")
+                    .value(45));
 
   }
 }
