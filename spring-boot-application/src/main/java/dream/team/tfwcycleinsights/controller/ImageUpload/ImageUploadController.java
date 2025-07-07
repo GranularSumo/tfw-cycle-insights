@@ -45,7 +45,8 @@ public class ImageUploadController {
                     new HttpEntity<>(body, headers);
 
             //Sends request to Python server
-            ResponseEntity<String> response = httpClient.postForEntity(fastApi, httpRequest, String.class);
+            ResponseEntity<String> response =
+                    httpClient.postForEntity(fastApi, httpRequest, String.class);
 
             return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
     }
