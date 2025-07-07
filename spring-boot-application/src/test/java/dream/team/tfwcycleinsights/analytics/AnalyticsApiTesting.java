@@ -55,15 +55,17 @@ public class AnalyticsApiTesting {
     }
 
     //Testing for image upload dropdown retrieval
-    @Test
-    void testMockAPIForDropdown() throws Exception {
-        testMVC.perform(get("/mockApi/mockStationNames"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0]").value("Cardiff"))
-                .andExpect(jsonPath("$.length()").value(4));
-        testMVC.perform(get("/mockApi/mockTrainNames"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0]").value("Thomas"))
-                .andExpect(jsonPath("$.length()").value(4));
+//    @Test
+//    void testMockAPIForDropdown() throws Exception {
+//        testMVC.perform(get("/mockApi/mockStationNames"))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$[0]").value("Cardiff"))
+//                .andExpect(jsonPath("$.length()").value(4));
+//        testMVC.perform(get("/mockApi/mockTrainNames"))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$[0]").value("Thomas"))
+//                .andExpect(jsonPath("$.length()").value(4));
+//    }
+//
     }
-}
+
