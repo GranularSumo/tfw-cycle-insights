@@ -1,4 +1,10 @@
-.bread-crumbs {
+#bread-crumbs {
     display: flex;
     gap: 1em;
+    font-size: 1.1em;
+}
+
+.breadcrumb-separator {
+    color: black;
+    margin-left: 1em;
 }

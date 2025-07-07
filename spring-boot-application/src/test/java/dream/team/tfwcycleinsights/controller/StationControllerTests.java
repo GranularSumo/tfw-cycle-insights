@@ -11,7 +11,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Arrays;
 
@@ -26,8 +28,16 @@ public class StationControllerTests {
 
   @Test
   void testGetAllStations() throws Exception {
-    Station station1 = new Station(1, "Cardiff Central", 1, 40);
-    Station station2 = new Station(2, "Newport", 1, 45);
+    Station station1 = new Station(
+            1,
+            "Cardiff Central",
+            1,
+            40);
+    Station station2 = new Station(
+            2,
+            "Newport",
+            1,
+            45);
     when(stationService.getAllStations()).thenReturn(Arrays.asList(station1, station2));
 
     mockMvc.perform(get("http://localhost:8080/api/stations").accept(

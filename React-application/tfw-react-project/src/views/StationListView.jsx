@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useStations } from '../Contexts/StationsContext';
+import BreadCrumbs from '../components/Breadcrumbs';
 import './StationListView.css'
 
 export default function StationListView() {
@@ -9,7 +10,11 @@ export default function StationListView() {
     if (error) return <div className='error'>Error: {error}</div>;
 
     return (
-        <div>
+        <div id='station-list-view'>
+
+        <BreadCrumbs />
+
+        <div className='list-container'>
             <h2>Station List</h2>
 
             {stations.length === 0 
@@ -26,6 +31,8 @@ export default function StationListView() {
                     </ul>
                 )
             }        
+        </div>
+        
         </div>
     );
 }
