@@ -8,7 +8,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,8 +28,8 @@ public class ImageUploadController {
     @PostMapping("/uploadImage")
     public ResponseEntity<?> uploadImageToModel(
             @RequestParam("image") MultipartFile image,
-            @RequestParam("type") String filterType,
-            @RequestParam("location") String location
+            @RequestParam("stationId") int stationId,
+            @RequestParam("cameraId") int cameraId
     ) throws IOException {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.MULTIPART_FORM_DATA);
@@ -36,8 +38,8 @@ public class ImageUploadController {
             MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
             body.add("image", new FileStreamer(image.getInputStream(),
                     image.getOriginalFilename()));
-            body.add("siteId", location);
-            body.add("sourceType", filterType);
+            body.add("siteId", stationId);
+            body.add("sourceType", cameraId);
 
             HttpEntity<MultiValueMap<String, Object>> httpRequest =
                     new HttpEntity<>(body, headers);
