@@ -9,8 +9,10 @@ import io
 
 app = FastAPI()
 
-''' The following allows making HTTP requests to this FastAPI server 
-through the spring boot servers '''
+"""
+The following allows making HTTP requests to this FastAPI server
+through the spring boot servers
+"""
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8080"],
@@ -28,14 +30,17 @@ async def detect_bicycles(
         sourceType: str = Form(...)
 ):
     try:
-        ''' The following ensures the uploaded images are in RGB format
-        (as YOLOv8 expects this) '''
+        """
+        The following ensures the uploaded images are in RGB format
+        (as YOLOv8 expects this)
+        """
         img = Image.open(io.BytesIO(await image.read())).convert("RGB")
-
         results = model(img)[0]
 
-        ''' Filters only the boxes where the predicted class ID is 1,
-         which corresponds to “bicycle” in COCO. '''
+        """
+        Filters only the boxes where the predicted class ID is 1,
+        which corresponds to “bicycle” in COCO.
+        """
         bicycles = [box for box in results.boxes if int(box.cls.item()) == 1]
 
         return JSONResponse(content={
@@ -45,4 +50,4 @@ async def detect_bicycles(
             "sourceType": sourceType
         })
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

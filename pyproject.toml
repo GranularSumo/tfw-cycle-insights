@@ -1,0 +1,45 @@
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+exclude = [".venv", ".git", ".direnv", "node_modules"]
+fix = true
+include = ["*.py", "*.pyi", "*.ipynb", "**/pyproject.toml"]
+respect-gitignore = true
+# Enumerate all fixed violations.
+show-fixes = true
+
+[tool.ruff.lint]
+# Ignore rules that conflict with formatting, as recommended by Ruff
+ignore      = ["E501", "F401", "I001",           # Line too long, unused imports, import sorting redundancy
+                "W191", "E111", "E114", "E117",  # Indentation inconsistencies
+                "D206", "D300",                  # Docstring formatting and quoting
+                "Q000", "Q001", "Q002", "Q003",  # String quoting conflicts
+                "COM812", "COM819",              # Trailing comma issues
+                "ISC002", "B008"]                # Multi-line implicit string concatenation
+select      = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
+exclude     = ["migrations/", "tests/fixtures/"]
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true
+indent-style = "space"
+# Use `\n` line endings for all files
+line-ending = "lf"
+skip-magic-trailing-comma = true
+
+[tool.ruff.analyze]
+direction = "dependencies"
+# Enable preview features.
+preview = true
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+disable_error_code = ["no-untyped-def", "no-untyped-call", "misc"]
+#strict = true
+
+warn_unused_ignores = true
+warn_return_any = true
+warn_unused_configs = true
