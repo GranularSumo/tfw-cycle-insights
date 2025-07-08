@@ -2,18 +2,25 @@ import { Routes, Route } from 'react-router'
 import DashboardLayout from './Layouts/DashboardLayout';
 import ImageUpload from './components/imageUpload'
 import Overview from './components/Overview'
+import StationView from './views/StationView'
+import StationListView from './views/StationListView';
+import { StationsProvider } from './Contexts/StationsContext';
 import './App.css'
 
 function App() {
   return (
     <>
       <div id='dashboard-container'>
+        <StationsProvider>
         <DashboardLayout>
           <Routes>
             <Route path='/' element={<Overview />} />
+            <Route path='/stations' element={<StationListView />} />
+            <Route path='/stations/:id' element={<StationView />} />
             <Route path='/upload' element={<ImageUpload />} />
           </Routes>
         </DashboardLayout>
+        </StationsProvider>
       </div>
     </>
   )

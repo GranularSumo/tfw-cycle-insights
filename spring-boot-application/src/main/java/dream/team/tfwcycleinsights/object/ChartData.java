@@ -1,4 +1,4 @@
-package dream.team.tfwcycleinsights.objects;
+package dream.team.tfwcycleinsights.object;
 
 import lombok.Data;
 
