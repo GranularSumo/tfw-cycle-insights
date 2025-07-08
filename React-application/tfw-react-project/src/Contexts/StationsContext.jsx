@@ -6,6 +6,8 @@ const StationsContext = createContext({
     error: null,
 });
 
+export { StationsContext };
+
 export function StationsProvider({ children }) {
     const [stations, setStations] = useState([]);
     const [loading, setLoading] = useState(true);

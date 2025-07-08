@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import uploadIcon from '../icons/upload_photo_icon.svg';
 import DropdownFilter from './dropdownFilter';
 import './imageUpload.css';
@@ -16,7 +16,8 @@ function ImageUploader() {
     const [selectedCamera, setSelectedCamera] = useState(null);
 
     //Result to return
-    const [bicycleCount, setBicycleCount] = useState(null)
+    const [_bicycleCount, setBicycleCount] = useState(null)
+    
 
     useEffect(() => {
         fetch("http://localhost:8080/mockApi/mockStations")

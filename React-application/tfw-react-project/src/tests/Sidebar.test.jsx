@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import userEvent from '@testing-library/user-event'
 import Sidebar from '../components/Sidebar'
+import { describe, it, expect } from 'vitest'
 
 describe('<Sidebar />', () => {
   const linkTexts = [
@@ -51,5 +52,5 @@ describe('<Sidebar />', () => {
     await userEvent.click(helpLink)
 
     expect(helpLink).toHaveClass('active-view')
-  })
+  });
 })
