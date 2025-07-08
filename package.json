@@ -1,0 +1,18 @@
+{
+  "name": "tfw-cycle-insights",
+  "private": "true",
+  "version": "1.0.0",
+  "scripts": {
+    "dev:BACKEND": "cd 'spring-boot-application' && ./gradlew bootRun",
+    "dev:FRONTEND": "cd 'React-application/tfw-react-project' && npm run dev",
+    "dev:YOLO": "cd 'python-application/app' && fastapi dev imageUploadDetection.py",
+    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO -c magenta,cyan,yellow 'npm run dev:BACKEND' 'npm run dev:FRONTEND' 'npm run dev:YOLO' "
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@git.cardiff.ac.uk:c24023996/tfw-transport-information.git"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}
