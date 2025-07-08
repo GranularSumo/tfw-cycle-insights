@@ -1,8 +1,8 @@
 package dream.team.tfwcycleinsights.analytics;
 
 import dream.team.tfwcycleinsights.controller.AnalyticsController;
-import dream.team.tfwcycleinsights.objects.ChartData;
-import dream.team.tfwcycleinsights.services.AnalyticsService;
+import dream.team.tfwcycleinsights.object.ChartData;
+import dream.team.tfwcycleinsights.service.AnalyticsService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

@@ -1,6 +1,6 @@
-package dream.team.tfwcycleinsights.services;
+package dream.team.tfwcycleinsights.service;
 
-import dream.team.tfwcycleinsights.objects.ChartData;
+import dream.team.tfwcycleinsights.object.ChartData;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

@@ -1,64 +1,76 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import { useStations } from "../Contexts/StationsContext";
 import "./Overview.css";
 
-const Dashboard = () => {
-    const totalSpaces = 1668;
-    const [availableSpaces, setAvailableSpaces] = useState(null);
+export default function Overview() {
+  const { stations, loading, error } = useStations();
+  const [occupiedCount, setOccupiedCount] = useState(null);
 
-    useEffect(() => {
-        const eventSource = new EventSource("http://localhost:8080/api/stream");
+  const totalSpaces = useMemo(
+    () =>
+      stations.reduce(
+        (sum, station) =>
+          sum + (typeof station.capacity === "number" ? station.capacity : 0),
+        0
+      ),
+    [stations]
+  );
 
-        eventSource.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data);
-                console.log("Received from SSE:", data);
+  useEffect(() => {
+    const es = new EventSource("http://localhost:8080/api/stream");
 
-                if (data.count !== undefined) {
-                    setAvailableSpaces(totalSpaces-data.count);
-                }
-            } catch (err) {
-                console.error("Invalid SSE JSON:", err);
-            }
-        };
+    es.onmessage = (e) => {
+      try {
+        const { count } = JSON.parse(e.data);
+        if (typeof count === "number") {
+          setOccupiedCount(count);
+        }
+      } catch (err) {
+        console.error("Invalid SSE JSON:", err);
+      }
+    };
 
-        eventSource.onerror = (err) => {
-            console.error("SSE connection error:", err);
-            eventSource.close();
-        };
+    es.onerror = (err) => {
+      console.error("SSE connection error:", err);
+      es.close();
+    };
 
-        return () => {
-            eventSource.close();
-        };
-    }, []);
+    return () => es.close();
+  }, []); 
 
-    const usageRate = availableSpaces !== null
-        ? ((totalSpaces - availableSpaces) / totalSpaces * 100).toFixed(2)
-        : null;
+  if (loading) return <div>Loading dashboard…</div>;
+  if (error)   return <div className="error">Error: {error}</div>;
 
-    return (
-        <div className="dashboard">
-            <main>
-                <h2>Dashboard</h2>
+  const availableSpaces =
+    occupiedCount !== null ? totalSpaces - occupiedCount : null;
+  const usageRate =
+    occupiedCount !== null && totalSpaces > 0
+      ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
+      : null;
 
-                <div className="stats-container">
-                    <div id="total">
-                        <p>Total spaces</p>
-                        <p>{totalSpaces}</p>
-                    </div>
-
-                    <div id="available">
-                        <p>Available spaces</p>
-                        <p>{availableSpaces !== null ? availableSpaces : "Loading..."}</p>
-                    </div>
-
-                    <div id="usage">
-                        <p>Usage rate</p>
-                        <p>{availableSpaces !== null ? `${usageRate}%` : "Loading..."}</p>
-                    </div>
-                </div>
-            </main>
+  return (
+    <div className="dashboard">
+      <main>
+        <h2>Dashboard</h2>
+        <div className="stats-container">
+          <div id="total">
+            <p>Total spaces</p>
+            <p>{totalSpaces}</p>
+          </div>
+          <div id="occupied">
+            <p>Occupied spaces</p>
+            <p>{occupiedCount ?? "Connecting…"}</p>
+          </div>
+          <div id="available">
+            <p>Available spaces</p>
+            <p>{availableSpaces ?? "Calculating…"}</p>
+          </div>
+          <div id="usage">
+            <p>Usage rate</p>
+            <p>{usageRate != null ? `${usageRate}%` : "Calculating…"}</p>
+          </div>
         </div>
-    );
-};
-
-export default Dashboard;
+      </main>
+    </div>
+  );
+}

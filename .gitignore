@@ -44,5 +44,5 @@ out/
 **/env
 **/test_db.db
 
-
 node_modules
+**/yolov8x.pt
