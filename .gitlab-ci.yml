@@ -25,7 +25,6 @@ variables:
   - when: never
 
 sast:
-  extends: .sast
   rules: *dev_rules
 
 
