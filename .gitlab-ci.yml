@@ -3,6 +3,7 @@ image: gradle:8.14.2-jdk21
 stages:
   - lint
   - test
+  - pages
 
 include:
   - template: Jobs/SAST.gitlab-ci.yml
@@ -12,11 +13,6 @@ variables:
   SPRING_APP_DIR: "spring-boot-application"
   PY_APP_DIR: "python-application"
 
-.cache_def: &gradle_cache
-  key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
-  paths:
-    - $SPRING_APP_DIR/.gradle/wrapper/
-    - $SPRING_APP_DIR/.gradle/caches/
 
 .rules_def: &dev_rules
   - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix)\/.+$/'
@@ -25,9 +21,12 @@ variables:
     when: on_success
   - when: never
 
+
+# Python jobs
+
 python-lint:
   stage: lint
-  image: python:3.12-slim                 #override default image
+  image: python:3.12-slim
   rules: *dev_rules
   before_script:
     - python -m pip install --no-cache-dir ruff black mypy
@@ -38,8 +37,7 @@ python-lint:
     - ruff check .
     - black --check app/
 
-    # Mypy type checks
-    - mypy --config-file ../pyproject.toml . #mypy tests on set path
+    - mypy --config-file ../pyproject.toml .
 
 python-test:
   stage: test
@@ -63,21 +61,66 @@ python-test:
     paths:
       - $PY_APP_DIR/.coverage
       - $PY_APP_DIR/coverage.xml
-    #expire_in: 1 week
+    expire_in: 30 days
+
+# Java jobs
+
+.cache_def: &gradle_cache
+  key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
+  paths:
+    - $SPRING_APP_DIR/.gradle/wrapper/
+    - $SPRING_APP_DIR/.gradle/caches/
 
 .gradle-base:
   cache: *gradle_cache
   rules: *dev_rules
 
-verify-job:
+java-lint:
+  extends: .gradle-base
+  stage: lint
+  script:
+    - cd $SPRING_APP_DIR
+    - echo "Linting Java..."
+    - ./gradlew checkstyleMain checkstyleTest
+
+java-test:
   extends: .gradle-base
   stage: test
   script:
     - cd $SPRING_APP_DIR
-    - echo "Building, linting, testing, and coverage…"
-    - ./gradlew build --no-daemon --stacktrace
+    - echo "Running tests and code coverage reports…"
+    - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
   artifacts:
     when: always
     paths:
       - $SPRING_APP_DIR/build/reports/checkstyle/
       - $SPRING_APP_DIR/build/reports/jacoco/
+    expire_in: 30 days
+
+
+#  This is to host the coverage reports
+publish-reports:
+  stage: pages
+  needs:
+    - job: java-test
+      artifacts: true
+  script:
+    - mkdir public
+    - cp -r $SPRING_APP_DIR/build/reports/jacoco/html/* public/
+  artifacts:
+    paths:
+      - public
+    expire_in: 30 days
+
+
+# React jobs
+react-test:
+  stage: test
+  image: node:24
+  script:
+    - npm ci
+    - npx vitest run --reporter=junit --outputFile=reports/junit.xml
+  artifacts:
+    reports:
+      junit: reports/junit.xml
+    expire_in: 30 days
