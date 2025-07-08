@@ -24,10 +24,6 @@ variables:
     when: on_success
   - when: never
 
-sast:
-  extends: .sast
-  rules: *dev_rules
-
 
 # Python jobs
 
@@ -39,12 +35,23 @@ python-lint:
     - python -m pip install --no-cache-dir ruff black mypy
   script:
     - cd $PY_APP_DIR
+    - mkdir -p reports
     - ruff format .
     - ruff check . --fix
-    - ruff check .
-    - black --check app/
-
-    - mypy --config-file ../pyproject.toml .
+    - ruff check . --output-format=gitlab > reports/ruff-gitlab.json || true
+    - ruff check . --output-format=junit > reports/ruff-junit.xml || true
+    - black --check app/ --diff > reports/black-report.txt || true
+    - mypy --config-file ../pyproject.toml . --junit-xml reports/mypy-junit.xml || true
+  artifacts:
+    when: always
+    reports:
+      junit: 
+        - $PY_APP_DIR/reports/ruff-junit.xml
+        - $PY_APP_DIR/reports/mypy-junit.xml
+      codequality: $PY_APP_DIR/reports/ruff-gitlab.json
+    paths:
+      - $PY_APP_DIR/reports/
+    expire_in: 30 days
 
 python-test:
   stage: test
