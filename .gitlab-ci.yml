@@ -5,6 +5,10 @@ stages:
   - test
   - pages
 
+default:
+  rules:
+    - when: always
+
 include:
   - template: Jobs/SAST.gitlab-ci.yml
 
@@ -12,6 +16,7 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   SPRING_APP_DIR: "spring-boot-application"
   PY_APP_DIR: "python-application"
+  REACT_APP_DIR: "React-application/tfw-react-project"
 
 
 .rules_def: &dev_rules
@@ -101,16 +106,18 @@ java-test:
 #  This is to host the coverage reports
 publish-reports:
   stage: pages
-  rules: *dev_rules
   needs:
     - job: java-test
       artifacts: true
   script:
+    - rm rf public
     - mkdir public
     - cp -r $SPRING_APP_DIR/build/reports/jacoco/html/* public/
   artifacts:
     paths:
       - public
+    reports:
+      jacoco: $SPRING_APP_DIR/build/reports/jacoco/*.xml
     expire_in: 30 days
 
 
@@ -118,11 +125,34 @@ publish-reports:
 react-test:
   stage: test
   image: node:24
-  rules: *dev_rules
+  cache:
+    key: "$CI_PROJECT_ID-node-modules"
+    paths:
+      - $REACT_APP_DIR/node_modules/
+  before_script:
+    - cd $REACT_APP_DIR
+    - npm ci --include=dev
   script:
-    - npm ci
+    - mkdir -p reports
     - npx vitest run --reporter=junit --outputFile=reports/junit.xml
   artifacts:
     reports:
       junit: reports/junit.xml
     expire_in: 30 days
+
+react-lint:
+  stage: lint
+  image: node:24
+  rules: *dev_rules
+  cache:
+    key: "$CI_PROJECT_ID-node-modules"
+    paths:
+      - $REACT_APP_DIR/node_modules/
+  before_script:
+    - cd $REACT_APP_DIR
+    - npm ci --include=dev
+  script:
+    - npx eslint "src/**/*.{js,jsx}" -f junit -o eslint-report.xml
+  artifacts:
+    reports:
+      junit: eslint-report.xml
