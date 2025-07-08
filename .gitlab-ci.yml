@@ -101,6 +101,7 @@ java-test:
 #  This is to host the coverage reports
 publish-reports:
   stage: pages
+  rules: *dev_rules
   needs:
     - job: java-test
       artifacts: true
@@ -117,6 +118,7 @@ publish-reports:
 react-test:
   stage: test
   image: node:24
+  rules: *dev_rules
   script:
     - npm ci
     - npx vitest run --reporter=junit --outputFile=reports/junit.xml
