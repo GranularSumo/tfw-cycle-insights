@@ -1,34 +1,71 @@
 import React, { useEffect, useRef, useState } from 'react';
-import './imageUpload.css';
 import uploadIcon from '../icons/upload_photo_icon.svg';
 import DropdownFilter from './dropdownFilter';
+import './imageUpload.css';
 
 function ImageUploader() {
     const fileInput = useRef(null);
     const [isDragOver, setIsDragOver] = useState(false);
     const [filterType, setFilterType] = useState('Train');
-    const [selectedOption, setSelectedOption] = useState(null);
-    //Testing backend retrieval for stations and trains
+    //Refactored selectedOption to 3 states
     const [trains, setTrains] = useState([])
+    const [selectedTrain, setSelectedTrain] = useState(null);
     const [stations, setStations] = useState([]);
-    const currentOptions = filterType === 'Train' ? trains : stations;
+    const [selectedStation, setSelectedStation] = useState(null);
+    const [cameras, setCameras] = useState([]);
+    const [selectedCamera, setSelectedCamera] = useState(null);
+
+    //Result to return
+    const [bicycleCount, setBicycleCount] = useState(null)
 
     useEffect(() => {
-        fetch("http://localhost:8080/mockApi/mockStationNames")
+        fetch("http://localhost:8080/mockApi/mockStations")
             .then(res => res.json())
             .then(data => setStations(data))
             .catch(err => console.error("Station fetch error:", err));
 
-            fetch("http://localhost:8080/mockApi/mockTrainNames")
+        fetch("http://localhost:8080/mockApi/mockTrains")
             .then(res => res.json())
             .then(data => setTrains(data))
             .catch(err => console.error("Train fetch error:", err));
+
+        fetch("http://localhost:8080/mockApi/mockCameras")
+            .then(res => res.json())
+            .then(data => setCameras(data))
+            .catch(err => console.error("Camera fetch error:", err));
         },
     []);
+
+    const sendImage = async (file) => {
+        const imageData = new FormData();
+        imageData.append("image", file);
+        imageData.append("stationId", selectedStation.id);
+        imageData.append("cameraId", selectedCamera.id)
+
+        try {
+            const response = await fetch("http://localhost:8080/uploadImage", {
+                method: "POST",
+                body: imageData,
+            });
+
+            if (!response.ok) {
+                throw new Error("Upload error");
+            }
+
+            const bicycleCount = await response.json();
+            setBicycleCount(bicycleCount);
+            console.log("result:", bicycleCount);
+        }
+
+        catch (error) {
+        console.error("Couldn't upload to backend", error);
+        }
+    };
 
     const acceptFile = (file) => {
         if (file) {
             console.log('File selected');
+            sendImage(file);
     }
 };
 
@@ -69,15 +106,24 @@ return (
     <div className="filter-row">
     <div className="filter-buttons">
         <button className={filterType === 'Train' ? 'active' : ''}
-            onClick={() => {setFilterType('Train'); setSelectedOption(null)}}>Train</button>
+            onClick={() => setFilterType('Train')}>Train</button>
         <button className={filterType === 'Station' ? 'active' : ''}
-            onClick={() => {setFilterType('Station'); setSelectedOption(null)}}>Station</button>
+            onClick={() => setFilterType('Station')}>Station</button>
     </div>
-    <DropdownFilter filterType={filterType} options={currentOptions}
-        selectedOption={selectedOption}
-        onSelect={(option) => {setSelectedOption(option);
-        console.log(`Selected ${filterType}:`, option);
+    <DropdownFilter filterType={filterType}
+        options={filterType === 'Train' ? trains : stations}
+        selectedOption={filterType === 'Train' ? selectedTrain : selectedStation}
+        onSelect={(option) => {
+            if (filterType === 'Train') setSelectedTrain(option);
+            else setSelectedStation(option);
         }}
+    />
+    </div>
+    <div className="camera-dropdown">
+    <DropdownFilter filterType="Camera"
+        options={cameras}
+        selectedOption={selectedCamera}
+        onSelect={setSelectedCamera}
     />
     </div>
     &nbsp;
