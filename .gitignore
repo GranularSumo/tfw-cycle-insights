@@ -43,3 +43,6 @@ out/
 **/.env
 **/env
 **/test_db.db
+
+
+node_modules
