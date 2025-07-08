@@ -113,7 +113,9 @@ publish-reports:
     paths:
       - public
     reports:
-      jacoco: $SPRING_APP_DIR/build/reports/jacoco/*.xml
+      coverage_report:
+        coverage_format: jacoco
+        path: $SPRING_APP_DIR/build/reports/jacoco/*.xml
     expire_in: 30 days
 
 
