@@ -20,6 +20,8 @@ variables:
     when: on_success
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     when: on_success
+  - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+    when: on_success
   - when: never
 
 
@@ -106,16 +108,16 @@ publish-reports:
     - job: java-test
       artifacts: true
   script:
-    - rm rf public
+    - rm -rf public
     - mkdir public
-    - cp -r $SPRING_APP_DIR/build/reports/jacoco/html/* public/
+    - cp -r $SPRING_APP_DIR/build/reports/jacoco/test/html/* public/
   artifacts:
     paths:
       - public
     reports:
       coverage_report:
         coverage_format: jacoco
-        path: $SPRING_APP_DIR/build/reports/jacoco/*.xml
+        path: $SPRING_APP_DIR/build/reports/jacoco/test/jacocoTestReport.xml
     expire_in: 30 days
 
 
@@ -123,6 +125,7 @@ publish-reports:
 react-test:
   stage: test
   image: node:24
+  rules: *dev_rules
   cache:
     key: "$CI_PROJECT_ID-node-modules"
     paths:
@@ -153,4 +156,7 @@ react-lint:
     - npx eslint "src/**/*.{js,jsx}" -f junit -o eslint-report.xml
   artifacts:
     reports:
-      junit: eslint-report.xml
+      junit: $REACT_APP_DIR/eslint-report.xml
+    paths:
+      - $REACT_APP_DIR/eslint-report.xml
+    expire_in: 30 days
