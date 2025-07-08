@@ -24,6 +24,9 @@ variables:
     when: on_success
   - when: never
 
+sast:
+  rules: *dev_rules
+
 
 # Python jobs
 
