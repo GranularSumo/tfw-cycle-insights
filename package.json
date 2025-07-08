@@ -6,7 +6,7 @@
     "dev:BACKEND": "cd 'spring-boot-application' && ./gradlew bootRun",
     "dev:FRONTEND": "cd 'React-application/tfw-react-project' && npm run dev",
     "dev:YOLO": "cd 'python-application/app' && fastapi dev imageUploadDetection.py",
-    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO -c magenta,cyan,yellow 'npm run dev:BACKEND' 'npm run dev:FRONTEND' 'npm run dev:YOLO' "
+    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO -c magenta,cyan,yellow npm:dev:BACKEND npm:dev:FRONTEND npm:dev:YOLO "
   },
   "repository": {
     "type": "git",
