@@ -24,6 +24,10 @@ variables:
     when: on_success
   - when: never
 
+sast:
+  extends: .sast
+  rules: *dev_rules
+
 
 # Python jobs
 
@@ -104,6 +108,7 @@ java-test:
 #  This is to host the coverage reports
 publish-reports:
   stage: pages
+  rules: *dev_rules
   needs:
     - job: java-test
       artifacts: true
