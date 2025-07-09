@@ -5,8 +5,6 @@ stages:
   - test
   - pages
 
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -24,8 +22,20 @@ variables:
     when: on_success
   - when: never
 
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
 sast:
+  stage: test  
   rules: *dev_rules
+  variables:
+    SAST_EXCLUDED_PATHS: "spec, test, tests, tmp, node_modules, build"
+  artifacts:
+    when: always
+    reports:
+      sast: gl-sast-report.json
+    expire_in: 30 days
 
 
 # Python jobs
@@ -37,6 +47,7 @@ python-lint:
   before_script:
     - python -m pip install --no-cache-dir ruff black mypy
   script:
+    - echo "Linting python files..."
     - cd $PY_APP_DIR
     - mkdir -p reports
     - ruff format .
@@ -71,6 +82,7 @@ python-test:
     - pip uninstall -y opencv-python opencv-python-headless
     - pip install opencv-python-headless==4.11.0.86
   script:
+    - echo "Running python tests..."
     - cd $PY_APP_DIR
     - pytest -q --cov=app --cov=tests --cov-report=xml --cov-report=term-missing
   artifacts:
@@ -99,6 +111,15 @@ java-lint:
     - cd $SPRING_APP_DIR
     - echo "Linting Java..."
     - ./gradlew checkstyleMain checkstyleTest
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - $SPRING_APP_DIR/build/reports/checkstyle/main.xml
+        - $SPRING_APP_DIR/build/reports/checkstyle/test.xml
+      paths:
+        - $SPRING_APP_DIR/build/reports/checkstyle/
+      expire_in: 30 days
 
 java-test:
   extends: .gradle-base
