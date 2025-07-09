@@ -143,6 +143,7 @@ react-test:
   stage: test
   image: node:24
   rules: *dev_rules
+  coverage: '/All files.*\|\s*(\d+)%/'
   cache:
     key: "$CI_PROJECT_ID-node-modules"
     paths:
@@ -152,7 +153,7 @@ react-test:
     - npm ci --include=dev
   script:
     - mkdir -p reports
-    - npx vitest run --reporter=junit --outputFile=reports/junit.xml
+    - npx vitest run --coverage --reporter=junit --outputFile=reports/junit.xml
   artifacts:
     reports:
       junit: $REACT_APP_DIR/reports/junit.xml
