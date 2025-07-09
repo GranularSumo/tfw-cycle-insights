@@ -117,9 +117,9 @@ java-lint:
       junit:
         - $SPRING_APP_DIR/build/reports/checkstyle/main.xml
         - $SPRING_APP_DIR/build/reports/checkstyle/test.xml
-      paths:
-        - $SPRING_APP_DIR/build/reports/checkstyle/
-      expire_in: 30 days
+    paths:
+      - $SPRING_APP_DIR/build/reports/checkstyle/
+    expire_in: 30 days
 
 java-test:
   extends: .gradle-base
