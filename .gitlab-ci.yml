@@ -1,9 +1,12 @@
-image: gradle:8.14.2-jdk21
+
 
 stages:
   - lint
   - test
-  - pages
+
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
 
 
 variables:
@@ -23,20 +26,8 @@ variables:
   - when: never
 
 
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
 
-sast:
-  stage: test  
-  rules: *dev_rules
-  variables:
-    SAST_EXCLUDED_PATHS: "spec, test, tests, tmp, node_modules, build"
-  artifacts:
-    when: always
-    reports:
-      sast: gl-sast-report.json
-    expire_in: 30 days
-
+# ==================================================================================
 
 # Python jobs
 
@@ -92,6 +83,8 @@ python-test:
       - $PY_APP_DIR/coverage.xml
     expire_in: 30 days
 
+# ==================================================================================
+
 # Java jobs
 
 .cache_def: &gradle_cache
@@ -101,6 +94,7 @@ python-test:
     - $SPRING_APP_DIR/.gradle/caches/
 
 .gradle-base:
+  image: gradle:8.14.2-jdk21
   cache: *gradle_cache
   rules: *dev_rules
 
@@ -129,33 +123,18 @@ java-test:
     - echo "Running tests and code coverage reports…"
     - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
   artifacts:
-    when: always
+    reports:
+      junit:
+        - $SPRING_APP_DIR/build/test-results/test/*.xml
+      coverage_report:
+        coverage_format: jacoco
+        path: $SPRING_APP_DIR/build/reports/jacoco/test/jacocoTestReport.xml
     paths:
       - $SPRING_APP_DIR/build/reports/checkstyle/
       - $SPRING_APP_DIR/build/reports/jacoco/
     expire_in: 30 days
 
-
-#  This is to host the coverage reports
-publish-reports:
-  stage: pages
-  rules: *dev_rules
-  needs:
-    - job: java-test
-      artifacts: true
-  script:
-    - rm -rf public
-    - mkdir public
-    - cp -r $SPRING_APP_DIR/build/reports/jacoco/test/html/* public/
-  artifacts:
-    paths:
-      - public
-    reports:
-      coverage_report:
-        coverage_format: jacoco
-        path: $SPRING_APP_DIR/build/reports/jacoco/test/jacocoTestReport.xml
-    expire_in: 30 days
-
+# ==================================================================================
 
 # React jobs
 react-test:
