@@ -4,7 +4,7 @@ import ImageUpload from './components/imageUpload'
 import Overview from './components/Overview'
 import StationView from './views/StationView'
 import StationListView from './views/StationListView';
-import { StationsProvider } from './Contexts/StationsContext';
+import StationsProvider from './Contexts/StationsProvider';
 import './App.css'
 
 function App() {

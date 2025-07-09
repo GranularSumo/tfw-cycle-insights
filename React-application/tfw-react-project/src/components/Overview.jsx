@@ -1,9 +1,9 @@
-import { useEffect, useState, useMemo } from "react";
-import { useStations } from "../Contexts/StationsContext";
+import { useEffect, useState, useMemo, useContext } from "react";
+import { StationsContext } from "../Contexts/StationsContext";
 import "./Overview.css";
 
 export default function Overview() {
-  const { stations, loading, error } = useStations();
+  const { stations, loading, error } = useContext(StationsContext);
   const [occupiedCount, setOccupiedCount] = useState(null);
 
   const totalSpaces = useMemo(
