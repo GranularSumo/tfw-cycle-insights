@@ -1,11 +1,11 @@
-import { Fragment } from "react";
+import { Fragment, useContext } from "react";
 import { Link, useLocation } from "react-router"
-import { useStations } from "../Contexts/StationsContext"; 
+import { StationsContext } from "../Contexts/StationsContext"; 
 import './Breadcrumbs.css'
 
 export default function BreadCrumbs () {
     const { pathname } = useLocation();
-    const { stations } = useStations();
+    const { stations } = useContext(StationsContext);
 
     const cleanPath = 
         pathname !== "/" && pathname.endsWith("/")

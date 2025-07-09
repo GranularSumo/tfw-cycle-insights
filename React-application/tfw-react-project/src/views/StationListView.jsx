@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
-import { useStations } from '../Contexts/StationsContext';
+import { useContext } from 'react';
+import { StationsContext } from '../Contexts/StationsContext';
 import BreadCrumbs from '../components/Breadcrumbs';
 import './StationListView.css'
 
 export default function StationListView() {
-    const { stations, loading, error } = useStations();
+    const { stations, loading, error } = useContext(StationsContext);
 
     if (loading) return <div>Loading Stations...</div>;
     if (error) return <div className='error'>Error: {error}</div>;
