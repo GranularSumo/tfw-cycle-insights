@@ -1,23 +1,30 @@
 package dream.team.tfwcycleinsights.service;
 
+import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.sql.Timestamp;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 
 public class BicycleCountServiceTests {
 
     private BicycleCountService bicycleCountService;
+    private BicycleCountRepository bicycleCountRepository;
 
     @BeforeEach
     public void setUp() {
-        BicycleCountRepository mockRepo =
-                Mockito.mock(BicycleCountRepository.class);
-        bicycleCountService = new BicycleCountService(mockRepo);
+        bicycleCountRepository = Mockito.mock(BicycleCountRepository.class);
+        bicycleCountService = new BicycleCountService(bicycleCountRepository);
     }
 
     @Test
@@ -26,4 +33,28 @@ public class BicycleCountServiceTests {
         List<Integer> list = bicycleCountService.findAll();
         Assertions.assertTrue(list.contains(381));
     }
+
+    @Test
+    void delegatesToRepositoryForLatestCount() {
+        BicycleCount bikes =
+                new BicycleCount(7, new Timestamp(System.currentTimeMillis()));
+        when(bicycleCountRepository.getLatestCountForStation(2)).thenReturn(
+                bikes);
+
+        BicycleCount result = bicycleCountService.getLatestCountForStation(2);
+
+        assertEquals(bikes, result);
+        verify(bicycleCountRepository).getLatestCountForStation(2);
+    }
+
+    @Test
+    void saveAndFindAllBicycleCountService() {
+        bicycleCountService.save(11);
+        bicycleCountService.save(12);
+
+        List<Integer> all = bicycleCountService.findAll();
+
+        assertTrue(all.containsAll(List.of(11, 12)));
+    }
 }
+
