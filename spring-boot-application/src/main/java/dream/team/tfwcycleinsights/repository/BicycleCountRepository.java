@@ -21,6 +21,7 @@ public class BicycleCountRepository {
                     LIMIT 1
                 """;
 
+
         return jdbc.queryForObject(sql, (rs, rowNum) ->
                 new BicycleCount(
                         rs.getInt("count"),
@@ -29,4 +30,3 @@ public class BicycleCountRepository {
         );
     }
 }
-
