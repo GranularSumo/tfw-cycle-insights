@@ -1,77 +1,53 @@
-import unittest
-from unittest.mock import patch
-import requests
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../app')))
 
-from app.sensor_simulation import ( #Get methods from sensor_simulation class
-    discover_sensors,
-    generate_cycle_payloads,
-    run_cycle_post,
-)
+import time
+from datetime import datetime, timezone
+from sensor_simulation import fetch_station_ids, fetch_sensors, StationSensorSimulator
 
-class DummyResponse:
-    """stand in for request.response"""
-    def __init__(self, data, status=200):
-        self._data = data
-        self.status_code = status
+# Simple test for fetch_station_ids
+def test_fetch_station_ids():
+    station_ids = fetch_station_ids("http://localhost:8080/api")
+    assert isinstance(station_ids, list), "Should return a list"
+    assert all(isinstance(sid, int) for sid in station_ids), "All station IDs should be integers"
+    print("test_fetch_station_ids passed")
 
-    def raise_for_status(self):
-        """simulate network error 400"""
-        if self.status_code >= 400:
-            raise Exception(f"HTTP {self.status_code}")
+# Simple test for fetch_sensors_for
+def test_fetch_sensors():
+    # Replace 1 with a real station id from your API or mock as needed
+    sensors = fetch_sensors(1, "http://localhost:8080/api")
+    assert isinstance(sensors, list), "Should return a list"
+    assert all(isinstance(s, dict) for s in sensors), "Sensors should be dicts"
+    assert all("id" in s for s in sensors), "Each sensor dict should have 'id'"
+    print("test_fetch_sensors_for passed")
 
-    def json(self):
-        return self._data #Return whatever fake JSON was passed in
+# Simple test for StationSensorSimulator initialization
+def test_simulator_init():
+    sim = StationSensorSimulator("http://localhost:8080/api", flip_chance=0)
+    assert isinstance(sim.stations, dict), "Simulator stations should be a dictonary"
+    for station_id, sensors in sim.stations.items():
+        assert isinstance(sensors, dict), "Sensors should be dict per station"
+        for sensor_id, state in sensors.items():
+            assert state is False, "Initial sensor state should be False"
+    print("test_simulator_init passed")
 
-"""Group all sensor-simulator tests in one class"""
-class TestSensorSimulator(unittest.TestCase):
+# Simple test for post_event toggling (seeing in sensors turn on and off correctly)
+def test_post_event_toggle():
+    sim = StationSensorSimulator("http://localhost:8080/api", flip_chance=1)  # always flip
+    station_id = next(iter(sim.stations))
+    sensor_id = next(iter(sim.stations[station_id]))
 
-    def test_discover_sensors_returns_ids(self):
-        """discover_sensor should call path of /stations/{id}/sensors and return dummy response
-            use requests.get so it nevers hits a real HTTP
-        """
-        with patch.object(requests, "get", lambda url: DummyResponse([{"id":1}, {"id":2}])):
-            result = discover_sensors([42])
-        self.assertEqual(result, {42: [1, 2]})
+    initial_state = sim.stations[station_id][sensor_id]
+    sim._post_event(station_id, sensor_id)
+    new_state = sim.stations[station_id][sensor_id]
+    assert new_state != initial_state, "Sensor state should have flipped"
+    print("test_post_event_toggle passed")
 
-    def test_generate_cycle_payloads_flips_all(self):
-        """ force every sensor to flip, and choice always True
-            Set all sensors to 0(off), then flip to 1(On)
-        """ 
-        with patch("random.random", lambda: 0.0), patch("random.choice", lambda seq: True):
-            fake = {1: [10], 2: [20, 21]}
-            payloads = list(generate_cycle_payloads(fake, flip_chance=1.0))
-
-        # one per sensor, ensures isOn returns a Boolean
-        self.assertEqual(len(payloads), 3)
-        for p in payloads:
-            self.assertIn("stationId", p)
-            self.assertIn("sensorId", p)
-            self.assertIsInstance(p["isOn"], bool)
-            self.assertIn("timestamp", p)
-
-    def test_run_cycle_post_posts_and_return_status(self):
-        """
-        Use discover_sensors and generate_cycle_payloads
-        Sends each payload exactly once to the /sensor-events endpoint.
-        Return a list of the response
-        """
-        with patch("app.sensor_simulation.discover_sensors", return_value={1:[5]}), \
-             patch("app.sensor_simulation.generate_cycle_payloads", return_value=[{"stationId":1,"sensorId":5,"isOn":False,"timestamp":"X"}]):
-            class FakeSession:
-                def __init__(self):
-                    self.posts = []
-                def post(self, url, json):
-                    self.posts.append((url, json))
-                    return DummyResponse(None, status=201)
-
-            sess = FakeSession()
-            results = run_cycle_post(session=sess)
-
-        self.assertEqual(len(results), 1) #Checks that only one post happened
-        payload, status = results[0]
-        self.assertEqual(status, 201)
-        # ensure the correct endpoint was called
-        self.assertTrue(sess.posts[0][0].endswith("/sensor-events"))
-
+#Run test methods
 if __name__ == "__main__":
-    unittest.main()
+    test_fetch_station_ids()
+    test_fetch_sensors()
+    test_simulator_init()
+    test_post_event_toggle()
+    print("All tests passed!")
