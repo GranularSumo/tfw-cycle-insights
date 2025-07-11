@@ -1,6 +1,9 @@
 package dream.team.tfwcycleinsights.controller;
 
+import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
+import dream.team.tfwcycleinsights.object.Sensor;
 import dream.team.tfwcycleinsights.object.Station;
+import dream.team.tfwcycleinsights.service.SensorEventService;
 import dream.team.tfwcycleinsights.service.StationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.MediaType;
@@ -9,49 +12,88 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.List;
 
 @WebMvcTest(StationController.class)
 public class StationControllerTests {
 
-  @Autowired
-  private MockMvc mockMvc;
+    @Autowired
+    private MockMvc mockMvc;
 
-  @MockitoBean
-  private StationService stationService;
+    @MockitoBean
+    private StationService stationService;
 
-  @Test
-  void testGetAllStations() throws Exception {
-    Station station1 = new Station(
-            1,
-            "Cardiff Central",
-            1,
-            40);
-    Station station2 = new Station(
-            2,
-            "Newport",
-            1,
-            45);
-    when(stationService.getAllStations())
-            .thenReturn(Arrays.asList(station1, station2));
+    @MockitoBean
+    private SensorEventService sensorEventService;
 
-    mockMvc.perform(get("http://localhost:8080/api/stations")
-                    .accept(String.valueOf(MediaType.APPLICATION_JSON)))
-            .andExpect(status().isOk())
-            .andExpect(content().contentType(
-                    String.valueOf(MediaType.APPLICATION_JSON)))
-            .andExpect(jsonPath("$.length()")
-                    .value(2))
-            .andExpect(jsonPath("$[0].name")
-                    .value("Cardiff Central"))
-            .andExpect(jsonPath("$[1].capacity")
-                    .value(45));
+    @Test
+    void testGetAllStations() throws Exception {
+        Station station1 = new Station(
+                1,
+                "Cardiff Central",
+                1,
+                40);
+        Station station2 = new Station(
+                2,
+                "Newport",
+                1,
+                45);
+        when(stationService.getAllStations())
+                .thenReturn(Arrays.asList(station1, station2));
 
-  }
+        mockMvc.perform(get("http://localhost:8080/api/stations")
+                        .accept(String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(
+                        String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(jsonPath("$.length()")
+                        .value(2))
+                .andExpect(jsonPath("$[0].name")
+                        .value("Cardiff Central"))
+                .andExpect(jsonPath("$[1].capacity")
+                        .value(45));
+    }
+
+    @Test
+    void testGetListOfSensors() throws Exception {
+        List<Sensor> sensors = List.of(new Sensor(1L, 1L, "Sensor1"));
+        given(stationService.getSensors(1L)).willReturn(sensors);
+
+        mockMvc.perform(get("/stations/1/sensors")
+                        .accept(String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(1));
+    }
+
+    @Test
+    void testReturnOccupancyAtStation() throws Exception {
+        var occupancy =
+                new StationOccupancyDTO(10, 5, LocalDateTime.now(), List.of());
+        given(stationService.computeOccupancy(1L)).willReturn(occupancy);
+
+        mockMvc.perform(get("/stations/1/sensors/occupancy"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parkingCapacityTotal").value(10));
+    }
+//
+//    @Test
+//    void testSendStationAndSensorData() throws Exception {
+//        var dto = new SensorEventDTO(1L, 1L, true, OffsetDateTime.now());
+//        mockMvc.perform(post("/sensor-events")
+//                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+//                        .content(new ObjectMapper().writeValueAsString(dto)))
+//                .andExpect(status().isCreated());
+//
+//        verify(sensorEventService).record(any(SensorEventDTO.class));
+//    }
 }

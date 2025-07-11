@@ -11,26 +11,26 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StationRepository {
 
-  private final JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
-  public List<Station> getAllStations() {
-    String sql = "select * from station";
+    public List<Station> getAllStations() {
+        String sql = "select * from station";
 
-    return jdbc.query(sql, (rs, rowNum) -> new Station(
-            rs.getInt("id"),
-            rs.getString("name"),
-            rs.getInt("local_authority_id"),
-            rs.getInt("capacity")
-    ));
-  }
+        return jdbc.query(sql, (rs, rowNum) -> new Station(
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getInt("local_authority_id"),
+                rs.getInt("capacity")
+        ));
+    }
 
-  public Station getStationById(int id) {
-    String sql = "select * from station where id = ?";
-    return jdbc.queryForObject(sql, (rs, rowNum) -> new Station(
-            rs.getInt("id"),
-            rs.getString("name"),
-            rs.getInt("local_authority_id"),
-            rs.getInt("capacity")
-    ), id);
-  }
+    public void getStationById(int id) {
+        String sql = "select * from station where id = ?";
+        jdbc.queryForObject(sql, (rs, rowNum) -> new Station(
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getInt("local_authority_id"),
+                rs.getInt("capacity")
+        ), id);
+    }
 }

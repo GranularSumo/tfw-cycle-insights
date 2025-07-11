@@ -1,6 +1,6 @@
 package dream.team.tfwcycleinsights.controller;
 
-import dream.team.tfwcycleinsights.DTO.BicycleCountDTO;
+import dream.team.tfwcycleinsights.dto.BicycleCountDTO;
 import dream.team.tfwcycleinsights.service.BicycleCountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,19 +15,19 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @RequiredArgsConstructor
 public class FileUploadController {
 
-  private final BicycleCountService bicycleCountService;
+    private final BicycleCountService bicycleCountService;
 
-  @GetMapping("/upload")
-  public String upload() {
-    return "imageUpload";  // serves imageUpload.html
-  }
+    @GetMapping("/upload")
+    public String upload() {
+        return "imageUpload";  // serves imageUpload.html
+    }
 
-  @PostMapping("/upload")
-  @ResponseBody
-  public ResponseEntity<BicycleCountDTO> receiveNewCount(
-          @RequestBody BicycleCountDTO dto) {
-    bicycleCountService.save(dto.count()); // Or save entire dto
-    return ResponseEntity.status(HttpStatus.CREATED).body(dto);
-  }
+    @PostMapping("/upload")
+    @ResponseBody
+    public ResponseEntity<BicycleCountDTO> receiveNewCount(
+            @RequestBody BicycleCountDTO dto) {
+        bicycleCountService.save(dto.count()); // Or save entire dto
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
 }
 

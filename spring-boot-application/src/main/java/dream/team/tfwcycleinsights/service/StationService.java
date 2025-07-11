@@ -1,17 +1,33 @@
 package dream.team.tfwcycleinsights.service;
 
+import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
+import dream.team.tfwcycleinsights.object.Sensor;
 import dream.team.tfwcycleinsights.object.Station;
+import dream.team.tfwcycleinsights.repository.SensorRepository;
+import dream.team.tfwcycleinsights.repository.StationOccupancyRepository;
 import dream.team.tfwcycleinsights.repository.StationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service @RequiredArgsConstructor
+@Service
+@RequiredArgsConstructor
 public class StationService {
-  private final StationRepository stationRepository;
+    private final StationRepository stationRepository;
+    private final SensorRepository sensorRepository;
+    private final StationOccupancyRepository stationOccupancyRepository;
 
-  public List<Station> getAllStations() {
-    return stationRepository.getAllStations();
-  }
+    public List<Station> getAllStations() {
+        return stationRepository.getAllStations();
+    }
+
+    public List<Sensor> getSensors(long stationId) {
+        return sensorRepository.findByStationId(stationId);
+    }
+
+    public StationOccupancyDTO computeOccupancy(long stationId) {
+        stationRepository.getStationById((int) stationId);
+        return stationOccupancyRepository.fetchOccupancy(stationId);
+    }
 }

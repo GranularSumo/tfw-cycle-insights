@@ -1,13 +1,23 @@
 package dream.team.tfwcycleinsights.repository;
 
-import dream.team.tfwcycleinsights.entity.Sensor;
-import org.springframework.data.jpa.repository.JpaRepository;
+import dream.team.tfwcycleinsights.object.Sensor;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface SensorRepository extends JpaRepository<Sensor, Long> {
+@RequiredArgsConstructor
+public class SensorRepository {
+    private final JdbcTemplate jdbcTemplate;
 
-    List<Sensor> findByStation_Id(Long stationId);
+    public List<Sensor> findByStationId(Long stationId) {
+        String sql = "select * from sensor where station_id=?";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> new Sensor(
+                rs.getLong("id"),
+                rs.getLong("station_id"),
+                rs.getString("name")
+        ), stationId);
+    }
 }
