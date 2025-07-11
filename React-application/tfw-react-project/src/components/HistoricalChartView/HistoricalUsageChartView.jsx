@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
-import './StationIdView.css';
+import './HistoricalUsageChartView.css';
 
-export default function StationIdView({ stationId }) {
+export default function HistoricalUsageChartView({ stationId }) {
   const [rawData, setRawData] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
