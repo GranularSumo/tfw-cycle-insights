@@ -4,18 +4,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @JdbcTest
-@WebMvcTest(StationOccupancyRepository.class)
+@Import(StationOccupancyRepository.class)
 public class StationOccupancyRepositoryTest {
 
-    @TestConfiguration
     static class TestConfig {
         @Bean
         public StationOccupancyRepository stationOccupancyRepository(
@@ -40,13 +38,15 @@ public class StationOccupancyRepositoryTest {
                 "INSERT INTO sensor (id, station_id, name) VALUES (102, 1, 'Sensor B')");
 
         jdbcTemplate.update(
-                "INSERT INTO sensor_update_event (sensor_id, timestamp, is_on) VALUES (101, '2025-07-11T12:00:00', 1)");
+                "INSERT INTO sensor_update_event (sensor_id, timestamp, is_on)" +
+                        "VALUES (101, '2025-07-11T12:00:00', 1)");
         jdbcTemplate.update(
-                "INSERT INTO sensor_update_event (sensor_id, timestamp, is_on) VALUES (102, '2025-07-11T12:05:00', 0)");
+                "INSERT INTO sensor_update_event (sensor_id, timestamp, is_on)" +
+                        "VALUES (102, '2025-07-11T12:05:00', 0)");
     }
 
     @Test
-    void fetchOccupancy_values() {
+    void fetchOccupancyValues() {
         var occupancy = stationOccupancyRepository.fetchOccupancy(1L);
 
         assertThat(occupancy.parkingCapacityTotal()).isEqualTo(10);
