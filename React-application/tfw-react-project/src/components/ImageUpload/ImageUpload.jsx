@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import uploadIcon from '../icons/upload_photo_icon.svg';
-import DropdownFilter from './dropdownFilter';
-import './imageUpload.css';
+import uploadIcon from '../../assets/upload_photo_icon.svg';
+import DropdownFilter from '../DropdownFilter/DropdownFilter.jsx';
+import './ImageUpload.css';
 
 function ImageUploader() {
     const fileInput = useRef(null);

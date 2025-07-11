@@ -1,10 +1,10 @@
 import { useParams } from 'react-router';
 import { useState } from 'react';
-import AverageUsageChart from '../components/AverageUsageChart';
-import Breadcrumbs from '../components/Breadcrumbs';
-import './StationView.css';
+import StationIdView from '../../pages/IndividualStationView/StationIdView.jsx';
+import Breadcrumbs from '../Breadcrumbs/Breadcrumbs.jsx';
+import './UsageChartToggle.css';
 
-export default function StationView() {
+export default function UsageChartToggle() {
   const { id } = useParams();            
   const stationId = Number(id);
   const [showHistorical, setShowHistorical] = useState(false);
@@ -23,7 +23,7 @@ export default function StationView() {
 
       {showHistorical && (
         <div className='chart-container'>
-          <AverageUsageChart stationId={stationId} />
+          <StationIdView stationId={stationId} />
         </div>
       )}
     </div>

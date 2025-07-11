@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useContext } from "react";
-import { StationsContext } from "../Contexts/StationsContext";
+import { StationsContext } from "../../contexts/StationsContext.js";
 import "./Overview.css";
 
 export default function Overview() {

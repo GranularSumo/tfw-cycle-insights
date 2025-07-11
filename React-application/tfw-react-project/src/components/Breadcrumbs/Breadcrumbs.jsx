@@ -1,6 +1,6 @@
 import { Fragment, useContext } from "react";
 import { Link, useLocation } from "react-router"
-import { StationsContext } from "../Contexts/StationsContext"; 
+import { StationsContext } from "../../contexts/StationsContext.js";
 import './Breadcrumbs.css'
 
 export default function BreadCrumbs () {
