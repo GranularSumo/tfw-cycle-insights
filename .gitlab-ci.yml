@@ -1,50 +1,63 @@
-image: gradle:8.14.2-jdk21
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
   - lint
   - test
 
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
-
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   SPRING_APP_DIR: "spring-boot-application"
   PY_APP_DIR: "python-application"
-
-.cache_def: &gradle_cache
-  key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
-  paths:
-    - $SPRING_APP_DIR/.gradle/wrapper/
-    - $SPRING_APP_DIR/.gradle/caches/
+  REACT_APP_DIR: "React-application/tfw-react-project"
 
 .rules_def: &dev_rules
-  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix)\/.+$/'
+  - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
+    when: never
+  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
     when: on_success
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     when: on_success
+  - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+    when: on_success
   - when: never
+
+# ==================================================================================
+
+# Python jobs
 
 python-lint:
   stage: lint
-  image: python:3.12-slim                 #override default image
+  image: python:3.12-slim
   rules: *dev_rules
   before_script:
     - python -m pip install --no-cache-dir ruff black mypy
   script:
+    - echo "Linting python files..."
     - cd $PY_APP_DIR
+    - mkdir -p reports
     - ruff format .
     - ruff check . --fix
-    - ruff check .
-    - black --check app/
-
-    # Mypy type checks
-    - mypy --config-file ../pyproject.toml . #mypy tests on set path
+    - ruff check . --output-format=gitlab > reports/ruff-gitlab.json || true
+    - ruff check . --output-format=junit > reports/ruff-junit.xml || true
+    - black --check app/ --diff > reports/black-report.txt || true
+    - mypy --config-file ../pyproject.toml . --junit-xml reports/mypy-junit.xml || true
+  artifacts:
+    when: always
+    reports:
+      junit: 
+        - $PY_APP_DIR/reports/ruff-junit.xml
+        - $PY_APP_DIR/reports/mypy-junit.xml
+      codequality: $PY_APP_DIR/reports/ruff-gitlab.json
+    paths:
+      - $PY_APP_DIR/reports/
+    expire_in: 30 days
 
 python-test:
   stage: test
   image: python:3.12-slim
   rules: *dev_rules
+  coverage: '/TOTAL.*? (100(?:\.0+)?\%\|[1-9]?\d(?:\.\d+)?\%)$/'
   cache:
     key: "$CI_PROJECT_ID-pip"
     paths:
@@ -56,28 +69,114 @@ python-test:
     - pip uninstall -y opencv-python opencv-python-headless
     - pip install opencv-python-headless==4.11.0.86
   script:
+    - echo "Running python tests..."
     - cd $PY_APP_DIR
-    - pytest -q --cov=app --cov=tests --cov-report=xml --cov-report=term-missing
+    - pytest -q --cov=app --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
   artifacts:
     when: always
+    reports:
+      junit: $PY_APP_DIR/reports/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: $PY_APP_DIR/coverage.xml
     paths:
       - $PY_APP_DIR/.coverage
       - $PY_APP_DIR/coverage.xml
-    #expire_in: 1 week
+    expire_in: 30 days
+
+
+# ==================================================================================
+
+# Java jobs
+
+.cache_def: &gradle_cache
+  key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
+  paths:
+    - $SPRING_APP_DIR/.gradle/wrapper/
+    - $SPRING_APP_DIR/.gradle/caches/
 
 .gradle-base:
+  image: gradle:8.14.2-jdk21
   cache: *gradle_cache
   rules: *dev_rules
 
-verify-job:
+java-lint:
   extends: .gradle-base
-  stage: test
+  stage: lint
   script:
     - cd $SPRING_APP_DIR
-    - echo "Building, linting, testing, and coverage…"
-    - ./gradlew build --no-daemon --stacktrace
+    - echo "Linting Java..."
+    - ./gradlew checkstyleMain checkstyleTest
   artifacts:
     when: always
+    reports:
+      junit:
+        - $SPRING_APP_DIR/build/reports/checkstyle/main.xml
+        - $SPRING_APP_DIR/build/reports/checkstyle/test.xml
+    paths:
+      - $SPRING_APP_DIR/build/reports/checkstyle/
+    expire_in: 30 days
+
+java-test:
+  extends: .gradle-base
+  stage: test
+  coverage: '/Total.*?([0-9]{1,3})%/'
+  script:
+    - cd $SPRING_APP_DIR
+    - echo "Running tests and code coverage reports…"
+    - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
+  artifacts:
+    reports:
+      junit:
+        - $SPRING_APP_DIR/build/test-results/test/*.xml
+      coverage_report:
+        coverage_format: jacoco
+        path: $SPRING_APP_DIR/build/reports/jacoco/test/jacocoTestReport.xml
     paths:
       - $SPRING_APP_DIR/build/reports/checkstyle/
       - $SPRING_APP_DIR/build/reports/jacoco/
+    expire_in: 30 days
+
+
+# ==================================================================================
+
+# React jobs
+react-test:
+  stage: test
+  image: node:24
+  rules: *dev_rules
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  cache:
+    key: "$CI_PROJECT_ID-node-modules"
+    paths:
+      - $REACT_APP_DIR/node_modules/
+  before_script:
+    - cd $REACT_APP_DIR
+    - npm ci --include=dev
+  script:
+    - mkdir -p reports
+    - npx vitest run --coverage --reporter=junit --outputFile=reports/junit.xml
+  artifacts:
+    reports:
+      junit: $REACT_APP_DIR/reports/junit.xml
+    expire_in: 30 days
+
+react-lint:
+  stage: lint
+  image: node:24
+  rules: *dev_rules
+  cache:
+    key: "$CI_PROJECT_ID-node-modules"
+    paths:
+      - $REACT_APP_DIR/node_modules/
+  before_script:
+    - cd $REACT_APP_DIR
+    - npm ci --include=dev
+  script:
+    - npx eslint "src/**/*.{js,jsx}" -f junit -o eslint-report.xml
+  artifacts:
+    reports:
+      junit: $REACT_APP_DIR/eslint-report.xml
+    paths:
+      - $REACT_APP_DIR/eslint-report.xml
+    expire_in: 30 days

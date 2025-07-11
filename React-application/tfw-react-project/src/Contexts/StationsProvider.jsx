@@ -1,12 +1,7 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { StationsContext } from "./StationsContext";
 
-const StationsContext = createContext({
-    stations: [],
-    loading: true,
-    error: null,
-});
-
-export function StationsProvider({ children }) {
+export default function StationsProvider({ children }) {
     const [stations, setStations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -29,8 +24,4 @@ export function StationsProvider({ children }) {
             {children}
         </StationsContext.Provider>
     );
-}
-
-export function useStations() {
-    return useContext(StationsContext);
 }

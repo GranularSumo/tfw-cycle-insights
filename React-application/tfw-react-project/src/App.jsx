@@ -6,6 +6,7 @@ import StationView from './views/StationView'
 import StationListView from './views/StationListView';
 import StationPage from "./components/StationPage";
 import { StationsProvider } from './Contexts/StationsContext';
+import StationsProvider from './Contexts/StationsProvider';
 import './App.css'
 
 function App() {
