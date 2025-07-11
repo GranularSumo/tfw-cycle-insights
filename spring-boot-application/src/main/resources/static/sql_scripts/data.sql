@@ -1,8 +1,38 @@
-insert into local_authority (name)
-values ("South Wales");
+INSERT INTO local_authority (name)
+VALUES ('Cardiff'),
+       ('Swansea');
 
 insert into station (name, capacity, local_authority_id)
-values
-    ("Cardiff Central Station", 125, 1),
-    ("Swansea", 87, 1),
-    ("Newport", 99, 1);
+values ('Cardiff Central Station', 125, 1),
+       ('Swansea', 87, 2),
+       ('Newport', 99, 1);
+
+
+INSERT INTO camera (type, preferred_model)
+VALUES ('CCTV', 'YOLOv8'),
+       ('CCTV', 'Detectron2'),
+       ('CCTV', 'RF-DETR'),
+       ('CCTV', 'YOLOv8'),
+       ('CCTV', 'Detectron2');
+
+INSERT INTO station_cameras (station_id, camera_id)
+VALUES (1, 1),
+       (1, 2),
+       (2, 3),
+       (3, 4),
+       (3, 5);
+
+-- Inserts some dummy bicycle count updates
+-- For Station 1 (via cameras 1 and 2)
+INSERT INTO bicycle_count_update (camera_id, timestamp, bike_count)
+VALUES (1, '2025-07-10 09:00:00.000', 5),
+       (1, '2025-07-10 10:00:00.000', 8),
+       (2, '2025-07-10 10:05:00.000', 9), -- Most recent for station 1
+
+-- For Station 2 (camera 3)
+       (3, '2025-07-10 08:00:00.000', 2),
+       (3, '2025-07-10 10:10:00.000', 6), -- Most recent for station 2
+
+-- For Station 3 (cameras 4 and 5)
+       (4, '2025-07-10 09:30:00.000', 3),
+       (5, '2025-07-10 10:20:00.000', 7); -- Most recent for station 3
