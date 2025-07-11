@@ -24,7 +24,6 @@ app.add_middleware(
 model = YOLO("../yolov8x.pt")
 
 SPRING_UPLOAD_URL = "http://localhost:8080/api/upload"
-SPRING_STREAM_URL = "http://localhost:8080/api/stream"
 
 @app.post("/detect")
 async def detect_bicycles(
@@ -48,8 +47,6 @@ async def detect_bicycles(
             resp = await client.post(
                 SPRING_UPLOAD_URL, json=payload)
             resp.raise_for_status()
-            resp = await client.post(
-                SPRING_STREAM_URL, json=payload)
 
 
         return JSONResponse(content=payload)
