@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import '../css/dropdownFilter.css';
+import './DropdownFilter.css';
 
 function DropdownFilter({ filterType, options, onSelect, selectedOption }) {
     const [isOpen, setIsOpen] = useState(false);

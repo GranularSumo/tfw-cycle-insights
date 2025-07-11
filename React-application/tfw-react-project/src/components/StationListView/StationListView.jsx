@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useContext } from 'react';
-import { StationsContext } from '../Contexts/StationsContext';
-import BreadCrumbs from '../components/Breadcrumbs';
+import { StationsContext } from '../../contexts/StationsContext.js';
+import BreadCrumbs from '../Breadcrumbs/Breadcrumbs.jsx';
 import './StationListView.css'
 
 export default function StationListView() {
