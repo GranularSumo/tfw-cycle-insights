@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useContext } from "react";
-import { StationsContext } from "../../contexts/StationsContext.js";
+import { StationsContext } from "../../contexts/StationsContext";
 import "./Overview.css";
 
 export default function Overview() {
@@ -17,7 +17,7 @@ export default function Overview() {
   );
 
   useEffect(() => {
-    const es = new EventSource("http://localhost:8080/api/stream");
+    const es = new EventSource("/api/stream");
 
     es.onmessage = (e) => {
       try {
