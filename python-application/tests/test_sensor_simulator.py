@@ -26,9 +26,9 @@ def test_fetch_sensors():
 def test_simulator_init():
     sim = StationSensorSimulator("http://localhost:8080/api", flip_chance=0)
     assert isinstance(sim.stations, dict), "Simulator stations should be a dictonary"
-    for station_id, sensors in sim.stations.items():
-        assert isinstance(sensors, dict), "Sensors should be dict per station"
-        for sensor_id, state in sensors.items():
+    for _station_id, sensors in sim.stations.items():
+        assert isinstance(sensors, dict), "Sensors should be a dictionary per station"
+        for _sensor_id, state in sensors.items():
             assert state is False, "Initial sensor state should be False"
     print("test_simulator_init passed")
 
