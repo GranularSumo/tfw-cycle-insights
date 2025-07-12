@@ -28,16 +28,17 @@ public class StationControllerTests {
 
   @Test
   void testGetAllStations() throws Exception {
-    Station station1 = new Station(
-            1,
-            "Cardiff Central",
-            1,
-            40);
-    Station station2 = new Station(
-            2,
-            "Newport",
-            1,
-            45);
+    Station station1 = new Station();
+
+    station1.setId(1);
+    station1.setName("test");
+    station1.setCapacity(40);
+
+    Station station2 = new Station();
+    station2.setId(2);
+    station2.setName("test2");
+    station2.setCapacity(45);
+
     when(stationService.getAllStations())
             .thenReturn(Arrays.asList(station1, station2));
 
@@ -49,7 +50,7 @@ public class StationControllerTests {
             .andExpect(jsonPath("$.length()")
                     .value(2))
             .andExpect(jsonPath("$[0].name")
-                    .value("Cardiff Central"))
+                    .value("test"))
             .andExpect(jsonPath("$[1].capacity")
                     .value(45));
 

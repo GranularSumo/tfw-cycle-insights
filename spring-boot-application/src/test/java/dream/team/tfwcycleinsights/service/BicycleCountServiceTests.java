@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,7 +38,7 @@ public class BicycleCountServiceTests {
     @Test
     void delegatesToRepositoryForLatestCount() {
         BicycleCount bikes =
-                new BicycleCount(7, new Timestamp(System.currentTimeMillis()));
+                new BicycleCount(7, Timestamp.valueOf(LocalDateTime.now()), 1, 1, "Station");
         when(bicycleCountRepository.getLatestCountForStation(2)).thenReturn(
                 bikes);
 
