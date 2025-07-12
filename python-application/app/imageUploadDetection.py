@@ -40,7 +40,7 @@ async def detect_bicycles(
             "count": len(bicycles),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "siteId": siteId,
-            "sourceType": sourceType
+            "sourceType": sourceType,
         }
 
         async with httpx.AsyncClient(timeout=10.0) as client:
