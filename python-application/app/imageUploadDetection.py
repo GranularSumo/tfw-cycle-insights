@@ -54,4 +54,4 @@ async def detect_bicycles(
     except httpx.HTTPError as http_err:
         raise HTTPException(status_code=502, detail=f"Failed to submit to server: {http_err}") from http_err
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from http_err
+        raise HTTPException(status_code=500, detail=str(e)) from e
