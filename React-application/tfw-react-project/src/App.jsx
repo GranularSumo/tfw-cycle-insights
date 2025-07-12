@@ -1,12 +1,12 @@
 import { Routes, Route } from 'react-router'
-import DashboardLayout from './Layouts/DashboardLayout';
-import ImageUpload from './components/imageUpload'
-import Overview from './components/Overview'
-import StationView from './views/StationView'
-import StationListView from './views/StationListView';
-import StationPage from "./components/StationPage";
-import StationsProvider from './Contexts/StationsProvider';
-import './App.css'
+import DashboardLayout from './layouts/DashboardLayout.jsx';
+import ImageUpload from './components/ImageUpload/ImageUpload.jsx'
+import Overview from './pages/Overview/Overview.jsx'
+import HistoricalUsageChartToggle from './components/HistoricalChartView/HistoricalUsageChartToggle.jsx'
+import StationView from './components/StationLatestCount/StationViewLatestCount.jsx';
+import StationListView from './components/StationListView/StationListView.jsx';
+import StationsProvider from './contexts/StationsProvider.jsx';
+import './styles/App.css'
 
 function App() {
   return (
@@ -18,6 +18,7 @@ function App() {
             <Route path='/' element={<Overview />} />
             <Route path='/stations' element={<StationListView />} />
             <Route path='/stations/:id' element={<StationView />} />
+            <Route path='/stations/:id' element={<HistoricalUsageChartToggle />} />
             <Route path='/stations/sensors/:id' element={<StationPage />} />
             <Route path='/upload' element={<ImageUpload />} />
           </Routes>

@@ -55,6 +55,21 @@ public class StationControllerTests {
                 45);
         when(stationService.getAllStations())
                 .thenReturn(Arrays.asList(station1, station2));
+  @Test
+  void testGetAllStations() throws Exception {
+    Station station1 = new Station();
+
+    station1.setId(1);
+    station1.setName("test");
+    station1.setCapacity(40);
+
+    Station station2 = new Station();
+    station2.setId(2);
+    station2.setName("test2");
+    station2.setCapacity(45);
+
+    when(stationService.getAllStations())
+            .thenReturn(Arrays.asList(station1, station2));
 
         mockMvc.perform(get("http://localhost:8080/api/stations")
                         .accept(String.valueOf(MediaType.APPLICATION_JSON)))
@@ -68,6 +83,17 @@ public class StationControllerTests {
                 .andExpect(jsonPath("$[1].capacity")
                         .value(45));
     }
+    mockMvc.perform(get("http://localhost:8080/api/stations")
+                    .accept(String.valueOf(MediaType.APPLICATION_JSON)))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(
+                    String.valueOf(MediaType.APPLICATION_JSON)))
+            .andExpect(jsonPath("$.length()")
+                    .value(2))
+            .andExpect(jsonPath("$[0].name")
+                    .value("test"))
+            .andExpect(jsonPath("$[1].capacity")
+                    .value(45));
 
     @Test
     void testGetListOfSensors() throws Exception {
@@ -92,7 +118,7 @@ public class StationControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.parkingCapacityTotal").value(10));
     }
-    
+
     @Test
     void testGetSensorsFromUnknownStationReturnEmptyList() throws Exception {
         given(stationService.getSensors(999L)).willReturn(List.of());
