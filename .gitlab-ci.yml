@@ -121,13 +121,11 @@ java-lint:
 java-test:
   extends: .gradle-base
   stage: test
-  coverage: '/TOTAL COVERAGE:\s+([\d\.]+)%/'
+  coverage: '/instructionCoverage:\s+(\d+)%/'
   script:
     - cd $SPRING_APP_DIR
     - echo "Running tests and code coverage reports…"
     - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
-     COVERAGE=$(xmlstarlet sel -t -v 'sum(//counter[@type="INSTRUCTION"]/@covered) div sum(//counter[@type="INSTRUCTION"]/@missed + //counte [@type="INSTRUCTION"]/@covered) * 100' build/reports/jacoco/test/jacocoTestReport.xml)
-    - echo "Total Coverage ${COVERAGE}%"
   artifacts:
     reports:
       junit:
