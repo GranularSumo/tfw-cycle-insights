@@ -1,6 +1,5 @@
 package dream.team.tfwcycleinsights.analytics;
 
-import dream.team.tfwcycleinsights.controller.AnalyticsController;
 import dream.team.tfwcycleinsights.object.ChartData;
 import dream.team.tfwcycleinsights.service.AnalyticsService;
 import org.junit.jupiter.api.BeforeEach;

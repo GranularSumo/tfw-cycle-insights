@@ -22,11 +22,11 @@ public class BicycleCountRepository {
                 """;
 
 
-        return jdbc.queryForObject(sql, (rs, rowNum) ->
-                new BicycleCount(
-                        rs.getInt("count"),
-                        rs.getTimestamp("timestamp")
-                ), stationId
-        );
+        return jdbc.queryForObject(sql, (rs, rowNum) -> {
+            BicycleCount bicycleCount = new BicycleCount();
+            bicycleCount.setCount(rs.getInt("count"));
+            bicycleCount.setTimestamp(rs.getTimestamp("timestamp"));
+            return bicycleCount;
+        }, stationId);
     }
 }

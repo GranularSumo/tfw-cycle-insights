@@ -15,7 +15,7 @@ public class corsGlobalConfig {
   @Bean
   public CorsWebFilter corsWebFilter() {
     CorsConfiguration corsConfig = new CorsConfiguration();
-    corsConfig.setAllowedOriginPatterns(List.of("*"));
+    corsConfig.setAllowedOriginPatterns(List.of("http://localhost:8000", "http://localhost:5173"));
     corsConfig.setMaxAge(3600L);
     corsConfig.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
     corsConfig.setAllowedHeaders(List.of("*"));

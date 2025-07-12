@@ -12,7 +12,7 @@ export default function HistoricalUsageChartView({ stationId }) {
 
     setLoading(true);
     setError(null);
-    fetch(`http://localhost:8080/api/stations/${stationId}/historical-data`)
+    fetch(`/api/stations/${stationId}/historical-data`)
       .then(res => {
         if (!res.ok) throw new Error(res.statusText);
         return res.json();

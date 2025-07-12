@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class BicycleCountController {
     private final BicycleCountService countService;
 
-    @CrossOrigin(origins = "http://localhost:5173")
     @GetMapping("/stations/{id}/latest-count")
     public ResponseEntity<BicycleCount> getLatestCount(@PathVariable int id) {
         BicycleCount count = countService.getLatestCountForStation(id);

@@ -22,7 +22,7 @@ export default function StationView() {
         const fetchLiveData = async () => {
             try {
                 // fe
-                const res = await fetch(`http://localhost:8080/api/stations/${stationId}/latest-count`);
+                const res = await fetch(`/api/stations/${stationId}/latest-count`);
 
                 if (!res.ok) {
                     throw new Error("Failed to fetch live count");

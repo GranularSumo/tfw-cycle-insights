@@ -7,7 +7,7 @@ export default function StationsProvider({ children }) {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetch('http://localhost:8080/api/stations')
+        fetch('/api/stations')
             .then(response => {
                 if(!response.ok) {
                     throw new Error(response.statusText);

@@ -17,6 +17,12 @@ export default function Overview() {
   );
 
   useEffect(() => {
+
+    fetch("/api/overview/current-count")
+      .then(response => response.json())
+      .then(data => setOccupiedCount(data.count));
+
+
     const es = new EventSource("/api/stream");
 
     es.onmessage = (e) => {
@@ -35,7 +41,10 @@ export default function Overview() {
       es.close();
     };
 
-    return () => es.close();
+    return () => {
+      es.close();
+      console.log("SSE connection closed.")
+    }
   }, []); 
 
   if (loading) return <div>Loading dashboard…</div>;

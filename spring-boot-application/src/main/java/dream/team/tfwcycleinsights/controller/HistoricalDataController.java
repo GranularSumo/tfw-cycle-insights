@@ -13,7 +13,6 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api")
-@CrossOrigin(origins = "http://localhost:5173")
 public class HistoricalDataController {
 
   private final HistoricalDataService historicalDataService;
