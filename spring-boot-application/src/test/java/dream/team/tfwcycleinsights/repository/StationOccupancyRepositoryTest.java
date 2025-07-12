@@ -54,10 +54,12 @@ public class StationOccupancyRepositoryTest {
                 1);  // one sensor is off
         assertThat(occupancy.sensorStatuses()).hasSize(2);
 
+        //Check that isOn return equals True (1)
         var sensorA = occupancy.sensorStatuses().stream()
                 .filter(s -> s.sensorId() == 101L).findFirst().orElseThrow();
         assertThat(sensorA.isOn()).isTrue();
 
+        //Check that isOn return equals False (0)
         var sensorB = occupancy.sensorStatuses().stream()
                 .filter(s -> s.sensorId() == 102L).findFirst().orElseThrow();
         assertThat(sensorB.isOn()).isFalse();

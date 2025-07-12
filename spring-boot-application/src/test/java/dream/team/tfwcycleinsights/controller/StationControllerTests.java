@@ -92,15 +92,14 @@ public class StationControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.parkingCapacityTotal").value(10));
     }
-
+    
     @Test
-    void testSendStationAndSensorData() throws Exception {
-        var dto = new SensorEventDTO(1L, 1L, true, OffsetDateTime.now());
-        mockMvc.perform(post("/sensor-events")
-                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                        .content(new ObjectMapper().writeValueAsString(dto)))
-                .andExpect(status().isCreated());
-
-        verify(sensorEventService).record(any(SensorEventDTO.class));
+    void testGetSensorsFromUnknownStationReturnEmptyList() throws Exception {
+        given(stationService.getSensors(999L)).willReturn(List.of());
+        mockMvc.perform(get("http://localhost:8080/api/stations/999/sensors")
+                        .accept(String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
+
 }

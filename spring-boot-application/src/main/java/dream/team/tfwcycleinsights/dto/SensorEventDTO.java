@@ -1,10 +1,12 @@
 package dream.team.tfwcycleinsights.dto;
 
+import jakarta.validation.constraints.NotNull;
+
 import java.time.OffsetDateTime;
 
 public record SensorEventDTO(
-        Long stationId,
-        Long sensorId,
-        Boolean isOn,
-        OffsetDateTime timestamp) {
+        @NotNull Long stationId,
+        @NotNull Long sensorId,
+        @NotNull Boolean isOn,
+        @NotNull OffsetDateTime timestamp) {
 }
