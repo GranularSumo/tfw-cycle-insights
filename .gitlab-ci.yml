@@ -10,6 +10,7 @@ variables:
   SPRING_APP_DIR: "spring-boot-application"
   PY_APP_DIR: "python-application"
   REACT_APP_DIR: "React-application/tfw-react-project"
+  GIT_DEPTH: "1"
 
 .rules_def: &dev_rules
   - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
@@ -125,8 +126,8 @@ java-test:
     - cd $SPRING_APP_DIR
     - echo "Running tests and code coverage reports…"
     - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
-    - COVERAGE=$(xmlstarlet sel -t -v 'sum(//counter[@type="INSTRUCTION"]/@covered) div sum(//counter[@type="INSTRUCTION"]/@missed + //counter[@type="INSTRUCTION"]/@covered) * 100' build/reports/jacoco/test/jacocoTestReport.xml)
-    - echo "TOTAL COVERAGE: ${COVERAGE}%"
+     COVERAGE=$(xmlstarlet sel -t -v 'sum(//counter[@type="INSTRUCTION"]/@covered) div sum(//counter[@type="INSTRUCTION"]/@missed + //counte [@type="INSTRUCTION"]/@covered) * 100' build/reports/jacoco/test/jacocoTestReport.xml)
+    - echo "Total Coverage ${COVERAGE}%"
   artifacts:
     reports:
       junit:
