@@ -6,50 +6,72 @@ SEND_TO_MODEL_URL = "http://localhost:8080/api/uploadImage"
 STATIONS_LIST_URL= "http://localhost:8080/api/stations"
 SOURCE_TYPE = "Station"
 FPS = 1
+MAX_FPS_HOLD = 5 # This basically pauses the current frame 
 
-
-
+"""
+Increments through a series of cctv 'frames' with some 
+randomness to simulate a live video feed.
+"""
 class Camera:
     def __init__(self, station_id, camera_id, images):
         self.station_id = station_id
         self.camera_id = camera_id
         self.images = images
 
+    def _init_frame_state(self):
+        self.max_frame = len(self.images) - 1
+        self.frame_index = random.randrange(0, self.max_frame)
+        self.frame_hold = random.randrange(0, MAX_FPS_HOLD)
+        self.reverse_frame_order = random.choice([True, False])
+
+    def _send_current_frame(self):
+        img = self.images[self.frame_index]
+        with img.open("rb") as f:
+            files = {"image": (img.name, f, "application/octet-stream")}
+            data  = {"stationId": self.station_id, "cameraId": self.camera_id, "sourceType": SOURCE_TYPE}
+            self.send_request(files, data)
+
+    def send_request(self, files, data):
+        try:
+            resp = requests.post(SEND_TO_MODEL_URL, files=files, data=data, timeout=10)
+            resp.raise_for_status()
+            result = resp.json()
+            print(f"Camera: {self.camera_id}, \nStation: {self.station_id}, \nResult: count = {result['count']} Timestamp = {result['timestamp']}\n")
+        except Exception as e:
+            print(f"error sending data from camera: {self.camera_id} at: {self.station_id}: {e}")
+
+    def _should_increment_frame(self):
+            if self.frame_hold > 0:
+                self.frame_hold -= 1
+                return False
+            return True
+
+    def _step_frame_index(self):
+        if self.frame_index >= self.max_frame and not self.reverse_frame_order:
+            self.reverse_frame_order = True
+        elif self.frame_index <= 0 and self.reverse_frame_order:
+            self.reverse_frame_order = False
+
+        if self.reverse_frame_order:
+            self.frame_index -= 1
+        else:
+            self.frame_index += 1
+
     def run(self):
-        # a random index is picked as the starting frame
-        # a random boolean is picked to determine if the frames are running in reverse
-        # frames increment every second if not in reverse
-        # otherwise frames decrement every second
-
-        # this will emulate a basic video feed sending frames at 1fps
-        # we can make a trigger that tells frames to repeat (maybe even repeat for a random amount of frames)
-        # this should simulate change that is a bit more natural
-        frame_index = random.randrange(0, 5)
-
+        self._init_frame_state()
         while True:
-            if frame_index >= len(self.images):
-                frame_index = 0
-            
-            img = self.images[frame_index]
-            with img.open("rb") as f:
-                files = {"image": (img.name, f, "application/octet-stream")}
-                data  = {"stationId": self.station_id, "cameraId": self.camera_id, "sourceType": SOURCE_TYPE}
+            self._send_current_frame()
+            time.sleep(1.0 / FPS)
+            if self._should_increment_frame():
+                self._step_frame_index()
+                self.frame_hold = random.randrange(0, 5)
+                
 
-                try:
-                    resp = requests.post(SEND_TO_MODEL_URL, files=files, data=data, timeout=10)
-                    resp.raise_for_status()
-                    result = resp.json()
-                    print(f"Camera: {self.camera_id}, \nStation: {self.station_id}, \nResult: count = {result['count']} Timestamp = {result['timestamp']}\n")
-                except Exception as e:
-                    print(f"error sending data from camera: {self.camera_id} at: {self.station_id}: {e}")
-
-            time.sleep(FPS)
-            frame_index += 1
-
-
-
-
-
+"""
+Creates camera objects for each index in the stations camera list.
+Starts a separate thread for each cameras 'video feed' to simulate
+all the cameras in the system running in parallel.
+"""
 class Station:
     def __init__(self, station_details, images):
         self.station_id = station_details['id']
@@ -77,8 +99,8 @@ def load_images():
     if not imgs:
         raise RuntimeError(f"No images were found in {IMG_DIR}")
 
-    # this seems really dumb but I couldn't think of a better way to guarantee the images
-    # loaded in the correct order
+    # This seems really dumb but I couldn't think of a better way to 
+    # guarantee that the images loaded in the correct order.
     imgs = sorted(imgs)
 
     return imgs
@@ -103,7 +125,10 @@ def get_stations_with_cameras():
     return stations_with_cameras
 
 
-
+"""
+Initialises all necessary data and runs the cctv emulator.
+Creates station objects for all stations returned from the backend.
+"""
 def main():
     imgs = load_images()
     station_details_list = get_stations_with_cameras()
@@ -112,7 +137,6 @@ def main():
 
     for station in station_details_list:
         stations.append(Station(station, imgs))
-
 
     for station in stations:
         station.start_cameras()
