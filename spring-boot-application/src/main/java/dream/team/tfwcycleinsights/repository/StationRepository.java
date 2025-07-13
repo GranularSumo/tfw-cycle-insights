@@ -57,6 +57,10 @@ public class StationRepository {
         return station;
     }
 
+    /**
+     *
+     * @param id, (only) get all station data based on stationid
+     */
     public void getAllStationsById(int id) {
         String sql = "select * from station where id = ?";
         jdbc.queryForObject(sql, (rs, rowNum) -> new Station(

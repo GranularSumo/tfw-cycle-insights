@@ -3,10 +3,10 @@
   "private": "true",
   "version": "1.0.0",
   "scripts": {
-    "dev:BACKEND": "cd spring-boot-application && ./gradlew bootRun",
+    "dev:BACKEND": "cd spring-boot-application && gradlew bootRun",
     "dev:FRONTEND": "cd React-application/tfw-react-project && npm run dev",
-    "dev:YOLO": "uvicorn imageUploadDetection:app --reload --port 8000 --app-dir python-application/app",
-    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO -c magenta,cyan,yellow npm:dev:BACKEND npm:dev:FRONTEND npm:dev:YOLO "
+    "dev:YOLO": ".\\.venv\\Scripts\\python.exe -m uvicorn imageUploadDetection:app --reload --port 8000 --app-dir python-application/app",
+    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO -c magenta,cyan,yellow \"npm run dev:BACKEND\" \"npm run dev:FRONTEND\" \"npm run dev:YOLO\""
   },
   "repository": {
     "type": "git",

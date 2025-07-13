@@ -12,7 +12,8 @@ Key changes:
     "dev:BACKEND": "cd spring-boot-application && gradlew bootRun",
     "dev:FRONTEND": "cd React-application/tfw-react-project && npm run dev",
     "dev:YOLO": ".\\.venv\\Scripts\\python.exe -m uvicorn imageUploadDetection:app --reload --port 8000 --app-dir python-application/app",
-    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO -c magenta,cyan,yellow \"npm run dev:BACKEND\" \"npm run dev:FRONTEND\" \"npm run dev:YOLO\""
+    "dev:SIMULATOR": ".\\.venv\\Scripts\\python.exe python-application/app/sensor_simulation.py"
+    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO,SIMULATOR -c magenta,cyan,yellow,green \"npm run dev:BACKEND\" \"npm run dev:FRONTEND\" \"npm run dev:YOLO\" \"npm run dev:SIMULATOR\""
   },
   "repository": {
     "type": "git",

@@ -12,6 +12,11 @@ import java.util.List;
 public class SensorRepository {
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     *
+     * @param stationId, the ID of the station to get al sensor data from
+     * @return object Sensor with id, station_id and name
+     */
     public List<Sensor> findByStationId(Long stationId) {
         String sql = "select * from sensor where station_id=?";
         return jdbcTemplate.query(sql, (rs, rowNum) -> new Sensor(

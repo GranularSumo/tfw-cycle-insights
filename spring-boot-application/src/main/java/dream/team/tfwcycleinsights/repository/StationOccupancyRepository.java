@@ -21,7 +21,8 @@ public class StationOccupancyRepository {
         var statuses = fetchSensorStatus(stationId);
         int Occupied = agg.totalCapacity() - agg.totalFreeBays();
         return new StationOccupancyDTO(
-                agg.totalCapacity(), agg.totalFreeBays(), Occupied, agg.lastUpdate,
+                agg.totalCapacity(), agg.totalFreeBays(), Occupied,
+                agg.lastUpdate,
                 statuses
         );
     }
@@ -30,6 +31,10 @@ public class StationOccupancyRepository {
                                   LocalDateTime lastUpdate) {
     }
 
+    /**
+     * @param stationId, the ID of the station for where to fetch occupancy data
+     * @return, a TotalOccupancy Object
+     */
     private TotalOccupancy fetchTotalOccupancy(long stationId) {
         var sql = """
                 SELECT
@@ -59,6 +64,10 @@ public class StationOccupancyRepository {
                 ), stationId);
     }
 
+    /**
+     * @param stationId, the Id of staion from which sensor statuses are fetched
+     * @return a list of SensorStatus object containing sensorId, name, is_on(on/off) and timestamp
+     */
     private List<SensorStatusDTO> fetchSensorStatus(long stationId) {
         var sql = """
                 SELECT

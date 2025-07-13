@@ -26,12 +26,14 @@ public class StationController {
         return stationService.getAllStations();
     }
 
+    //Get list of sensor data
     @GetMapping("/stations/{id}/sensors")
     public ResponseEntity<List<Sensor>> getSensors(@PathVariable long id) {
         var list = stationService.getSensors(id);
         return ResponseEntity.ok(list);
     }
 
+    //Get a list of sensor values (Send to react)
     @GetMapping("/stations/{id}/sensors/occupancy")
     public ResponseEntity<StationOccupancyDTO> occupancy(
             @PathVariable long id) {

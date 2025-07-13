@@ -7,13 +7,13 @@ import requests
 API_BASE    = "http://localhost:8080/api"
 FLIP_CHANCE = 0.2
 
-# API Helper Functions to get all stations
+# API Functions to get all stations
 def fetch_station_ids(api_base: str) -> list[int]:
     resp = requests.get(f"{api_base}/stations")
     resp.raise_for_status()
     return [s["id"] for s in resp.json()]
 
-#fetch the sensors based on the station_id
+#APIfunction to fetch the sensors based on the station_id
 def fetch_sensors(station_id: int, api_base: str) -> list[dict]:
     resp = requests.get(f"{api_base}/stations/{station_id}/sensors")
     resp.raise_for_status()
@@ -24,7 +24,11 @@ def fetch_sensors(station_id: int, api_base: str) -> list[dict]:
         print("Response content:", repr(resp.text))
         raise
 
-#Sensor Simulator Class 
+#Sensor Simulator Class
+"""
+This function is executed once when main in run
+Does not automatically add a new sensor/station if they are created after the program is running
+"""
 class StationSensorSimulator:
     def __init__(self, api_base: str = API_BASE, flip_chance: float = FLIP_CHANCE):
         self.api_base    = api_base.rstrip("/")
@@ -50,6 +54,7 @@ class StationSensorSimulator:
         for sid, sensors in self.stations.items():
             print(f"Station {sid}: {list(sensors.keys())}")
 
+    #Send Payload data to waiting api
     def _post_event(self, station_id: int, sensor_id: int):
         # Randomly toggle the sensor state
         if random.random() < self.flip_chance:
@@ -65,7 +70,7 @@ class StationSensorSimulator:
         print(f"[{datetime.now(timezone.utc):%H:%M:%S}] → {payload}")
         try:
             r = requests.post(f"{self.api_base}/sensor-events", json=payload)
-            print(f" > POST → {r.status_code}")
+            print(f" > POST -> {r.status_code}")
         except Exception as e:
             print(" > POST error:", e)
 
@@ -73,7 +78,7 @@ class StationSensorSimulator:
         station_ids = list(self.stations.keys())
 
         while True:
-            # Random station and sensor each time
+            # Select a Random station, then a random sensor from that station each time
             station_id = random.choice(station_ids)
             sensor_id = random.choice(list(self.stations[station_id].keys()))
 
