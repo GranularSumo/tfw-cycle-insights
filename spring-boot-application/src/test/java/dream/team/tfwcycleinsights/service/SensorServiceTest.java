@@ -26,7 +26,7 @@ public class SensorServiceTest {
     }
 
     @Test
-    void CallSaveEventWithGivenDTO() {
+    void callSaveEventWithGivenDTO() {
         SensorEventDTO dto =
                 new SensorEventDTO(1L, 2L, true, OffsetDateTime.now());
 
