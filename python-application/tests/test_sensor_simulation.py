@@ -1,7 +1,8 @@
-from unittest.mock import patch
 import requests
 import os
 import sys
+import pytest
+from unittest.mock import patch, MagicMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../app')))
 
 from sensor_simulation import StationSensorSimulator
@@ -20,8 +21,8 @@ class mockResponse:
         if not self.ok:
             raise requests.HTTPError(f"{self.status_code} Error")
     
-#Function to Mock get request behaviour
-def mockedRequests(url):
+#Function to Mock get request session
+def mockedSession(url, *args, **kwargs):
     if (url.endswith('/stations')):
         #Return fake stations list
         return mockResponse([{"id": 1}, {"id": 2}])
@@ -34,60 +35,61 @@ def mockedRequests(url):
     else: #Return error response
         return mockResponse(None, status_code=400)
     
+@pytest.fixture
+def patched_session():
+    with patch('requests.Session.get', side_effect=mockedSession) as mock_get:
+        yield mock_get
 
 """
 Test that fetch_station_ids returns a list of station IDs
 using mocked API response.
 """
-@patch('requests.get', side_effect=mockedRequests)
-def test_fetch_station_ids(mock_get):
+def test_fetch_station_ids(patched_session):
     sim = StationSensorSimulator()
     station_ids = sim.fetch_station_ids()
-    assert isinstance(station_ids, list), "Should return a list"
-    assert all(isinstance(sid, int) for sid in station_ids), "All station IDs should be integers"
-    print("test_fetch_station_ids passed")
+    assert station_ids == [1, 2]
 
 """
 Test that fetch_sensors returns a list of sensor dictionaries with 'id' keys for each sensor
 using mocked API response.
 """
-@patch('requests.get', side_effect=mockedRequests)
-def test_fetch_sensors(mock_get):
+def test_fetch_sensors(patched_session):
     sim = StationSensorSimulator()
     sensors = sim.fetch_sensors(1)
     assert isinstance(sensors, list), "Should return a list"
     assert all(isinstance(s, dict) for s in sensors), "Sensors should be dicts"
     assert all("id" in s for s in sensors), "Each sensor dict should have 'id'"
-    print("test_fetch_sensors_for passed")
 
 """
 Test that StationSensorSimulator initializes correctly with stations and sensors,
 and that all sensors start with state False.
 """
-@patch('requests.get', side_effect=mockedRequests)
-def test_simulator_init(mock_get):
-    sim = StationSensorSimulator("http://localhost:8080/api", flip_chance=0)
+def test_simulator_init(patched_session):
+    sim = StationSensorSimulator()
+    assert 1 in sim.stations
+    assert 2 in sim.stations
     assert isinstance(sim.stations, dict), "Simulator stations should be a dictonary"
     for _station_id, sensors in sim.stations.items():
         assert isinstance(sensors, dict), "Sensors should be a dictionary per station"
-        for _sensor_id, state in sensors.items():
-            assert state is False, "Initial sensor state should be False"
-    print("test_simulator_init passed")
+    
+    "Initial sensor state should be False"
+    for sensor_state in sim.stations[1].values():
+        assert sensor_state is False 
 
 """
 Test that StationSensorSimulator._post_event flips sensor state correctly.
 """
-@patch('requests.get', side_effect=mockedRequests)
-def test_post_event_toggle(mock_get):
-    sim = StationSensorSimulator("http://localhost:8080/api", flip_chance=1)  # always flip
+def test_post_event_toggle(patched_session):
+    sim = StationSensorSimulator(flip_chance=1)  # always flip
     station_id = next(iter(sim.stations))
     sensor_id = next(iter(sim.stations[station_id]))
+    initial_state = sim.stations[station_id][sensor_id] #Saves surrent state
 
-    initial_state = sim.stations[station_id][sensor_id]
-    sim._post_event(station_id, sensor_id)
-    new_state = sim.stations[station_id][sensor_id]
-    assert new_state != initial_state, "Sensor state should have flipped"
-    print("test_post_event_toggle passed")
+    with patch.object(sim.session, 'post', return_value=MagicMock(status_code=200)) as mock_post:
+        sim._post_event(station_id, sensor_id)
+        new_state = sim.stations[station_id][sensor_id]
+        assert new_state != initial_state, "Sensor state should have flipped"
+        print("test_post_event_toggle passed")
 
 """
 Run all above test methods
