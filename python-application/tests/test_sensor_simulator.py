@@ -15,7 +15,6 @@ def test_fetch_station_ids():
 
 # Simple test for fetch_sensors_for
 def test_fetch_sensors():
-    # Replace 1 with a real station id from your API or mock as needed
     sensors = fetch_sensors(1, "http://localhost:8080/api")
     assert isinstance(sensors, list), "Should return a list"
     assert all(isinstance(s, dict) for s in sensors), "Sensors should be dicts"
