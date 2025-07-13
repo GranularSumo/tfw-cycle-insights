@@ -1,3 +1,4 @@
+#Original code for creating a python code continuous loop for sensor states
 import time
 import random
 from datetime import datetime, timezone
@@ -16,7 +17,7 @@ for sid in STATION_IDS:
     station_sensors[sid] = [s['id'] for s in resp.json()]
 print("Discovered sensors:", station_sensors)
 
-# 2) Emit events in cycles
+# 2) Continuous cycle, flip_chance to On/Off and send the value for each station sensor via payload
 while True:
     cycle_start = time.time()
     timestamp = datetime.now(timezone.utc).isoformat()
