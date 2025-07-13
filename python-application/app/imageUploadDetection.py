@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from ultralytics import YOLO
 from PIL import Image
 from datetime import datetime, timezone
+import httpx
 
 import io
 
@@ -22,32 +23,35 @@ app.add_middleware(
 # Or alternatively yolov8n.pt for slightly faster detection
 model = YOLO("../yolov8x.pt")
 
+SPRING_UPLOAD_URL = "http://localhost:8080/api/upload"
 
 @app.post("/detect")
 async def detect_bicycles(
-        image: UploadFile = File(...),
-        siteId: str = Form(...),
-        sourceType: str = Form(...)
+    image: UploadFile = File(...),
+    siteId: str = Form(...),
+    sourceType: str = Form(...)
 ):
     try:
-        """
-        The following ensures the uploaded images are in RGB format
-        (as YOLOv8 expects this)
-        """
         img = Image.open(io.BytesIO(await image.read())).convert("RGB")
         results = model(img)[0]
+        bicycles = [b for b in results.boxes if int(b.cls.item()) == 1]
 
-        """
-        Filters only the boxes where the predicted class ID is 1,
-        which corresponds to “bicycle” in COCO.
-        """
-        bicycles = [box for box in results.boxes if int(box.cls.item()) == 1]
-
-        return JSONResponse(content={
+        payload = {
             "count": len(bicycles),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "siteId": siteId,
-            "sourceType": sourceType
-        })
+            "sourceType": sourceType,
+        }
+
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(
+                SPRING_UPLOAD_URL, json=payload)
+            resp.raise_for_status()
+
+
+        return JSONResponse(content=payload)
+
+    except httpx.HTTPError as http_err:
+        raise HTTPException(status_code=502, detail=f"Failed to submit to server: {http_err}") from http_err
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
