@@ -1,50 +1,49 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, afterEach, test, expect } from 'vitest';
+import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import SensorDisplay from '../components/SensorDisplay/SensorDisplay.jsx';
-import { vi } from 'vitest';
 
-console.log('fetch is:', fetch);
+//Define Mock data for Mock Occupancy Summary test
+const mockData = {
+    parkingCapacityTotal: 100,
+    parkingFreeSpace: 25,
+    parkingOccupied: 75,
+    parkingLastOccupancyDate: new Date().toISOString(),
+    sensorStatuses: [],
+};
+
 beforeEach(() => {
-    vi.spyOn(global, 'fetch');
+    global.fetch = vi.fn(() =>
+        Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(mockData),
+        }),
+    );
 });
 
 afterEach(() => {
     vi.resetAllMocks();
 });
 
-console.log('fetch is:', fetch);
-console.log('fetch mock:', global.fetch);
-test('renders loading initially', () => {
+test('renders initial route loading', () => {
     render(
         <MemoryRouter initialEntries={['/stations/1']}>
             <Routes>
                 <Route path="/stations/:id" element={<SensorDisplay />} />
             </Routes>
-        </MemoryRouter>
+        </MemoryRouter>,
     );
     expect(screen.getByText(/Loading/i)).toBeInTheDocument();
 });
 
-test('renders occupancy summary after fetch', async () => {
-    const mockData = {
-        parkingCapacityTotal: 100,
-        parkingFreeSpace: 25,
-        parkingOccupied: 75,
-        parkingLastOccupancyDate: new Date().toISOString(),
-        sensorStatuses: [],
-    };
-
-    global.fetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockData,
-    });
-
+test('Mock occupancy summary displayed in SensorDisplay, mock loading', async () => {
     render(
         <MemoryRouter initialEntries={['/stations/1']}>
             <Routes>
                 <Route path="/stations/:id" element={<SensorDisplay />} />
             </Routes>
-        </MemoryRouter>
+        </MemoryRouter>,
     );
 
     await waitFor(() => {

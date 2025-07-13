@@ -11,7 +11,7 @@ export default function SensorDisplay() {
         let cancelled = false;
         async function load() {
             const res = await fetch(`http://localhost:8080/api/stations/${id}/sensors/occupancy`);
-            if (!cancelled && res.ok) {
+            if (!cancelled) {
                 setOccupancy(await res.json());
             }
         }
