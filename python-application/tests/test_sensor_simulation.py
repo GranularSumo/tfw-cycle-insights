@@ -85,7 +85,7 @@ def test_post_event_toggle(patched_session):
     sensor_id = next(iter(sim.stations[station_id]))
     initial_state = sim.stations[station_id][sensor_id] #Saves surrent state
 
-    with patch.object(sim.session, 'post', return_value=MagicMock(status_code=200)) as mock_post:
+    with patch.object(sim.session, 'post', return_value=MagicMock(status_code=200)):
         sim._post_event(station_id, sensor_id)
         new_state = sim.stations[station_id][sensor_id]
         assert new_state != initial_state, "Sensor state should have flipped"
