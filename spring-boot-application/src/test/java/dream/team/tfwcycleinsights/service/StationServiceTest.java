@@ -1,0 +1,66 @@
+package dream.team.tfwcycleinsights.service;
+
+import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
+import dream.team.tfwcycleinsights.object.Sensor;
+import dream.team.tfwcycleinsights.repository.SensorRepository;
+import dream.team.tfwcycleinsights.repository.StationOccupancyRepository;
+import dream.team.tfwcycleinsights.repository.StationRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+public class StationServiceTest {
+
+    @Mock
+    private SensorRepository sensorRepository;
+
+    @Mock
+    private StationOccupancyRepository stationOccupancyRepository;
+
+    @Mock
+    private StationRepository stationRepository;
+
+    private StationService stationService;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this); // initializes @Mock fields
+        stationService = new StationService(stationRepository, sensorRepository,
+                stationOccupancyRepository);
+    }
+
+    @Test
+    void getSensorsShouldGoThroughSensorRepository() {
+        List<Sensor> sensorList = List.of(new Sensor(1L, 2L, "Sensor1"));
+        when(sensorRepository.findByStationId(1L)).thenReturn(sensorList);
+
+        List<Sensor> returnedSensorList = stationService.getSensors(1L);
+
+        assertThat(returnedSensorList).isEqualTo(sensorList);
+        verify(sensorRepository).findByStationId(1L);
+    }
+
+    @Test
+    void computeOccupancyGoThroughStationRepositoryAndOccupancyRepository() {
+        StationOccupancyDTO stationOccupancyDTO =
+                new StationOccupancyDTO(10, 5, 5,
+                        LocalDateTime.now(), List.of());
+        when(stationOccupancyRepository.fetchOccupancy(1L)).thenReturn(
+                stationOccupancyDTO);
+        StationOccupancyDTO results = stationService.computeOccupancy(1L);
+
+        assertThat(results).isEqualTo(stationOccupancyDTO);
+        verify(stationRepository).getAllStationsById(1);
+        verify(stationOccupancyRepository).fetchOccupancy(1L);
+
+    }
+    //Test compute Occupancy
+}

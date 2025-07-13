@@ -19,8 +19,9 @@ public class StationOccupancyRepository {
     public StationOccupancyDTO fetchOccupancy(long stationId) {
         var agg = fetchTotalOccupancy(stationId);
         var statuses = fetchSensorStatus(stationId);
+        int Occupied = agg.totalCapacity() - agg.totalFreeBays();
         return new StationOccupancyDTO(
-                agg.totalCapacity(), agg.totalFreeBays(), agg.lastUpdate,
+                agg.totalCapacity(), agg.totalFreeBays(), Occupied, agg.lastUpdate,
                 statuses
         );
     }

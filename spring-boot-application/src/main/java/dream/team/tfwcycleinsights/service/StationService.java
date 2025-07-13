@@ -27,7 +27,7 @@ public class StationService {
     }
 
     public StationOccupancyDTO computeOccupancy(long stationId) {
-        stationRepository.getStationById((int) stationId);
+        stationRepository.getAllStationsById((int) stationId);
         return stationOccupancyRepository.fetchOccupancy(stationId);
     }
 }

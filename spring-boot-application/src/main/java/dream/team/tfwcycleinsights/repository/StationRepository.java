@@ -14,48 +14,50 @@ public class StationRepository {
 
     private final JdbcTemplate jdbc;
 
-  public List<Station> getAllStations() {
-    String sql = "SELECT id, name, local_authority_id, capacity FROM station";
-    return jdbc.query(sql, (rs, rowNum) -> {
-      Station s = new Station();
-      int stationId = rs.getInt("id");
-      s.setId(stationId);
-      s.setName(rs.getString("name"));
-      s.setLocalAuthorityId(rs.getInt("local_authority_id"));
-      s.setCapacity(rs.getInt("capacity"));
+    public List<Station> getAllStations() {
+        String sql =
+                "SELECT id, name, local_authority_id, capacity FROM station";
+        return jdbc.query(sql, (rs, rowNum) -> {
+            Station s = new Station();
+            int stationId = rs.getInt("id");
+            s.setId(stationId);
+            s.setName(rs.getString("name"));
+            s.setLocalAuthorityId(rs.getInt("local_authority_id"));
+            s.setCapacity(rs.getInt("capacity"));
 
-      List<Integer> cameras = jdbc.query(
-              "SELECT camera_id FROM station_cameras WHERE station_id = ?",
-              (rs2, rowNum2) -> rs2.getInt("camera_id"),
-              stationId);
-      s.setCameraIds(new ArrayList<>(cameras));
-      return s;
-    });
-  }
+            List<Integer> cameras = jdbc.query(
+                    "SELECT camera_id FROM station_cameras WHERE station_id = ?",
+                    (rs2, rowNum2) -> rs2.getInt("camera_id"),
+                    stationId);
+            s.setCameraIds(new ArrayList<>(cameras));
+            return s;
+        });
+    }
 
-  public Station getStationById(int id) {
-    String sql = "SELECT id, name, local_authority_id, capacity FROM station WHERE id = ?";
-    Station station = jdbc.queryForObject(sql, (rs, rowNum) -> {
-      Station s = new Station();
-      s.setId(rs.getInt("id"));
-      s.setName(rs.getString("name"));
-      s.setLocalAuthorityId(rs.getInt("local_authority_id"));
-      s.setCapacity(rs.getInt("capacity"));
-      return s;
-    }, id);
+    public Station getStationById(int id) {
+        String sql =
+                "SELECT id, name, local_authority_id, capacity FROM station WHERE id = ?";
+        Station station = jdbc.queryForObject(sql, (rs, rowNum) -> {
+            Station s = new Station();
+            s.setId(rs.getInt("id"));
+            s.setName(rs.getString("name"));
+            s.setLocalAuthorityId(rs.getInt("local_authority_id"));
+            s.setCapacity(rs.getInt("capacity"));
+            return s;
+        }, id);
 
-    List<Integer> cams = jdbc.query(
-            "SELECT camera_id FROM station_cameras WHERE station_id = ?",
-            (rs2, rn2) -> rs2.getInt("camera_id"),
-            id
-    );
-    assert station != null;
-    station.setCameraIds(new ArrayList<>(cams));
+        List<Integer> cams = jdbc.query(
+                "SELECT camera_id FROM station_cameras WHERE station_id = ?",
+                (rs2, rn2) -> rs2.getInt("camera_id"),
+                id
+        );
+        assert station != null;
+        station.setCameraIds(new ArrayList<>(cams));
 
-    return station;
-  }
+        return station;
+    }
 
-    public void getStationById(int id) {
+    public void getAllStationsById(int id) {
         String sql = "select * from station where id = ?";
         jdbc.queryForObject(sql, (rs, rowNum) -> new Station(
                 rs.getInt("id"),

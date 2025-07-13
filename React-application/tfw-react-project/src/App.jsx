@@ -5,6 +5,7 @@ import Overview from './pages/Overview/Overview.jsx'
 import HistoricalUsageChartToggle from './components/HistoricalChartView/HistoricalUsageChartToggle.jsx'
 import StationView from './components/StationLatestCount/StationViewLatestCount.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
+import SensorDisplay from "./components/SensorDisplay/SensorDisplay.jsx";
 import StationsProvider from './contexts/StationsProvider.jsx';
 import './styles/App.css'
 
@@ -19,7 +20,7 @@ function App() {
             <Route path='/stations' element={<StationListView />} />
             <Route path='/stations/:id' element={<StationView />} />
             <Route path='/stations/:id' element={<HistoricalUsageChartToggle />} />
-            <Route path='/stations/sensors/:id' element={<StationPage />} />
+            <Route path='/stations/sensors/:id' element={<SensorDisplay />} />
             <Route path='/upload' element={<ImageUpload />} />
           </Routes>
         </DashboardLayout>

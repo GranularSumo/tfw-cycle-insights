@@ -14,12 +14,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api")
-@CrossOrigin(origins = "http://localhost:5173")
-@RestController @RequiredArgsConstructor @RequestMapping("/api")
 public class StationController {
     private final StationService stationService;
 
