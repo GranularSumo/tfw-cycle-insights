@@ -4,7 +4,7 @@ import os
 import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../app')))
 
-from sensor_simulation import fetch_station_ids, fetch_sensors, StationSensorSimulator
+from sensor_simulation import StationSensorSimulator
 
 #Create a Mock response class
 class mockResponse:
@@ -41,7 +41,8 @@ using mocked API response.
 """
 @patch('requests.get', side_effect=mockedRequests)
 def test_fetch_station_ids(mock_get):
-    station_ids = fetch_station_ids("http://localhost:8080/api")
+    sim = StationSensorSimulator()
+    station_ids = sim.fetch_station_ids()
     assert isinstance(station_ids, list), "Should return a list"
     assert all(isinstance(sid, int) for sid in station_ids), "All station IDs should be integers"
     print("test_fetch_station_ids passed")
@@ -52,7 +53,8 @@ using mocked API response.
 """
 @patch('requests.get', side_effect=mockedRequests)
 def test_fetch_sensors(mock_get):
-    sensors = fetch_sensors(1, "http://localhost:8080/api")
+    sim = StationSensorSimulator()
+    sensors = sim.fetch_sensors(1)
     assert isinstance(sensors, list), "Should return a list"
     assert all(isinstance(s, dict) for s in sensors), "Sensors should be dicts"
     assert all("id" in s for s in sensors), "Each sensor dict should have 'id'"
