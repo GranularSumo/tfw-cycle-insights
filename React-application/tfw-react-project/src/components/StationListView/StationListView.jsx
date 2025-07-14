@@ -21,19 +21,38 @@ export default function StationListView() {
             {stations.length === 0 
                 ? <p>No Stations Found.</p>
                 : (
-                    <ul>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Station Name</th>
+                            <th>Local Authority</th>
+                            <th>Cameras</th>
+                            <th>Sensors</th>
+                            <th>Live Data</th>
+                            <th>Sensors Present</th>
+                        </tr>
+                        </thead>
+                        <tbody>
                         {stations.map(station => (
-                            <li key={station.id}>
-                                <Link to={`/stations/${station.id}`}>
-                                    {station.name}
-                                </Link>
-                            </li>
+                            <tr key={station.id}>
+                                <td>
+                                    <Link to={`/stations/${station.id}`}>
+                                        {station.stationName}
+                                    </Link>
+                                </td>
+                                <td>{station.localAuthorityName}</td>
+                                <td>{station.cameraCount}</td>
+                                <td>{station.sensorCount}</td>
+                                <td>{station.hasCameras ? 'Yes' : 'No'}</td>
+                                <td>{station.hasSensors ? 'Yes' : 'No'}</td>
+                            </tr>
                         ))}
-                    </ul>
+                        </tbody>
+                    </table>
                 )
-            }        
+            }
         </div>
-        
+
         </div>
     );
 }
