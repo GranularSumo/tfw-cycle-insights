@@ -112,7 +112,7 @@ java-lint:
     when: always
     reports:
       junit:
-        - $SPRING_APP_DIR/build/reports/checkstyle/main.xml
+        - $SPRING_APP_DIR/build/reports/checkstyle/core.xml
         - $SPRING_APP_DIR/build/reports/checkstyle/test.xml
     paths:
       - $SPRING_APP_DIR/build/reports/checkstyle/
