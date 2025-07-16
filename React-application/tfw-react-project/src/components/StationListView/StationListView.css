@@ -1,10 +1,80 @@
 #station-list-view {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    height: 100%;
 }
 
-.list-container {
+.station-table {
+    margin-top: 1rem;
+    border-spacing: 0;
+    padding: 10px;
     align-self: center;
+}
+
+.station-table table{
+    border-collapse: collapse;
+}
+
+.station-table th,
+.station-table td {
+    padding: 0.75rem;
+    text-align: left;
+    border: 1px solid #ddd;
+    font-size: 1rem;
+}
+
+.station-table th {
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+}
+
+.station-table th {
+    background-color: #f9f9f9;
+    font-weight: bold;
+}
+
+.station-table thead tr {
+    border-top: 4px solid #E60000;
+    background-color: #e0e0e0;
+}
+
+.station-table-row:nth-child(even) {
+    background-color: #f7f7f7;
+}
+
+.station-table-row:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+/*Station name format and interactions*/
+/*.station-table tbody tr:hover {*/
+/*    background-color: #e6f0ff; !* subtle hover effect *!*/
+/*}*/
+
+/*.station-table a:hover {*/
+/*    text-decoration: underline;*/
+/*}*/
+
+.station-table td a{
+    display: block;
+    position: relative;
+}
+.station-table a {
+    color: #666;
+    text-decoration: none;
+
+    padding-right: 2rem;
+    border-bottom: 1px solid transparent;
+    font-weight: normal;
+    transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.station-table td a::after {
+    content: ">";
+    text-align: right;
+    position: absolute;
+    right: 0;
+    color: #E60000;
+
 }

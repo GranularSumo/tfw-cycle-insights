@@ -15,7 +15,7 @@ export default function StationListView() {
 
         <BreadCrumbs />
 
-        <div className='list-container'>
+        <div className='station-table'>
             <h2>Station List</h2>
 
             {stations.length === 0 
@@ -26,25 +26,25 @@ export default function StationListView() {
                         <tr>
                             <th>Station Name</th>
                             <th>Local Authority</th>
-                            <th>Cameras</th>
-                            <th>Sensors</th>
                             <th>Live Data</th>
                             <th>Sensors Present</th>
+                            <th>No. of Cameras</th>
+                            <th>No. of Sensors</th>
                         </tr>
                         </thead>
                         <tbody>
                         {stations.map(station => (
-                            <tr key={station.id}>
+                            <tr key={station.id} className={'station-table-row'}>
                                 <td>
-                                    <Link to={`/stations/${station.id}`}>
+                                    <Link to={`/stations/${station.stationId}`}>
                                         {station.stationName}
                                     </Link>
                                 </td>
                                 <td>{station.localAuthorityName}</td>
-                                <td>{station.cameraCount}</td>
-                                <td>{station.sensorCount}</td>
                                 <td>{station.hasCameras ? 'Yes' : 'No'}</td>
                                 <td>{station.hasSensors ? 'Yes' : 'No'}</td>
+                                <td>{station.cameraCount}</td>
+                                <td>{station.sensorCount}</td>
                             </tr>
                         ))}
                         </tbody>
