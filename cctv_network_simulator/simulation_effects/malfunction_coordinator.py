@@ -12,16 +12,21 @@ class MalfunctionCoordinator:
     def check_for_malfunction_burst(self, current_tick: int, cameras: List) -> List:
         cameras_to_malfunction = []
 
-        if current_tick - self.last_burst_tick > self.burst_cooldown:
-            if random.random() < Config.MALFUNCTION_BURST_PROBABILITY:
-                num_cameras = random.randint(2, min(4, len(cameras)))
-                operational_cameras = [cam for cam in cameras if cam.health.is_operational()]
+        if current_tick - self.last_burst_tick <= self.burst_cooldown:
+            return []
 
-                if len(operational_cameras) >= num_cameras:
-                    cameras_to_malfunction = random.sample(operational_cameras, num_cameras)
-                    self.last_burst_tick = current_tick
+        if random.random() < Config.MALFUNCTION_BURST_PROBABILITY:
+            operational = [cam for cam in cameras if cam.health.is_operational()]
+            if len(operational) < 2:
+                return []
 
-                    camera_ids = [cam.camera_id for cam in cameras_to_malfunction]
-                    print(f"Malfunction burst event: Cameras {camera_ids} affected.")
+            max_burst = min(4, len(cameras))
+            num_cameras = random.randint(2, max_burst)
 
-        return cameras_to_malfunction
+            burst = random.sample(operational, num_cameras)
+            self.last_burst_tick = current_tick
+            ids = [camera.camera_id for camera in burst]
+            print(f"Malfunction burst event: Cameras {ids} affected.")
+            return burst
+
+        return []

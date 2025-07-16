@@ -64,6 +64,15 @@ class Camera:
         if self.health.is_operational():
             self.health.trigger_malfunction(self.current_tick)
 
+    def get_status_summary(self) -> str | None:
+        if self.health.is_operational():
+            return f"Camera {self.camera_id}: Operational"
+        elif self.health.is_malfunctioning():
+            return f"Camera {self.camera_id}: Malfunctioning"
+        elif self.health.is_recovering():
+            return f"Camera {self.camera_id}: Recovering"
+        return None
+
     def run(self):
         while True:
 

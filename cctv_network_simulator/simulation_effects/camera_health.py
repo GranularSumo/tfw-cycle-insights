@@ -48,7 +48,7 @@ class CameraHealth:
             if ticks_down >= Config.MIN_MALFUNCTION_TICKS:
                 if (random.random() < Config.CAMERA_RECOVERY_PROBABILITY or
                         ticks_down >= self.malfunctioning_duration):
-                    self.trigger_malfunction(current_tick)
+                    self._trigger_recovery(current_tick)
                     return True
             if ticks_down > 0 and ticks_down % 10 == 0 and ticks_down != self._last_malfunction_message_tick:
                 print(f"Camera: {self.camera_id}, Station: {self.station_id},"
