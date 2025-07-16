@@ -133,9 +133,14 @@ function ImageUploader() {
 
       <div className="submit-row">
         <input type="number" className="reference-input"
-          id="reference"
+          id="reference" min="0"
           value={referenceValue}
           onChange={(e) => setReferenceValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === '-' || e.key === '.') {
+              e.preventDefault();
+            }
+          }}
           placeholder="Expected value (optional)"
         />
 
