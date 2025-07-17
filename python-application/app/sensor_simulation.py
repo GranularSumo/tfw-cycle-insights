@@ -10,7 +10,7 @@ FLIP_CHANCE = 0.2
 def waitForApi(url, timeout=120, interval=5):
     """
     Wait for Api to become available and return status 200 when connected
-    or timeout once reached.
+    or timeout once `timeout` value is reached.
     Check the connection every `interval`
     """
     start_time = time.time()
