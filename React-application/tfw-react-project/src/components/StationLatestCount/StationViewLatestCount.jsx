@@ -1,11 +1,9 @@
 import {useParams} from 'react-router';
 import {useContext, useEffect, useState} from 'react';
-import AverageUsageChart from '../HistoricalChartView/HistoricalUsageChartView';
-import Breadcrumbs from '../Breadcrumbs/Breadcrumbs';
 import {StationsContext} from '../../contexts/StationsContext.js';
 import './StationViewLatestCount.css';
 
-export default function StationView() {
+export default function StationLatestCountView() {
     const {id} = useParams();
     const stationId = Number(id);
 
@@ -16,7 +14,6 @@ export default function StationView() {
     const [timestamp, setTimestamp] = useState(null);
     const [loadingLive, setLoadingLive] = useState(true);
     const [liveError, setLiveError] = useState(null);
-    const [showHistorical, setShowHistorical] = useState(false);
 
     useEffect(() => {
         const fetchLiveData = async () => {
@@ -53,9 +50,7 @@ export default function StationView() {
     if (!station) return <div className="error">Station not found</div>;
 
     return (
-        <div id="station-view">
-            <Breadcrumbs/>
-
+        <div id="station-latest-count">
             <h2>{station.name}</h2>
             <div className="live-info">
                 <p><strong>Capacity:</strong> {station.capacity}</p>
@@ -63,18 +58,7 @@ export default function StationView() {
                 <p><strong>Last Updated:</strong> {new Date(timestamp).toLocaleString()}</p>
             </div>
 
-            <button
-                onClick={() => setShowHistorical(prev => !prev)}
-                className='toggle-btn'
-            >
-                {showHistorical ? 'Hide' : 'Show'} Historical View
-            </button>
-
-            {showHistorical && (
-                <div className='chart-container'>
-                    <AverageUsageChart stationId={stationId}/>
-                </div>
-            )}
         </div>
     );
 }
+

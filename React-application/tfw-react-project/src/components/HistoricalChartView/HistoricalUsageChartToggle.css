@@ -8,5 +8,11 @@
 }
 
 .toggle-btn {
-    width: 10em;
+
+    color: #fff;
+    background-color: #007acc;
+}
+
+.toggle-btn:hover {
+    background-color: #005fa3;
 }
