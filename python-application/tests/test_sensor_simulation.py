@@ -2,13 +2,18 @@ import requests
 import os
 import sys
 import pytest
+import time
 from unittest.mock import patch, MagicMock
+
+#Can be removed if it causes problems on your machine
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../app')))
 
-from sensor_simulation import StationSensorSimulator
+from sensor_simulation import StationSensorSimulator, waitForApi
+
 
 #Create a Mock response class
 class mockResponse:
+
     def __init__(self, json_data, status_code=200):
         self.json_data = json_data
         self.status_code = status_code
@@ -21,6 +26,7 @@ class mockResponse:
         if not self.ok:
             raise requests.HTTPError(f"{self.status_code} Error")
     
+
 #Function to Mock get request session
 def mockedSession(url, *args, **kwargs):
     if (url.endswith('/stations')):
@@ -37,8 +43,21 @@ def mockedSession(url, *args, **kwargs):
     
 @pytest.fixture
 def patched_session():
-    with patch('requests.Session.get', side_effect=mockedSession) as mock_get:
-        yield mock_get
+    with patch('sensor_simulation.requests.Session') as mock_get:
+        mock_session = MagicMock()
+        mock_session.get.side_effect = mockedSession
+        mock_get.return_value = mock_session
+        yield mock_session.get
+
+
+def test_wait_for_api_timeout(patched_session):
+    with patch('requests.get', side_effect=requests.ConnectionError):
+        start = time.time()
+        result = waitForApi("http://fakeurl/api", timeout=10, interval=5)
+        end = time.time()
+
+    assert result is False
+    assert 3 <= end - start < 15
 
 """
 Test that fetch_station_ids returns a list of station IDs
@@ -100,4 +119,5 @@ if __name__ == "__main__":
     test_fetch_sensors()
     test_simulator_init()
     test_post_event_toggle()
+    test_wait_for_api_timeout()
     print("All tests passed!")

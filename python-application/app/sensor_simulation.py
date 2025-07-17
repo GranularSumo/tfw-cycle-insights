@@ -7,6 +7,31 @@ import requests
 API_BASE    = "http://localhost:8080/api"
 FLIP_CHANCE = 0.2
 
+def waitForApi(url, timeout=120, interval=5):
+    """
+    Wait for Api to become available and return status 200 when connected
+    or timeout once reached.
+    Check the connection every `interval`
+    """
+    start_time = time.time()
+    while True:
+        try:
+            respose = requests.get(url)
+            if respose.status_code == 200:
+                print ("Api connection established")
+                return True
+        except requests.ConnectionError:
+            pass #Api is not ready/found
+
+        time_elapsed = time.time() - start_time
+        if time_elapsed > timeout:
+            print (f"Timeout value reached ({timeout}s), Api is not ready")
+            return False
+        
+        print("Waiting for API to be ready...")
+        time.sleep(interval)
+            
+
 #Sensor Simulator Class
 """
 This function is executed once when main in run
@@ -68,7 +93,7 @@ class StationSensorSimulator:
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
-        print(f"[{datetime.now(timezone.utc):%H:%M:%S}] → {payload}")
+        print(f"[{datetime.now(timezone.utc):%H:%M:%S}] > {payload}")
         try:
             r = self.session.post(f"{self.api_base}/sensor-events", json=payload)
             print(f" > POST -> {r.status_code}")
@@ -88,5 +113,9 @@ class StationSensorSimulator:
 
 #Run Simulator
 if __name__ == "__main__":
-    sim = StationSensorSimulator()
-    sim.run()
+    api_ready = waitForApi(f"{API_BASE}/stations", timeout=120, interval=5)
+    if not api_ready:
+        print("API did not become ready. Exiting.")
+    else:
+        sim = StationSensorSimulator()
+        sim.run()
