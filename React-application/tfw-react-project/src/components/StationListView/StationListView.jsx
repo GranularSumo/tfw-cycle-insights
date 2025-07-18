@@ -1,11 +1,11 @@
-import { Link } from 'react-router'
+import { Link } from 'react-router-dom'
 import { useContext } from 'react';
 import { StationsContext } from '../../contexts/StationsContext.js';
 import BreadCrumbs from '../Breadcrumbs/Breadcrumbs.jsx';
 import './StationListView.css'
 
 export default function StationListView() {
-    const { stations, loading, error } = useContext(StationsContext);
+    const { details, loading, error } = useContext(StationsContext);
 
     if (loading) return <div>Loading Stations...</div>;
     if (error) return <div className='error'>Error: {error}</div>;
@@ -18,7 +18,7 @@ export default function StationListView() {
         <div className='station-table'>
             <h2>Station List</h2>
 
-            {stations.length === 0 
+            {details.length === 0
                 ? <p>No Stations Found.</p>
                 : (
                     <table>
@@ -33,8 +33,8 @@ export default function StationListView() {
                         </tr>
                         </thead>
                         <tbody>
-                        {stations.map(station => (
-                            <tr key={station.id} className={'station-table-row'}>
+                        {details.map(station => (
+                            <tr key={station.stationId} className={'station-table-row'}>
                                 <td>
                                     <Link to={`/stations/${station.stationId}`}>
                                         {station.stationName}
