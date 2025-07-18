@@ -8,7 +8,7 @@ stages:
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   SPRING_APP_DIR: "spring-boot-application"
-  PY_APP_DIR: "python-applications"
+  PY_APP_DIR: "python_applications"
   REACT_APP_DIR: "React-application/tfw-react-project"
   GIT_DEPTH: "1"
 
