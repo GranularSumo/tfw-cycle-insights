@@ -8,7 +8,7 @@ stages:
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   SPRING_APP_DIR: "spring-boot-application"
-  PY_APP_DIR: "python-application"
+  PY_APP_DIR: "python_applications"
   REACT_APP_DIR: "React-application/tfw-react-project"
   GIT_DEPTH: "1"
 
@@ -41,7 +41,7 @@ python-lint:
     - ruff check . --fix
     - ruff check . --output-format=gitlab > reports/ruff-gitlab.json || true
     - ruff check . --output-format=junit > reports/ruff-junit.xml || true
-    - black --check app/ --diff > reports/black-report.txt || true
+    - black --check models/ --diff > reports/black-report.txt || true
     - mypy --config-file ../pyproject.toml . --junit-xml reports/mypy-junit.xml || true
   artifacts:
     when: always
@@ -72,7 +72,7 @@ python-test:
   script: 
     - echo "Running python tests..."
         - cd $PY_APP_DIR
-    - pytest -q --cov=app --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
+    - pytest -q --cov=models --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
   artifacts:
     when: always
     reports:
@@ -111,7 +111,7 @@ java-lint:
     when: always
     reports:
       junit:
-        - $SPRING_APP_DIR/build/reports/checkstyle/main.xml
+        - $SPRING_APP_DIR/build/reports/checkstyle/core.xml
         - $SPRING_APP_DIR/build/reports/checkstyle/test.xml
     paths:
       - $SPRING_APP_DIR/build/reports/checkstyle/

@@ -5,10 +5,9 @@ import pytest
 import time
 from unittest.mock import patch, MagicMock
 
-#Can be removed if it causes problems on your machine
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../app')))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sensor_simulation import StationSensorSimulator, waitForApi
+from ..sensor_simulation import StationSensorSimulator, waitForApi
 
 
 #Create a Mock response class
@@ -21,11 +20,11 @@ class mockResponse:
 
     def json(self):
         return self.json_data
-    
+
     def raise_for_status(self):
         if not self.ok:
             raise requests.HTTPError(f"{self.status_code} Error")
-    
+
 
 #Function to Mock get request session
 def mockedSession(url, *args, **kwargs):
@@ -40,7 +39,7 @@ def mockedSession(url, *args, **kwargs):
         ])
     else: #Return error response
         return mockResponse(None, status_code=400)
-    
+
 @pytest.fixture
 def patched_session():
     with patch('sensor_simulation.requests.Session') as mock_get:
@@ -90,10 +89,10 @@ def test_simulator_init(patched_session):
     assert isinstance(sim.stations, dict), "Simulator stations should be a dictonary"
     for _station_id, sensors in sim.stations.items():
         assert isinstance(sensors, dict), "Sensors should be a dictionary per station"
-    
+
     "Initial sensor state should be False"
     for sensor_state in sim.stations[1].values():
-        assert sensor_state is False 
+        assert sensor_state is False
 
 """
 Test that StationSensorSimulator._post_event flips sensor state correctly.
