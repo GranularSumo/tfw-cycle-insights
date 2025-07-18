@@ -1,6 +1,5 @@
 import threading
 from pathlib import Path
-from typing import Dict, List
 
 from ..utils import NetworkClient
 from ..simulation_effects import MalfunctionCoordinator
@@ -11,7 +10,7 @@ from .camera import Camera
 class Station:
     """Represents a single station with multiple camera feeds"""
 
-    def __init__(self, station_details: Dict, images: List[Path],
+    def __init__(self, station_details: dict, images: list[Path],
                  scheduler: Scheduler, network_client: NetworkClient):
         self.station_id = station_details['id']
         self.camera_ids = station_details['cameraIds']
@@ -68,7 +67,7 @@ class StationManager:
     def __init__(self, network_client: NetworkClient, ):
         self.network_client = network_client
 
-    def get_stations_with_cameras(self) -> List[Dict]:
+    def get_stations_with_cameras(self) -> list[dict]:
         """Returns a list of stations that have cameras associated with them."""
 
         all_stations = self.network_client.get_stations()

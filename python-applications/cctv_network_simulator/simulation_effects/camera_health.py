@@ -26,10 +26,10 @@ class CameraHealth:
         """Checks to see if the camera should malfunction this tick.
         Returns true or false."""
 
-        if self.status == CameraStatus.OPERATIONAL:
-            if random.random() < Config.CAMERA_MALFUNCTION_PROBABILITY:
-                self.trigger_malfunction(current_tick)
-                return True
+        if (self.status == CameraStatus.OPERATIONAL and
+                random.random() < Config.CAMERA_MALFUNCTION_PROBABILITY):
+            self.trigger_malfunction(current_tick)
+            return True
         return False
 
     def trigger_malfunction(self, current_tick: int):
@@ -55,11 +55,13 @@ class CameraHealth:
         if self.status == CameraStatus.MALFUNCTIONING:
             ticks_down = current_tick - self.malfunctioning_start_tick
 
-            if ticks_down >= Config.MIN_MALFUNCTION_TICKS:
-                if (random.random() < Config.CAMERA_RECOVERY_PROBABILITY or
-                        ticks_down >= self.malfunctioning_duration):
-                    self._trigger_recovery(current_tick)
-                    return True
+
+            if ticks_down >= Config.MIN_MALFUNCTION_TICKS and (
+                    random.random() < Config.CAMERA_RECOVERY_PROBABILITY
+                    or ticks_down >= self.malfunctioning_duration):
+                self._trigger_recovery(current_tick)
+                return True
+
             if ticks_down > 0 and ticks_down % 10 == 0 and ticks_down != self._last_malfunction_message_tick:
                 print(f"Camera: {self.camera_id}, Station: {self.station_id},"
                       f" still malfunctioning. Current downtime: {ticks_down}")

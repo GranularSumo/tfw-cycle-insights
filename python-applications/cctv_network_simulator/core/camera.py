@@ -1,6 +1,5 @@
 import time
 from pathlib import Path
-from typing import List
 
 from ..config import Config
 from ..utils import NetworkClient
@@ -10,7 +9,7 @@ class Camera:
     """Represents a single camera with a live video feed simulation."""
 
     def __init__(self, station_id: int, camera_id: int,
-                 images: List[Path], network_client: NetworkClient):
+                 images: list[Path], network_client: NetworkClient):
         self.station_id = station_id
         self.camera_id = camera_id
         self.images = images

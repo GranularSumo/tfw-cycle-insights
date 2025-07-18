@@ -1,5 +1,4 @@
 import random
-from typing import List
 from ..config import Config
 
 class MalfunctionCoordinator:
@@ -9,11 +8,9 @@ class MalfunctionCoordinator:
         self.last_burst_tick = 0
         self.burst_cooldown = 50
 
-    def check_for_malfunction_burst(self, current_tick: int, cameras: List) -> List:
+    def check_for_malfunction_burst(self, current_tick: int, cameras: list) -> list:
         """Checks if a malfunction burst should happen, if it does
         return a list of the affected cameras."""
-
-        cameras_to_malfunction = []
 
         if current_tick - self.last_burst_tick <= self.burst_cooldown:
             return []
@@ -23,7 +20,7 @@ class MalfunctionCoordinator:
             if len(operational) < 2:
                 return []
 
-            max_burst = min(4, len(cameras))
+            max_burst = min(4, len(operational))
             num_cameras = random.randint(2, max_burst)
 
             burst = random.sample(operational, num_cameras)

@@ -1,6 +1,6 @@
 import requests
 import json
-from typing import Dict, List, Any, Optional
+from typing import Any, Optional
 
 
 class NetworkClient:
@@ -11,7 +11,7 @@ class NetworkClient:
         self.stations_url = stations_url
         self.max_timeout = max_timeout
 
-    def get_stations(self) -> List[Dict[str, Any]]:
+    def get_stations(self) -> list[dict[str, Any]]:
         """Fetch the list of stations from the server, returns an empty list on failure."""
 
         try:
@@ -22,7 +22,7 @@ class NetworkClient:
             print(f"Error fetching stations: {e}")
             return []
 
-    def send_image(self, files: Dict, data: Dict) -> Optional[Dict]:
+    def send_image(self, files: dict, data: dict) -> Optional[dict]:
         """Send the image file and metadata to the upload endpoint. returns the server response."""
 
         try:
@@ -33,7 +33,7 @@ class NetworkClient:
             print(f"Error sending image: {e}")
             return None
 
-    def send_bad_request(self) -> Optional[Dict]:
+    def send_bad_request(self) -> Optional[dict]:
         """Simulate a malformed request to the upload endpoint, returns the server response."""
 
         try:
