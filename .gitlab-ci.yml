@@ -69,9 +69,9 @@ python-test:
     - pip install -r $PY_APP_DIR/requirements.txt
     - pip uninstall -y opencv-python opencv-python-headless
     - pip install opencv-python-headless==4.11.0.86
-  script:
+  script: 
     - echo "Running python tests..."
-    - cd $PY_APP_DIR
+        - cd $PY_APP_DIR
     - pytest -q --cov=app --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
   artifacts:
     when: always
@@ -84,7 +84,6 @@ python-test:
       - $PY_APP_DIR/.coverage
       - $PY_APP_DIR/coverage.xml
     expire_in: 30 days
-
 
 # ==================================================================================
 
