@@ -1,6 +1,8 @@
 from .simulator import CCTVSimulator
 
 def main():
+    """Starts the application."""
+
     simulator = CCTVSimulator()
     simulator.start()
 

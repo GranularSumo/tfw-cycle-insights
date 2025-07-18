@@ -23,6 +23,9 @@ class CameraHealth:
         self._last_malfunction_message_tick = 0
 
     def check_for_malfunction(self, current_tick: int) -> bool:
+        """Checks to see if the camera should malfunction this tick.
+        Returns true or false."""
+
         if self.status == CameraStatus.OPERATIONAL:
             if random.random() < Config.CAMERA_MALFUNCTION_PROBABILITY:
                 self.trigger_malfunction(current_tick)
@@ -30,6 +33,10 @@ class CameraHealth:
         return False
 
     def trigger_malfunction(self, current_tick: int):
+        """Triggers a camera malfunction. Sets the start time and max duration,
+        and records the number of malfunctions that this camera has
+        had during this cycle. also prints the current malfunction details."""
+
         self.status = CameraStatus.MALFUNCTIONING
         self.malfunctioning_start_tick = current_tick
         self.malfunctioning_duration = random.randint(
@@ -42,6 +49,9 @@ class CameraHealth:
               f" expected duration: {self.malfunctioning_duration} ticks")
 
     def check_for_recovery(self, current_tick: int) -> bool:
+        """checks to see if the camera should start to recover on this tick. If not,
+        it notifies the console that the camera is still malfunctioning."""
+
         if self.status == CameraStatus.MALFUNCTIONING:
             ticks_down = current_tick - self.malfunctioning_start_tick
 
@@ -58,6 +68,10 @@ class CameraHealth:
         return False
 
     def _trigger_recovery(self, current_tick: int):
+        """Changes the camera status to 'Recovering',
+        updates the camera downtime info,
+        and notifies the console of the recovery."""
+
         downtime = current_tick - self.malfunctioning_start_tick
         self.total_downtime += downtime
         self.status = CameraStatus.RECOVERING
@@ -73,15 +87,23 @@ class CameraHealth:
         threading.Timer(2.0, finish_recover).start()
 
     def is_operational(self) -> bool:
+        """Returns True or False"""
+
         return self.status == CameraStatus.OPERATIONAL
 
     def is_recovering(self) -> bool:
+        """Returns True or False"""
+
         return self.status == CameraStatus.RECOVERING
 
     def is_malfunctioning(self) -> bool:
+        """Returns True or False"""
+
         return self.status == CameraStatus.MALFUNCTIONING
 
     def get_health_status(self) -> dict:
+        """Returns a summary of the health of the camera."""
+
         return {
             "camera_id": self.camera_id,
             "station_id": self.station_id,
@@ -92,6 +114,8 @@ class CameraHealth:
         }
 
     def _calculate_uptime_percentage(self) -> float:
+        """Returns the calculated uptime percentage of this camera."""
+
         if self.total_downtime == 0:
             return 100.0
 

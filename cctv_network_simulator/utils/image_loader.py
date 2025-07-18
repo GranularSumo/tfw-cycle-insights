@@ -2,12 +2,15 @@ from pathlib import Path
 from typing import List
 
 class ImageLoader:
+    """This class is responsible for loading the images from memory."""
 
     def __init__(self, image_dir: Path):
         self.image_dir = image_dir
         self.images = None
 
     def load_images(self) -> List[Path]:
+        """Retrieve all images from the directory set in the Config.
+        Throws an error if no suitable images were found."""
         if self.images is not None:
             return self.images
 

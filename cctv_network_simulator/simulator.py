@@ -6,6 +6,8 @@ from .utils import ImageLoader, NetworkClient
 from .core import Scheduler, Station, StationManager
 
 class CCTVSimulator:
+    """The simulator class that handles all the other objects."""
+
     def __init__(self):
         self.network_client = NetworkClient(Config.UPLOAD_URL, Config.STATIONS_URL, Config.REQUEST_MAX_TIMEOUT)
         self.image_loader = ImageLoader(Config.IMG_DIR)

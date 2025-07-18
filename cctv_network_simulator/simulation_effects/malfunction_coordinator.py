@@ -10,6 +10,9 @@ class MalfunctionCoordinator:
         self.burst_cooldown = 50
 
     def check_for_malfunction_burst(self, current_tick: int, cameras: List) -> List:
+        """Checks if a malfunction burst should happen, if it does
+        return a list of the affected cameras."""
+
         cameras_to_malfunction = []
 
         if current_tick - self.last_burst_tick <= self.burst_cooldown:

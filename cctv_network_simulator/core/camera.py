@@ -8,6 +8,7 @@ from ..simulation_effects import FrameLoader, NetworkSimulations, CameraHealth
 
 class Camera:
     """Represents a single camera with a live video feed simulation."""
+
     def __init__(self, station_id: int, camera_id: int,
                  images: List[Path], network_client: NetworkClient):
         self.station_id = station_id
@@ -21,6 +22,8 @@ class Camera:
         self.health = CameraHealth(camera_id, station_id)
 
     def _send_current_frame(self):
+        """Checks to see if the request should succeed, and then
+        triggers the frame to be sent in the next request."""
 
         if not self.health.is_operational():
             return
@@ -49,6 +52,8 @@ class Camera:
 
 
     def _log_result(self, result):
+        """Prints the result from the previous frame upload in the console."""
+
         latency_ms = self.network_simulations.latency * 1000
         print(f"Camera: {self.camera_id}, Station: {self.station_id},"
               f" Result: count = {result['count']}"
@@ -56,15 +61,21 @@ class Camera:
               f" Simulated Latency: {latency_ms:.0f}ms\n")
 
     def on_tick(self, current_tick: int):
+        """Updates the current tick, checks for a malfunction, and
+        if the camera is currently malfunctioning,
+        checks to see if it should recover."""
+
         self.current_tick = current_tick
         self.health.check_for_malfunction(current_tick)
         self.health.check_for_recovery(current_tick)
 
     def force_malfunction(self):
+        """Triggers a camera malfunction."""
         if self.health.is_operational():
             self.health.trigger_malfunction(self.current_tick)
 
     def get_status_summary(self) -> str | None:
+        """Returns a summary of the cameras condition."""
         if self.health.is_operational():
             return f"Camera {self.camera_id}: Operational"
         elif self.health.is_malfunctioning():
@@ -74,6 +85,8 @@ class Camera:
         return None
 
     def run(self):
+        """Runs the camera simulation."""
+
         while True:
 
             if self.health.is_operational():
