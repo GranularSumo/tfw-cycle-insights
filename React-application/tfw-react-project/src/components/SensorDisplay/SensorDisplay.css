@@ -1,0 +1,46 @@
+.sensor-display {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    border-left: 4px solid #E60000;
+    background-color: #fdfdfd;
+}
+
+.sensor-display h1 {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.station-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.2rem;
+    padding: 1rem;
+    background-color: #fefefe;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+}
+
+.summary-item {
+    flex: 1;
+    padding: 0 1rem;
+    border-right: 1px solid #e0e0e0;
+}
+
+.summary-item:last-child {
+    border-right: none;
+}
+
+.summary-item span {
+    display: block;
+    white-space: nowrap;
+    margin-bottom: 0.3rem;
+    color: #555;
+    font-weight: 500;
+}
+
+.summary-item strong {
+    font-weight: 700;
+    color: #111;
+}

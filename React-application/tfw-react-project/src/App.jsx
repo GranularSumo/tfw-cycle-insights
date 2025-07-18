@@ -2,11 +2,11 @@ import { Routes, Route } from 'react-router'
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import ImageUpload from './components/ImageUpload/ImageUpload.jsx'
 import Overview from './pages/Overview/Overview.jsx'
-import HistoricalUsageChartToggle from './components/HistoricalChartView/HistoricalUsageChartToggle.jsx'
-import StationView from './components/StationLatestCount/StationViewLatestCount.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
 import StationsProvider from './contexts/StationsProvider.jsx';
+import Sensors from './components/SensorDisplay/SensorDisplay.jsx'
 import './styles/App.css'
+import Stations from "./pages/Stations/Stations.jsx";
 
 function App() {
   return (
@@ -17,8 +17,8 @@ function App() {
           <Routes>
             <Route path='/' element={<Overview />} />
             <Route path='/stations' element={<StationListView />} />
-            <Route path='/stations/:id' element={<StationView />} />
-            <Route path='/stations/:id' element={<HistoricalUsageChartToggle />} />
+            <Route path='/stations/:id' element={<Stations />} />
+            <Route path='/stations/sensors/:id' element={<Sensors />} />
             <Route path='/upload' element={<ImageUpload />} />
           </Routes>
         </DashboardLayout>
