@@ -5,7 +5,7 @@ from PIL import Image
 from fastapi.testclient import TestClient
 from unittest.mock import patch, AsyncMock, MagicMock
 
-from app.imageUploadDetection import app
+from ..imageUploadDetection import app
 
 class ImageUploadDetectionTest(unittest.TestCase):
     def setUp(self):
@@ -29,8 +29,8 @@ class ImageUploadDetectionTest(unittest.TestCase):
         mock_client.__aenter__.return_value = mock_client
         mock_client.post.return_value = dummy_resp
 
-        with patch("app.imageUploadDetection.model", return_value=[mock_result]), \
-             patch("app.imageUploadDetection.httpx.AsyncClient", return_value=mock_client):
+        with patch("models.imageUploadDetection.model", return_value=[mock_result]), \
+             patch("models.imageUploadDetection.httpx.AsyncClient", return_value=mock_client):
 
             response = self.client.post(
                 "/detect",

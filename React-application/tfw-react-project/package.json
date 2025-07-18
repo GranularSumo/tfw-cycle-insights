@@ -12,6 +12,7 @@
     "test:watch": "vitest --watch"
   },
   "dependencies": {
+    "compressorjs": "^1.2.1",
     "echarts-for-react": "^3.0.2",
     "react": "^19.1.0",
     "react-datepicker": "^8.4.0",

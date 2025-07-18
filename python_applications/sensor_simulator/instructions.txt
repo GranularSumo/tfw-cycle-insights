@@ -1,0 +1,6 @@
+To run the sensor simulation:
+
+1. Make sure your .venv is active.
+2. Make sure the main application is running.
+2. navigate to the sensor-simulator directory.
+3. run "python sensor_simulation.py".
