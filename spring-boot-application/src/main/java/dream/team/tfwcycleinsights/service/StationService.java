@@ -31,11 +31,10 @@ public class StationService {
         stationRepository.getAllStationsById((int) stationId);
         return stationOccupancyRepository.fetchOccupancy(stationId);
     }
-    public List<Station> getAllStations() {
-        return stationRepository.getAllStations();
-    }
 
     public List<StationDetailsDTO> getAllStationDetails() {
         return stationRepository.findAllStationDetails();
     }
+
+
 }

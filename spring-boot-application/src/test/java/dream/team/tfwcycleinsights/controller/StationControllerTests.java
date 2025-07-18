@@ -98,4 +98,7 @@ public class StationControllerTests {
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
+    void testGetListOfContentForStationOverViewTableView() throws Exception {
+    }
+
 }
