@@ -6,7 +6,7 @@ import time
 from unittest.mock import patch, MagicMock
 
 #Can be removed if it causes problems on your machine
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../app')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../models')))
 
 from sensor_simulation import StationSensorSimulator, waitForApi
 
