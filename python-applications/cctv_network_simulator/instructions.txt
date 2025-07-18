@@ -2,8 +2,7 @@ To run the simulator:
 
 1. Make sure that you have the application running.
 2. open a new terminal instance with your python .venv active.
-3. navigate to the main project directory.
+3. navigate to the python-applications directory (don't run from inside the cctv_network_simulator directory.)
 4. run the command "python -m cctv_network_simulator.main"
-
 
 If you want to change the simulation effects, edit the settings in cctv_network_simulator/config/config.py
