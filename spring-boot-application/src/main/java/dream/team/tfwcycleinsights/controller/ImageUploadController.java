@@ -36,7 +36,7 @@ public class ImageUploadController {
   @PostMapping("/uploadImage")
   public Mono<ResponseEntity<String>> uploadImageToModel(
           @RequestParam MultipartFile image,
-          @RequestParam int stationId,
+          //@RequestParam int stationId,
           @RequestParam int cameraId,
           @RequestParam String sourceType
   ) throws IOException {
@@ -48,7 +48,7 @@ public class ImageUploadController {
               }
             }
     );
-    builder.part("siteId", stationId);
+    //builder.part("siteId", stationId);
     builder.part("cameraId", cameraId);
     builder.part("sourceType", sourceType);
 
