@@ -28,11 +28,9 @@ export default function StationListView() {
                         <tr>
                             <th>Station Name</th>
                             <th>Local Authority</th>
+                            <th>Camera numbers</th>
+                            <th>Sensor Numbers</th>
                             <th>Live Data</th>
-                            <th>Sensors Present</th>
-                            <th>Device</th>
-                            <th>No. of Cameras</th>
-                            <th>No. of Sensors</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -44,16 +42,14 @@ export default function StationListView() {
                                     </Link>
                                 </td>
                                 <td>{station.localAuthorityName}</td>
-                                <td>{station.hasCameras ? 'Yes' : 'No'}</td>
-                                <td>{station.hasSensors ? 'Yes' : 'No'}</td>
-                                <td>
-                                    <StationTableLiveDataCollection
-                                    hasCameras={station.hasCameras}
-                                    hasSensors={station.hasSensors}
-                                    />
-                                </td>
                                 <td>{station.cameraCount}</td>
                                 <td>{station.sensorCount}</td>
+                                <td>
+                                    <StationTableLiveDataCollection
+                                        hasCameras={station.hasCameras}
+                                        hasSensors={station.hasSensors}
+                                    />
+                                </td>
                             </tr>
                         ))}
                         </tbody>
