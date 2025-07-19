@@ -35,12 +35,12 @@ class ImageUploadDetectionTest(unittest.TestCase):
             response = self.client.post(
                 "/detect",
                 files={"image": ("test.jpg", img_bytes, "image/jpeg")},
-                data={"siteId":"TestSite", "sourceType":"image"}
+                data={"cameraId":"TestCam", "sourceType":"image"}
             )
 
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertEqual(data["count"], 2)
-        self.assertEqual(data["siteId"], "TestSite")
+        self.assertEqual(data["cameraId"], "TestCam")
         self.assertEqual(data["sourceType"], "image")
         self.assertIn("timestamp", data)
