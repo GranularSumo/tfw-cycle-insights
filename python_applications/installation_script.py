@@ -26,7 +26,7 @@ def main():
     rfdetr_deps = [
         "cython", "pycocotools", "torch", "torchvision", "fairscale",
         "scipy", "timm", "tqdm", "numpy", "accelerate", "transformers",
-        "peft", "ninja", "einops", "pandas", "pylabel", "onnx"
+        "peft", "ninja", "einops", "pandas", "pylabel", "onnx", "supervision"
     ]
     if not run_pip_install(rfdetr_deps):
         print("Failed to install rfdetr dependencies")
