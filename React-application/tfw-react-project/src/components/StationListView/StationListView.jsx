@@ -3,6 +3,8 @@ import { useContext } from 'react';
 import { StationsContext } from '../../contexts/StationsContext.js';
 import BreadCrumbs from '../Breadcrumbs/Breadcrumbs.jsx';
 import './StationListView.css'
+import '../ReactIcons/StationTableLiveDataIcons.jsx'
+import {StationTableLiveDataCollection} from "../ReactIcons/StationTableLiveDataIcons.jsx";
 
 export default function StationListView() {
     const { details, loading, error } = useContext(StationsContext);
@@ -28,6 +30,7 @@ export default function StationListView() {
                             <th>Local Authority</th>
                             <th>Live Data</th>
                             <th>Sensors Present</th>
+                            <th>Device</th>
                             <th>No. of Cameras</th>
                             <th>No. of Sensors</th>
                         </tr>
@@ -43,6 +46,12 @@ export default function StationListView() {
                                 <td>{station.localAuthorityName}</td>
                                 <td>{station.hasCameras ? 'Yes' : 'No'}</td>
                                 <td>{station.hasSensors ? 'Yes' : 'No'}</td>
+                                <td>
+                                    <StationTableLiveDataCollection
+                                    hasCameras={station.hasCameras}
+                                    hasSensors={station.hasSensors}
+                                    />
+                                </td>
                                 <td>{station.cameraCount}</td>
                                 <td>{station.sensorCount}</td>
                             </tr>
