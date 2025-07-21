@@ -2,7 +2,7 @@ import {useContext, useRef, useState} from 'react';
 import Compressor from 'compressorjs';
 import uploadIcon from '../../assets/upload_photo_icon.svg';
 import {StationsContext} from '../../contexts/StationsContext.js';
-import DropdownFilter from '../DropdownFilter/DropdownFilter.jsx';
+import DropdownFilter from '../Filters/DropdownFilter/DropdownFilter.jsx';
 import './ImageUpload.css';
 
 function ImageUploader() {
