@@ -41,8 +41,8 @@ it('render table with a station row', () => {
 
     expect(screen.getByText('Station 1')).toBeInTheDocument();
     expect(screen.getByText('Local Authority 1')).toBeInTheDocument();
-    expect(screen.getByText('Yes')).toBeInTheDocument();
-    expect(screen.getByText('No')).toBeInTheDocument();
+    expect(screen.getByTitle('Cameras')).toBeInTheDocument();
+    expect(screen.queryByTitle('Sensors')).not.toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
     expect(screen.getByText('0')).toBeInTheDocument();
     //Check that the link in the url references station1
