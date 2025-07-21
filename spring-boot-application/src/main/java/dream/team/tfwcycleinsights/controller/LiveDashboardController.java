@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,8 +25,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class LiveDashboardController {
 
-    // Shayna, you should replace this and set up a database call instead
-    // when you do your next user story.
+    private final JdbcTemplate jdbcTemplate;
     private int lastCountUpdate = 0;
     private final ObjectMapper mapper;
 
@@ -39,15 +39,19 @@ public class LiveDashboardController {
         sink.tryEmitNext(json);
         System.out.println("Emitting payload: " + json);
         lastCountUpdate = payload.getCount();
+        String sql = "INSERT INTO bicycle_count_update (camera_id, bike_count, timestamp) " +
+                "VALUES (?, ?, ?)";
+        jdbcTemplate.update(sql, payload.getCameraId(), payload.getCount(),
+                payload.getTimestamp());
         return ResponseEntity.ok(Collections.singletonMap("status", "received"));
     }
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<String>> streamData() {
-          return sink.asFlux()
-             .doOnSubscribe(s -> System.out.println("→ [SSE] subscriber connected"))
-             .doOnNext(d    -> System.out.println("→ [SSE] sending: " + d))
-             .map(d -> ServerSentEvent.builder(d).build());
+        return sink.asFlux()
+                .doOnSubscribe(s -> System.out.println("→ [SSE] subscriber connected"))
+                .doOnNext(d -> System.out.println("→ [SSE] sending: " + d))
+                .map(d -> ServerSentEvent.builder(d).build());
     }
 
     @GetMapping("/overview/current-count")
