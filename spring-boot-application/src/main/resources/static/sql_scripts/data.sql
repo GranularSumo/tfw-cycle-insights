@@ -37,22 +37,6 @@ VALUES
     (3, 'Bay 2-1'),
     (3, 'Bay 2-2'),
     (3, 'Bay 2-3');
-INSERT INTO sensor (station_id, name)
-VALUES
-    -- Station 1:
-    (1, 'Bay 1-1'),
-    (1, 'Bay 1-2'),
-    (1, 'Bay 2-1'),
-    (1, 'Bay 2-2'),
-    (1, 'Bay 3-1'),
-    (1, 'Bay 3-2'),
-    (1, 'Bay 4-1'),
-    -- Station 2:
-    (2, 'Bay 1-1'),
-    (2, 'Bay 1-2'),
-    (2, 'Bay 1-3'),
-    (2, 'Bay 1-4'),
-    (2, 'Bay 1-5');
 
 INSERT INTO station_cameras (station_id, camera_id)
 VALUES (1, 1),
@@ -87,12 +71,6 @@ VALUES (1, '2025-07-05 01:05:00.000', 1),
 
        (5, '2025-07-13 10:06:00.000', 9);-- Most recent for station 1
 
-INSERT into station_cameras
-    VALUES(1,1),
-          (1,2),
-          (2,3),
-          (2,4),
-          (3,5);
 
 INSERT INTO station_sensors (station_id, sensor_id)
 VALUES (2, 1),

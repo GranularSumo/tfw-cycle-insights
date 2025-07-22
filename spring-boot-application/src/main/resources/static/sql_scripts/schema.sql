@@ -104,25 +104,6 @@ ALTER TABLE sensor_update_event
             REFERENCES sensor (id)
             ON UPDATE CASCADE
             ON DELETE CASCADE;
-CREATE TABLE sensor
-(
-    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    station_id INT UNSIGNED NOT NULL,
-    name       VARCHAR(100) NOT NULL,
-    CONSTRAINT fk_sensor_station
-        FOREIGN KEY (station_id)
-            REFERENCES station (id)
-            ON UPDATE CASCADE
-            ON DELETE CASCADE
-) ENGINE = InnoDB;
-
-ALTER TABLE sensor_update_event
-    ADD COLUMN sensor_id BIGINT UNSIGNED AFTER id,
-    ADD CONSTRAINT fk_event_sensor
-        FOREIGN KEY (sensor_id)
-            REFERENCES sensor (id)
-            ON UPDATE CASCADE
-            ON DELETE CASCADE;
 
 ALTER TABLE station_sensors
     DROP FOREIGN KEY fk_ss_sensor;
@@ -130,5 +111,5 @@ ALTER TABLE station_sensors
 ALTER TABLE station_sensors
     ADD CONSTRAINT fk_ss_sensor
         FOREIGN KEY (sensor_id)
-            REFERENCES sensor(id)
+            REFERENCES sensor (id)
             ON UPDATE CASCADE ON DELETE CASCADE;
