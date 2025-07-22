@@ -72,13 +72,17 @@ public class StationRepository {
     }
 
     public void addStation(Station station) {
-        String sql = "INSERT INTO station (name, local_authority_id, capacity) VALUES (?, ?, ?)";
-        jdbc.update(sql, station.getName(), station.getLocalAuthorityId(), station.getCapacity());
+        String sql = "INSERT INTO station (name, local_authority_id, capacity) " +
+                "VALUES (?, ?, ?)";
+        jdbc.update(sql, station.getName(), station.getLocalAuthorityId(),
+                station.getCapacity());
     }
 
     public void updateStation(Station station) {
-        String sql = "UPDATE station SET name = ?, local_authority_id = ?, capacity = ? WHERE id = ?";
-        jdbc.update(sql, station.getName(), station.getLocalAuthorityId(), station.getCapacity(), station.getId());
+        String sql = "UPDATE station SET name = ?, local_authority_id = ?, " + "capacity = ? " +
+                "WHERE id = ?";
+        jdbc.update(sql, station.getName(), station.getLocalAuthorityId(),
+                station.getCapacity(), station.getId());
     }
 
     public void removeStation(int id) {

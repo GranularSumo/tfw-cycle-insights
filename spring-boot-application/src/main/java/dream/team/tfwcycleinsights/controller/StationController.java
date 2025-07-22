@@ -53,7 +53,8 @@ public class StationController {
     }
 
     @PutMapping("/stations/{id}")
-    public ResponseEntity<Void> updateStation(@RequestBody Station station) {
+    public ResponseEntity<Void> updateStation(@PathVariable int id, @RequestBody Station station) {
+        station.setId(id);
         stationService.updateStation(station);
         return ResponseEntity.ok().build();
     }
