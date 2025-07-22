@@ -37,7 +37,7 @@ VALUES ('CCTV', 'YOLO'),
        ('CCTV', 'YOLO'),
        ('CCTV', 'RF-DETR'),
        ('CCTV', 'YOLO'),
-       ('CCTV', 'RF_DETR');
+       ('CCTV', 'RF-DETR');
 
 INSERT INTO sensor (station_id, name)
 VALUES

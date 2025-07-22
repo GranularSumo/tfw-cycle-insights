@@ -4,7 +4,9 @@ from fastapi.responses import JSONResponse
 from ultralytics import YOLO
 from PIL import Image
 from datetime import datetime, timezone
+from typing import Annotated
 import httpx
+
 
 import io
 
@@ -57,3 +59,17 @@ async def detect_bicycles(
         raise HTTPException(status_code=502, detail=f"Failed to submit to server: {http_err}") from http_err
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
+
+
+@app.post("/calibrate")
+async def calibrate_camera(
+        file: UploadFile,
+        referenceValue: Annotated[int, Form()]
+):
+
+    return {
+        "message": "Calibration data received.",
+        "filename": file.filename,
+        "reference_value": referenceValue,
+    }
+

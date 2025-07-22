@@ -1,6 +1,8 @@
 package dream.team.tfwcycleinsights.service;
 
 import dream.team.tfwcycleinsights.dto.CalibrationDataDTO;
+import dream.team.tfwcycleinsights.dto.ImageAndReferenceValueDTO;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -20,13 +22,22 @@ public class CameraCalibrationService {
     this.webClient = WebClient.builder().build();
   }
 
-  public ResponseEntity<String> CalibrateCamera(CalibrationDataDTO calibrationData) {
-    return webClient.post()
-            .uri(fastApiCalibrationUrl)
-            .contentType(MediaType.MULTIPART_FORM_DATA)
-            .bodyValue(calibrationData)
-            .retrieve()
-            .toEntity(String.class).block();
+  public void CalibrateCamera(@NotNull CalibrationDataDTO calibrationData) {
+
+    for (int i = 0; i < calibrationData.getImages().size(); i++) {
+      ImageAndReferenceValueDTO imageReferencePair =
+              new ImageAndReferenceValueDTO(
+                      calibrationData.getImages().get(i),
+                      calibrationData.getReferenceValues().get(i)
+              );
+
+      webClient.post()
+              .uri(fastApiCalibrationUrl)
+              .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+              .bodyValue(imageReferencePair)
+              .retrieve()
+              .toEntity(String.class).block();
+    }
   }
 }
 

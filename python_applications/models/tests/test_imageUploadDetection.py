@@ -5,7 +5,7 @@ from PIL import Image
 from fastapi.testclient import TestClient
 from unittest.mock import patch, AsyncMock, MagicMock
 
-from ..imageUploadDetection import app
+from ..yolo import app
 
 class ImageUploadDetectionTest(unittest.TestCase):
     def setUp(self):

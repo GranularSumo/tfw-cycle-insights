@@ -5,7 +5,7 @@
   "scripts": {
     "dev:BACKEND": "cd spring-boot-application && ./gradlew bootRun",
     "dev:FRONTEND": "cd React-application/tfw-react-project && npm run dev",
-    "dev:YOLO": "uvicorn imageUploadDetection:app --reload --port 8000 --app-dir python_applications/models",
+    "dev:YOLO": "uvicorn yolo:app --reload --port 8000 --app-dir python_applications/models",
     "dev:RF-DETR": "uvicorn rf_detr:app --reload --port 8001 --app-dir python_applications/models",
     "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO,RF-DETR -c magenta,cyan,yellow,blue npm:dev:BACKEND npm:dev:FRONTEND npm:dev:YOLO npm:dev:RF-DETR"
   },

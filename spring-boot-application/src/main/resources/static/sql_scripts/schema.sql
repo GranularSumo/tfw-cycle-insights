@@ -33,7 +33,7 @@ CREATE TABLE camera
 (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     type            VARCHAR(50) NOT NULL,
-    preferred_model ENUM ('YOLOv8','Detectron2','RF-DETR') DEFAULT NULL
+    preferred_model ENUM ('YOLO','RF-DETR') DEFAULT NULL
 ) ENGINE = InnoDB;
 
 
