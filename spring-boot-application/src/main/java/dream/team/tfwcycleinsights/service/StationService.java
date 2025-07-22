@@ -2,6 +2,7 @@ package dream.team.tfwcycleinsights.service;
 
 import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
 import dream.team.tfwcycleinsights.object.Sensor;
+import dream.team.tfwcycleinsights.dto.StationDetailsDTO;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.SensorRepository;
 import dream.team.tfwcycleinsights.repository.StationOccupancyRepository;
@@ -43,4 +44,7 @@ public class StationService {
         stationRepository.removeStation(id);
     }
 
+    public List<StationDetailsDTO> getAllStationDetails() {
+        return stationRepository.findAllStationDetails();
+    }
 }

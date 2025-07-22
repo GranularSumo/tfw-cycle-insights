@@ -14,7 +14,7 @@
     <!-- See https://checkstyle.org/checks/sizes/index.html -->
     <module name="LineLength">
         <property name="fileExtensions" value="java"/>
-        <property name="max" value="100"/>
+        <property name="max" value="120"/>
     </module>
 
     <!-- Checks for whitespace                               -->

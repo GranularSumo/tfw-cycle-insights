@@ -5,6 +5,7 @@ import Sensors from './components/SensorDisplay/SensorDisplay.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
 import StationsProvider from './contexts/StationsProvider.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
+import Map from "./pages/Map/Map.jsx";
 import Overview from './pages/Overview/Overview.jsx';
 import Stations from "./pages/Stations/Stations.jsx";
 import './styles/App.css';
@@ -22,6 +23,7 @@ function App() {
             <Route path='/stations/sensors/:id' element={<Sensors />} />
             <Route path='/upload' element={<ImageUpload />} />
             <Route path='/admin' element={<StationManager />} />
+            <Route path='/map' element={<Map />} />
           </Routes>
         </DashboardLayout>
         </StationsProvider>

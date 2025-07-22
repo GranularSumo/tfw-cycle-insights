@@ -1,8 +1,9 @@
 CREATE TABLE station
 (
-    id       BIGINT PRIMARY KEY,
-    capacity INTEGER,
-    name     VARCHAR(100)
+    id                 BIGINT PRIMARY KEY,
+    capacity           INTEGER,
+    name               VARCHAR(100),
+    local_authority_id BIGINT
 );
 
 CREATE TABLE sensor
@@ -12,6 +13,23 @@ CREATE TABLE sensor
     name       VARCHAR(255)
 );
 
+CREATE TABLE camera
+(
+    id BIGINT PRIMARY KEY
+);
+
+CREATE TABLE station_cameras
+(
+    station_id BIGINT,
+    camera_id  BIGINT
+);
+
+CREATE TABLE station_sensors
+(
+    station_id BIGINT,
+    sensor_id  BIGINT
+);
+
 CREATE TABLE sensor_update_event
 (
     id        BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -19,3 +37,9 @@ CREATE TABLE sensor_update_event
     timestamp TIMESTAMP,
     is_on     INTEGER
 );
+
+CREATE TABLE local_authority
+(
+    id   BIGINT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+)

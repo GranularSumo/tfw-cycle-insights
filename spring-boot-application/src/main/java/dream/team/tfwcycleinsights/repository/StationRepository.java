@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.repository;
 
+import dream.team.tfwcycleinsights.dto.StationDetailsDTO;
 import dream.team.tfwcycleinsights.object.Station;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -72,15 +73,16 @@ public class StationRepository {
     }
 
     public void addStation(Station station) {
-        String sql = "INSERT INTO station (name, local_authority_id, capacity) " +
-                "VALUES (?, ?, ?)";
+        String sql =
+                "INSERT INTO station (name, local_authority_id, capacity) " +
+                        "VALUES (?, ?, ?)";
         jdbc.update(sql, station.getName(), station.getLocalAuthorityId(),
                 station.getCapacity());
     }
 
     public void updateStation(Station station) {
-        String sql = "UPDATE station SET name = ?, local_authority_id = ?, " + "capacity = ? " +
-                "WHERE id = ?";
+        String sql = "UPDATE station SET name = ?, local_authority_id = ?, "
+                + "capacity = ? " + "WHERE id = ?";
         jdbc.update(sql, station.getName(), station.getLocalAuthorityId(),
                 station.getCapacity(), station.getId());
     }
@@ -90,6 +92,33 @@ public class StationRepository {
         jdbc.update("DELETE FROM station WHERE id = ?", id);
     }
 
+    public List<StationDetailsDTO> findAllStationDetails() {
+        String sql = """
+                SELECT
+                  s.id AS Station_id,
+                  s.name AS station_name,
+                  loc.name AS local_authority_name,
+                  COUNT (DISTINCT camera_id) AS camera_count,
+                  COUNT (DISTINCT sensor_id) AS sensor_count,
+                  CASE WHEN COUNT(DISTINCT sc.camera_id) > 0
+                  THEN TRUE ELSE FALSE END AS has_cameras,
+                  CASE WHEN COUNT(DISTINCT ss.sensor_id) > 0
+                THEN TRUE ELSE FALSE END AS has_sensors
+                  FROM station s
+                JOIN local_authority loc ON s.local_authority_id = loc.id
+                LEFT JOIN station_cameras sc ON s.id = sc.station_id
+                LEFT JOIN station_sensors ss ON s.id = ss.station_id
+                GROUP BY s.id, s.name
+                ORDER BY s.name ASC
+                """;
+        return jdbc.query(sql, (rs, rowNum) -> new StationDetailsDTO(
+                rs.getLong("station_id"),
+                rs.getString("station_name"),
+                rs.getString("local_authority_name"),
+                rs.getInt("camera_count"),
+                rs.getInt("sensor_count"),
+                rs.getBoolean("has_cameras"),
+                rs.getBoolean("has_sensors")
+        ));
+    }
 }
-
-
