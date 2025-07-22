@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.controller;
 
+import dream.team.tfwcycleinsights.dto.StationDetailsDTO;
 import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
 import dream.team.tfwcycleinsights.object.Sensor;
 import dream.team.tfwcycleinsights.object.Station;
@@ -96,6 +97,45 @@ public class StationControllerTests {
                         .accept(String.valueOf(MediaType.APPLICATION_JSON)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    void testGetListOfContentForStationOverViewTableView() throws Exception {
+        StationDetailsDTO dto1 = new StationDetailsDTO(
+                1L, "Station A", "Authority1", 2, 1, true, true
+        );
+        StationDetailsDTO dto2 = new StationDetailsDTO(
+                2L, "Station B", "Authority2", 0, 0, false, false
+        );
+        List<StationDetailsDTO> dto = List.of(dto1, dto2);
+
+        when(stationService.getAllStationDetails()).thenReturn(dto);
+
+        mockMvc.perform(get("/details"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(
+                        String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(
+                        jsonPath("$.length()").value(2)) //Verify theres  3 dtos
+                //Verify first dto
+                .andExpect(jsonPath("$[0].stationId").value(1))
+                .andExpect(jsonPath("$[0].stationName").value("Station A"))
+                .andExpect(
+                        jsonPath("$[0].localAuthorityName").value("Authority1"))
+                .andExpect(jsonPath("$[0].cameraCount").value(2))
+                .andExpect(jsonPath("$[0].sensorCount").value(1))
+                .andExpect(jsonPath("$[0].hasCameras").value(true))
+                .andExpect(jsonPath("$[0].hasSensors").value(true))
+
+                //Verify Second dto
+                .andExpect(jsonPath("$[1].stationId").value(2))
+                .andExpect(jsonPath("$[1].stationName").value("Station B"))
+                .andExpect(
+                        jsonPath("$[0].localAuthorityName").value("Authority2"))
+                .andExpect(jsonPath("$[0].cameraCount").value(0))
+                .andExpect(jsonPath("$[0].sensorCount").value(0))
+                .andExpect(jsonPath("$[1].hasCameras").value(false))
+                .andExpect(jsonPath("$[1].hasSensors").value(false));
+
     }
 
 }
