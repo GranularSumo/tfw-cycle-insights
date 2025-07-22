@@ -35,7 +35,21 @@ const StationMap = () => {
                     data: [
                         { name: 'Cardiff Central', value: [475, 718, 80] },
                         { name: 'Newport', value: [560, 718, 10] },
-                        { name: 'Swansea', value: [294, 682, 30] }
+                        { name: 'Swansea', value: [294, 682, 30] },
+                        { name: 'Chester', value: [567, 133, 10] },
+                        { name: 'Wrexham General', value: [513, 240, 10] },
+                        { name: 'Llandudno', value: [350, 70, 10] },
+                        { name: 'Ruabon', value: [520, 274, 10] },
+                        { name: 'Shrewsbury', value: [577, 353, 10] },
+                        { name: 'Craven Arms', value: [563, 390, 10] },
+                        { name: 'Newtown', value: [483, 353, 10] },
+                        { name: 'Llandrindod', value: [425, 445, 10] },
+                        { name: 'Severn Tunnel Junction', value: [604, 716, 10] },
+                        { name: 'Abercynon', value: [399, 612, 10] },
+                        { name: 'Ton Pentre', value: [345, 582, 10] },
+                        { name: 'Carmathen', value: [219, 597, 10] },
+                        { name: 'Tenby', value: [148, 647, 10] },
+                        { name: 'Pontarddulais', value: [270, 620, 10] },
                     ]
                 }
             ]
