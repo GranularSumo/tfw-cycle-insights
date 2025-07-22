@@ -56,6 +56,12 @@ const StationMap = () => {
             geo: {
                 map: 'tfw-map',
                 roam: true,
+                zoom: 1.2,
+                centre: [415,415],
+                scaleLimit: {
+                    min: 0.8,
+                    max: 2.5
+                },
                 silent: true
             },
             series: [
