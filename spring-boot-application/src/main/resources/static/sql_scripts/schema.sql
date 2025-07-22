@@ -104,3 +104,12 @@ ALTER TABLE sensor_update_event
             REFERENCES sensor (id)
             ON UPDATE CASCADE
             ON DELETE CASCADE;
+
+ALTER TABLE station_sensors
+    DROP FOREIGN KEY fk_ss_sensor;
+
+ALTER TABLE station_sensors
+    ADD CONSTRAINT fk_ss_sensor
+        FOREIGN KEY (sensor_id)
+            REFERENCES sensor (id)
+            ON UPDATE CASCADE ON DELETE CASCADE;
