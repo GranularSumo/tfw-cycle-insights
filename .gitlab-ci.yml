@@ -73,7 +73,6 @@ python-test:
     - echo "Running python tests..."
     - cd $PY_APP_DIR
     - pytest -q --cov=models --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
-    - cat build/reports/jacoco/test/html/index.html | grep -o '<tfoot>.*</tfoot>'
   artifacts:
     when: always
     reports:
@@ -126,6 +125,7 @@ java-test:
     - cd $SPRING_APP_DIR
     - echo "Running tests and code coverage reports…"
     - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
+    - cat build/reports/jacoco/test/html/index.html | grep -o '<tfoot>.*</tfoot>'
   artifacts:
     reports:
       junit:
