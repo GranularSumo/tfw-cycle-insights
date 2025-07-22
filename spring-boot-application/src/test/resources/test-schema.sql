@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS station;
 CREATE TABLE station
 (
     id       BIGINT PRIMARY KEY,
@@ -5,6 +6,7 @@ CREATE TABLE station
     name     VARCHAR(100)
 );
 
+DROP TABLE IF EXISTS sensor;
 CREATE TABLE sensor
 (
     id         BIGINT PRIMARY KEY,
@@ -12,6 +14,7 @@ CREATE TABLE sensor
     name       VARCHAR(255)
 );
 
+DROP TABLE IF EXISTS sensor_update_event;
 CREATE TABLE sensor_update_event
 (
     id        BIGINT AUTO_INCREMENT PRIMARY KEY,
