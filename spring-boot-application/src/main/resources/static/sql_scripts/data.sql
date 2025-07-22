@@ -10,11 +10,11 @@ values ('Cardiff Central Station', 125, 1),
 
 
 INSERT INTO camera (type, preferred_model)
-VALUES ('CCTV', 'YOLOv8'),
-       ('CCTV', 'Detectron2'),
+VALUES ('CCTV', 'YOLO'),
+       ('CCTV', 'YOLO'),
        ('CCTV', 'RF-DETR'),
-       ('CCTV', 'YOLOv8'),
-       ('CCTV', 'Detectron2');
+       ('CCTV', 'YOLO'),
+       ('CCTV', 'RF_DETR');
 
 INSERT INTO sensor (station_id, name)
 VALUES
