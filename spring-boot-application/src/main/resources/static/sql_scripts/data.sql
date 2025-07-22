@@ -1,12 +1,35 @@
 INSERT INTO local_authority (name)
 VALUES ('Cardiff'),
        ('Swansea'),
-       ('North District');
+       ('Newport'),
+       ('Cheshire'),
+       ('Wrexham'),
+       ('Conwy'),
+       ('Shropshire'),
+       ('Powys'),
+       ('Monmouthshire'),
+       ('Rhondda Cynon Taf'),
+       ('Carmathenshire'),
+       ('Pembrokeshire');
 
 insert into station (name, capacity, local_authority_id)
 values ('Cardiff Central Station', 125, 1),
        ('Swansea', 87, 2),
-       ('Newport', 99, 1);
+       ('Newport', 99, 3),
+       ('Chester', 87, 4),
+       ('Wrexham General', 87, 5),
+       ('Llandudno', 87, 6),
+       ('Ruabon', 87, 5),
+       ('Shrewsbury', 87, 7),
+       ('Craven Arms', 87, 7),
+       ('Newtown', 87, 8),
+       ('Llandrindnod', 87, 8),
+       ('Severn Tunnel Junction', 87, 9),
+       ('Abercynon', 87, 10),
+       ('Ton Pentre', 87, 10),
+       ('Carmathen', 87, 11),
+       ('Tenby', 87, 12),
+       ('Pontarddulais', 87, 2);
 
 
 INSERT INTO camera (type, preferred_model)
@@ -65,9 +88,9 @@ VALUES (1, '2025-07-05 01:05:00.000', 1),
        (5, '2025-07-13 10:06:00.000', 9);-- Most recent for station 1
 
 INSERT into station_cameras
-    VALUES(1,1),
-          (1,2),
-          (2,3),
-          (2,4),
-          (3,5);
+VALUES (1, 1),
+       (1, 2),
+       (2, 3),
+       (2, 4),
+       (3, 5);
 
