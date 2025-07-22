@@ -38,6 +38,13 @@ VALUES
     (3, 'Bay 2-2'),
     (3, 'Bay 2-3');
 
+INSERT INTO station_cameras (station_id, camera_id)
+VALUES (1, 1),
+       (1, 2),
+       (2, 3),
+       (3, 4),
+       (3, 5);
+
 -- Inserts some dummy bicycle count updates
 -- For Station 1 (via cameras 1 and 2)
 INSERT INTO bicycle_count_update (camera_id, timestamp, bike_count)
@@ -64,10 +71,10 @@ VALUES (1, '2025-07-05 01:05:00.000', 1),
 
        (5, '2025-07-13 10:06:00.000', 9);-- Most recent for station 1
 
-INSERT into station_cameras
-    VALUES(1,1),
-          (1,2),
-          (2,3),
-          (2,4),
-          (3,5);
 
+INSERT INTO station_sensors (station_id, sensor_id)
+VALUES (2, 1),
+       (2, 2),
+       (2, 3),
+       (3, 3),
+       (3, 5);

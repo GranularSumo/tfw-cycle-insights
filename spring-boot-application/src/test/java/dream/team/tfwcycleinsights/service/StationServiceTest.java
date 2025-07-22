@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.service;
 
+import dream.team.tfwcycleinsights.dto.StationDetailsDTO;
 import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
 import dream.team.tfwcycleinsights.object.Sensor;
 import dream.team.tfwcycleinsights.repository.SensorRepository;
@@ -63,5 +64,30 @@ public class StationServiceTest {
         verify(stationOccupancyRepository).fetchOccupancy(1L);
 
     }
-    //Test compute Occupancy
+
+    @Test
+    void getAllStationDetailsUsingStationServicemethod() {
+        // 1) Prepare a sample DTO that your SQL mapping would return:
+        StationDetailsDTO dto = new StationDetailsDTO(
+                1L,
+                "Station A",
+                "Cardiff",
+                3,
+                2,
+                true,
+                true
+        );
+
+        //return dto list
+        when(stationRepository.findAllStationDetails())
+                .thenReturn(List.of(dto));
+
+        List<StationDetailsDTO> result = stationService.getAllStationDetails();
+
+        //Ensure it returned dto content
+        assertThat(result).containsExactly(dto);
+
+        //Verify findAllStationDetails Method was invoked
+        verify(stationRepository).findAllStationDetails();
+    }
 }

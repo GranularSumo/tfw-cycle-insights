@@ -1,26 +1,30 @@
 import { useState, useEffect } from "react";
 import { StationsContext } from "./StationsContext";
+import {ENDPOINTS} from "../api.js";
 
 export default function StationsProvider({ children }) {
     const [stations, setStations] = useState([]);
+    const [details, setDetails] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetch('/api/stations')
-            .then(response => {
-                if(!response.ok) {
-                    throw new Error(response.statusText);
-                }
-                return response.json();
+        setLoading(true);
+        Promise.all([
+            fetch(ENDPOINTS.STATION).then(r => r.ok ? r.json() : Promise.reject(r.statusText)),
+            fetch(ENDPOINTS.DETAILS).then(r => r.ok ? r.json() : Promise.reject(r.statusText)),
+        ])
+            .then(([stationsData, detailsData]) => {
+                setStations(stationsData);
+                setDetails(detailsData);
+                setError(null);
             })
-            .then(data => setStations(data))
-            .catch(error => setError(error.message))
+            .catch(err => setError(err.toString()))
             .finally(() => setLoading(false));
     }, []);
 
     return (
-        <StationsContext.Provider value={{stations, loading, error}}>
+        <StationsContext.Provider value={{stations,details, loading, error}}>
             {children}
         </StationsContext.Provider>
     );
