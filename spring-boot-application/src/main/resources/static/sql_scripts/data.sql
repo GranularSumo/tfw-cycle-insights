@@ -8,7 +8,6 @@ values ('Cardiff Central Station', 125, 1),
        ('Swansea', 87, 2),
        ('Newport', 99, 1);
 
-
 INSERT INTO camera (type, preferred_model)
 VALUES ('CCTV', 'YOLOv8'),
        ('CCTV', 'Detectron2'),

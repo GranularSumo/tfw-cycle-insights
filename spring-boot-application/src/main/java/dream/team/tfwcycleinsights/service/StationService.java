@@ -30,4 +30,17 @@ public class StationService {
         stationRepository.getAllStationsById((int) stationId);
         return stationOccupancyRepository.fetchOccupancy(stationId);
     }
+
+    public void addStation(Station station) {
+        stationRepository.addStation(station);
+    }
+
+    public void updateStation(Station station) {
+        stationRepository.updateStation(station);
+    }
+
+    public void removeStation(int id) {
+        stationRepository.removeStation(id);
+    }
+
 }
