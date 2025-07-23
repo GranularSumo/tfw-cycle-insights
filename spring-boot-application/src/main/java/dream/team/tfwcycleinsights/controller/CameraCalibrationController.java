@@ -25,7 +25,8 @@ public class CameraCalibrationController {
   public ResponseEntity<String> uploadCalibrationImages(
           @ModelAttribute CalibrationDataDTO calibrationDataDTO) {
 
-    return ResponseEntity.ok(calibrationUrl);
+    cameraCalibrationService.CalibrateCamera(calibrationDataDTO);
+    return ResponseEntity.ok("Camera calibration has begun.");
   }
 
 

@@ -8,6 +8,7 @@
     height: 100vh;
     width: 15vw;
     background-color: gray;
+    position: fixed;
 }
 
 #main-branding {
