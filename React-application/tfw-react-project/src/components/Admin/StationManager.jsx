@@ -5,6 +5,7 @@ import DropdownFilter from "../DropdownFilter/DropdownFilter";
 function StationManager () {
     const { stations } = useContext(StationsContext);
     const [selectedId, setSelectedId] = useState(null);
+    const [authorities, setAuthorities] = useState([]);
     const [formData, setForm] = useState({
     name: "",
     capacity: "",
@@ -25,6 +26,14 @@ function StationManager () {
         }
     }, [selectedId]);
 
+    useEffect(() => {
+      fetch("http://localhost:8080/api/localAuthorities")
+        .then((res) => res.json())
+        .then((data) => setAuthorities(data))
+        .catch((err) => console.error("Failed to get local authorities:", err));
+    }, []);
+    
+
     const handleChange = (e) =>
     setForm({ ...formData, [e.target.name]: e.target.value });
 
@@ -36,6 +45,7 @@ function StationManager () {
         }),
     });
     console.log("station added")
+    alert(formData.name + " successfully added")
     };
 
     const handleUpdate = async () => {
@@ -47,6 +57,7 @@ function StationManager () {
         }),
     });
     console.log("station updated")
+    alert(formData.name + " successfully updated")
     };
 
     const handleDelete = async () => {
@@ -55,6 +66,7 @@ function StationManager () {
             method: "DELETE",
         });
       console.log("station deleted")
+      alert(formData.name + " successfully removed")
     };
 
     return (
@@ -76,8 +88,9 @@ function StationManager () {
                 }
               }}
               />
-
-
+            &nbsp;
+            <p>Add new station details below, or select a station to populate the data.</p>
+            &nbsp;
         <div>
         <input type="text" name="name" placeholder="Station Name"
           value={formData.name}
@@ -87,12 +100,18 @@ function StationManager () {
           value={formData.capacity}
           onChange={handleChange}
         />
-        <input type="number" name="localAuthorityId" placeholder="Local Authority ID"
+        <select name="localAuthorityId"
           value={formData.localAuthorityId}
-          onChange={handleChange}
-        />
+          onChange={handleChange}>
+          <option value="">Select Local Authority</option>
+            {authorities.map((auth) => (
+            <option key={auth.id} value={auth.id}>
+            {auth.name}
+          </option>
+          ))}
+        </select>
       </div>
-
+      &nbsp;
       <div>
         <button onClick={handleAdd}>Add</button>
         <button onClick={handleUpdate} disabled={!selectedId}>Update</button>
