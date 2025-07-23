@@ -3,9 +3,11 @@ import { useContext } from 'react';
 import { StationsContext } from '../../contexts/StationsContext.js';
 import BreadCrumbs from '../Breadcrumbs/Breadcrumbs.jsx';
 import './StationListView.css'
+import '../ReactIcons/StationTableLiveDataIcons.jsx'
+import {StationTableLiveDataCollection} from "../ReactIcons/StationTableLiveDataIcons.jsx";
 
 export default function StationListView() {
-    const { stations, loading, error } = useContext(StationsContext);
+    const { details, loading, error } = useContext(StationsContext);
 
     if (loading) return <div>Loading Stations...</div>;
     if (error) return <div className='error'>Error: {error}</div>;
@@ -15,25 +17,47 @@ export default function StationListView() {
 
         <BreadCrumbs />
 
-        <div className='list-container'>
+        <div className='station-table'>
             <h2>Station List</h2>
 
-            {stations.length === 0 
+            {details.length === 0
                 ? <p>No Stations Found.</p>
                 : (
-                    <ul>
-                        {stations.map(station => (
-                            <li key={station.id}>
-                                <Link to={`/stations/${station.id}`}>
-                                    {station.name}
-                                </Link>
-                            </li>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Station Name</th>
+                            <th>Local Authority</th>
+                            <th>Camera numbers</th>
+                            <th>Sensor Numbers</th>
+                            <th>Live Data</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {details.map(station => (
+                            <tr key={station.stationId} className={'station-table-row'}>
+                                <td>
+                                    <Link to={`/stations/${station.stationId}`}>
+                                        {station.stationName}
+                                    </Link>
+                                </td>
+                                <td>{station.localAuthorityName}</td>
+                                <td>{station.cameraCount}</td>
+                                <td>{station.sensorCount}</td>
+                                <td>
+                                    <StationTableLiveDataCollection
+                                        hasCameras={station.hasCameras}
+                                        hasSensors={station.hasSensors}
+                                    />
+                                </td>
+                            </tr>
                         ))}
-                    </ul>
+                        </tbody>
+                    </table>
                 )
-            }        
+            }
         </div>
-        
+
         </div>
     );
 }

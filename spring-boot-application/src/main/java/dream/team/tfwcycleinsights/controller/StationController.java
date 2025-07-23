@@ -2,6 +2,7 @@ package dream.team.tfwcycleinsights.controller;
 
 import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
 import dream.team.tfwcycleinsights.object.Sensor;
+import dream.team.tfwcycleinsights.dto.StationDetailsDTO;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.service.StationService;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,13 @@ public class StationController {
         return ResponseEntity.ok(
                 stationService.computeOccupancy(id)
         );
+    }
+
+    //Get all station details (including some camera and sensor details)
+    //Will replace getStation
+    @GetMapping("/details")
+    public List<StationDetailsDTO> getStationDetails() {
+        return stationService.getAllStationDetails();
     }
 
 }

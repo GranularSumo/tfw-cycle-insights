@@ -35,7 +35,7 @@ function ImageUploader() {
     const sendImage = async file => {
         const formData = new FormData();
         formData.append('image', file);
-        formData.append('stationId', selectedStation?.id);
+        //formData.append('stationId', selectedStation?.id);
         formData.append('cameraId', selectedCamera);
         formData.append('sourceType', filterType)
         //This can be used in future for preferential models

@@ -28,7 +28,8 @@ SPRING_UPLOAD_URL = "http://localhost:8080/api/upload"
 @app.post("/detect")
 async def detect_bicycles(
     image: UploadFile = File(...),
-    siteId: str = Form(...),
+    #siteId: str = Form(...),
+    cameraId: str = Form(...),
     sourceType: str = Form(...)
 ):
     try:
@@ -39,7 +40,8 @@ async def detect_bicycles(
         payload = {
             "count": len(bicycles),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "siteId": siteId,
+            #"siteId": siteId,
+            "cameraId": cameraId,
             "sourceType": sourceType,
         }
 
