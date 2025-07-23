@@ -8,6 +8,7 @@ import DashboardLayout from './layouts/DashboardLayout.jsx';
 import Map from "./pages/Map/Map.jsx";
 import Overview from './pages/Overview/Overview.jsx';
 import Stations from "./pages/Stations/Stations.jsx";
+import Sensors from './components/SensorDisplay/SensorDisplay.jsx'
 import './styles/App.css';
 
 function App() {

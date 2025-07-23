@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import * as echarts from 'echarts';
 import mapSVG from '/TfW_map.svg?raw';
+import './StationMap.css'
 
 const stationCoords = {
     'Cardiff Central Station': [475, 718],
@@ -56,6 +57,12 @@ const StationMap = () => {
             geo: {
                 map: 'tfw-map',
                 roam: true,
+                zoom: 1.2,
+                centre: [415,415],
+                scaleLimit: {
+                    min: 0.8,
+                    max: 2.5
+                },
                 silent: true
             },
             series: [
