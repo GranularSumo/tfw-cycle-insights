@@ -14,5 +14,9 @@
   },
   "devDependencies": {
     "concurrently": "^9.2.0"
+  },
+  "dependencies": {
+    "date-fns": "^4.1.0",
+    "prop-types": "^15.8.1"
   }
 }
