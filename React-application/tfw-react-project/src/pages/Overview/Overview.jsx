@@ -80,9 +80,15 @@ export default function Overview() {
                         <p>{usageRate != null ? `${usageRate}%` : "Calculating…"}</p>
                     </div>
                 </div>
-                <div id="station-map">
-                    <StationMap/>
+              <div className="map-container">
+                <h2 className="map-subtitle">
+                  Live usage data across the TfW rail network
+                </h2>
+
+                <div className="map-wrapper">
+                  <StationMap />
                 </div>
+              </div>
             </main>
         </div>
     );

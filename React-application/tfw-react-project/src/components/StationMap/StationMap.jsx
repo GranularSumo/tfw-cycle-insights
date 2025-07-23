@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import * as echarts from 'echarts';
 import mapSVG from '/TfW_map.svg?raw';
+import './StationMap.css'
 
 const stationCoords = {
     'Cardiff Central Station': [475, 718],
