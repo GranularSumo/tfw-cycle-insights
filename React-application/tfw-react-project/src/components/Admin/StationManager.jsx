@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import DropdownFilter from "../DropdownFilter/DropdownFilter";
+import "./StationManager.css";
 
 function StationManager () {
     const { stations } = useContext(StationsContext);
@@ -234,7 +235,7 @@ function StationManager () {
             <p>Add new station details below, or select a station to populate the data.</p>
             &nbsp;
             <div className="input-row">
-                <div className="input-station">
+                <div className="input-field">
                     <input
                         type="text"
                         name="name"
@@ -246,7 +247,7 @@ function StationManager () {
                     {errors.name && <div className="error-message">{errors.name}</div>}
                 </div>
 
-                <div className="input-capacity">
+                <div className="input-field">
                     <input
                         type="number"
                         name="capacity"
@@ -259,7 +260,7 @@ function StationManager () {
                     {errors.capacity && <div className="error-message">{errors.capacity}</div>}
                 </div>
 
-                <div className="input-authority">
+                <div className="input-field">
                     <select
                         name="localAuthorityId"
                         value={formData.localAuthorityId}
