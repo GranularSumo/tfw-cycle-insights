@@ -2,63 +2,70 @@ import {useParams} from 'react-router';
 import {useContext, useEffect, useState} from 'react';
 import {StationsContext} from '../../contexts/StationsContext.js';
 import './StationViewLatestCount.css';
+import CircularGauge from "../StationGauge/CircularGauge.jsx";
 
 export default function StationLatestCountView() {
     const {id} = useParams();
-    const stationId = Number(id);
-
-    const {stations, loading: stationsLoading, error: stationsError} = useContext(StationsContext);
+    const stationId = +id;
+    const {
+        stations,
+        loading: stationsLoading,
+        error: stationsError
+    } = useContext(StationsContext);
     const station = stations.find(s => s.id === stationId);
 
-    const [bikeCount, setBikeCount] = useState(null);
-    const [timestamp, setTimestamp] = useState(null);
-    const [loadingLive, setLoadingLive] = useState(true);
-    const [liveError, setLiveError] = useState(null);
+    const [usage, setUsage] = useState(null);
+    const [err, setErr] = useState(null);
+
+    const lastUpdatedText = usage?.lastUpdated
+        ? new Date(usage.lastUpdated).toLocaleString()
+        : '–';
+
 
     useEffect(() => {
-        const fetchLiveData = async () => {
+        let live = true;
+        const load = async () => {
             try {
-                // fe
-                const res = await fetch(`/api/stations/${stationId}/latest-count`);
-
-                if (!res.ok) {
-                    throw new Error("Failed to fetch live count");
-                }
-
-                const data = await res.json();
-
-                // console.log("Live count data:", data); // Testing
-
-                setBikeCount(data.count);
-                setTimestamp(data.timestamp);
-
-            } catch (err) {
-                setLiveError(err.message);
-            } finally {
-                setLoadingLive(false);
+                const res = await fetch(`/api/stations/${stationId}/current-usage`);
+                if (!res.ok) throw new Error(res.statusText);
+                const body = await res.json();
+                if (live) setUsage(body);
+            } catch (e) {
+                if (live) setErr(e.message);
             }
         };
-
-        fetchLiveData();
-
-        const interval = setInterval(fetchLiveData, 10000); // auto-refreshes every 10 sec
-        return () => clearInterval(interval);
+        load();
+        const id = setInterval(load, 5000);
+        return () => {
+            live = false;
+            clearInterval(id);
+        };
     }, [stationId]);
 
-    if (stationsLoading || loadingLive) return <div>Loading station data...</div>;
-    if (stationsError || liveError) return <div className="error">Error: {stationsError || liveError}</div>;
-    if (!station) return <div className="error">Station not found</div>;
+    if (stationsLoading || !usage) return <p>Loading…</p>;
+    if (stationsError || err) return <p className="error">{stationsError || err}</p>;
+    if (!station) return <p className="error">Station not found</p>;
 
     return (
         <div id="station-latest-count">
+
             <h2>{station.name}</h2>
-            <div className="live-info">
-                <p><strong>Capacity:</strong> {station.capacity}</p>
-                <p><strong>Live Bike Count:</strong> {bikeCount}</p>
-                <p><strong>Last Updated:</strong> {new Date(timestamp).toLocaleString()}</p>
+
+            <div className="circular-gauge">
+                <h3> Live Usage</h3>
+                <br/>
+                <div className="gauge-box">
+                    <CircularGauge usage={usage.usageRate}/>
+                    {usage.overCapacity && <p className="over">Over capacity!</p>}
+                    <br/>
+                </div>
             </div>
 
+            <div className="live-info">
+                <p><strong>Capacity :</strong> {usage.capacity}</p>
+                <p><strong>Current :</strong> {usage.currentCount}</p>
+                <p><strong>Last&nbsp;Updated:</strong> {lastUpdatedText}</p>
+            </div>
         </div>
     );
 }
-

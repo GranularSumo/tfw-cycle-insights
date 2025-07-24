@@ -1,61 +1,64 @@
 package dream.team.tfwcycleinsights.service;
 
-import dream.team.tfwcycleinsights.object.BicycleCount;
+import dream.team.tfwcycleinsights.dto.StationUsageDTO;
+import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
+import dream.team.tfwcycleinsights.repository.StationRepository;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
-
+@ExtendWith(MockitoExtension.class)
 public class BicycleCountServiceTests {
+    @Mock
+    StationRepository stationRepo;
+    @Mock
+    BicycleCountRepository countRepo;
 
-    private BicycleCountService bicycleCountService;
-    private BicycleCountRepository bicycleCountRepository;
+    @InjectMocks
+    BicycleCountService service;
 
-    @BeforeEach
-    public void setUp() {
-        bicycleCountRepository = Mockito.mock(BicycleCountRepository.class);
-        bicycleCountService = new BicycleCountService(bicycleCountRepository);
+    private static Station station(int id, int cap) {
+        Station s = new Station();
+        s.setId(id);
+        s.setCapacity(cap);
+        return s;
     }
 
-    @Test
-    void countIsStoredCorrectly() throws Exception {
-        bicycleCountService.save(381);
-        List<Integer> list = bicycleCountService.findAll();
-        Assertions.assertTrue(list.contains(381));
-    }
+    @Nested
+    class GetLiveUsage {
 
-    @Test
-    void delegatesToRepositoryForLatestCount() {
-        BicycleCount bikes =
-                new BicycleCount(7, Timestamp.valueOf(LocalDateTime.now()), 1, 1, "Station");
-        when(bicycleCountRepository.getLatestCountForStation(2)).thenReturn(
-                bikes);
+        @Test
+        void overCapacity() {
+            when(stationRepo.getStationById(1)).thenReturn(station(1, 5));
+            when(countRepo.getSnapshotForStation(1))
+                    .thenReturn(new BicycleCountRepository.LiveSnapshot(8,
+                            LocalDateTime.now()));
 
-        BicycleCount result = bicycleCountService.getLatestCountForStation(2);
+            StationUsageDTO dto = service.getLiveUsage(1);
 
-        assertEquals(bikes, result);
-        verify(bicycleCountRepository).getLatestCountForStation(2);
-    }
+            assertThat(dto.overCapacity()).isTrue();
+            assertThat(dto.usageRate()).isEqualTo(8 / 5.0);
+        }
 
-    @Test
-    void saveAndFindAllBicycleCountService() {
-        bicycleCountService.save(11);
-        bicycleCountService.save(12);
+        @Test
+        void nullLastUpdated() {
+            when(stationRepo.getStationById(3)).thenReturn(station(3, 10));
+            when(countRepo.getSnapshotForStation(3))
+                    .thenReturn(
+                            new BicycleCountRepository.LiveSnapshot(4, null));
 
-        List<Integer> all = bicycleCountService.findAll();
+            StationUsageDTO dto = service.getLiveUsage(3);
 
-        assertTrue(all.containsAll(List.of(11, 12)));
+            assertThat(dto.lastUpdated()).isNull();
+        }
     }
 }
-

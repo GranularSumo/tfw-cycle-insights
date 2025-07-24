@@ -1,32 +1,49 @@
 package dream.team.tfwcycleinsights.repository;
 
-
-import dream.team.tfwcycleinsights.object.BicycleCount;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 @Repository
 @RequiredArgsConstructor
 public class BicycleCountRepository {
     private final JdbcTemplate jdbc;
 
-    public BicycleCount getLatestCountForStation(int stationId) {
+    // Simple value object returned to the service layer
+    public record LiveSnapshot(int total, LocalDateTime lastUpdated) {
+    }
+
+    /* Sum of the newest row per camera and its latest
+     timestamp, both in one round-trip.
+     */
+    public LiveSnapshot getSnapshotForStation(int stationId) {
         String sql = """
-                    SELECT bcu.bike_count AS count, bcu.timestamp
-                    FROM bicycle_count_update bcu
-                    JOIN station_cameras sc ON bcu.camera_id = sc.camera_id
-                    WHERE sc.station_id = ?
-                    ORDER BY bcu.timestamp DESC
-                    LIMIT 1
+                    SELECT  SUM(latest.bike_count) AS total,
+                        MAX(latest.timestamp) AS last_ts
+                                FROM   (
+                       SELECT bcu.bike_count,
+                              bcu.timestamp,
+                              ROW_NUMBER() OVER (PARTITION BY bcu.camera_id
+                                                 ORDER BY bcu.timestamp DESC) AS rn
+                       FROM  bicycle_count_update bcu
+                       JOIN   station_cameras sc
+                              ON  bcu.camera_id = sc.camera_id
+                       WHERE  sc.station_id = ?
+                                ) AS latest
+                                WHERE  latest.rn = 1
                 """;
 
-
-        return jdbc.queryForObject(sql, (rs, rowNum) -> {
-            BicycleCount bicycleCount = new BicycleCount();
-            bicycleCount.setCount(rs.getInt("count"));
-            bicycleCount.setTimestamp(rs.getTimestamp("timestamp"));
-            return bicycleCount;
-        }, stationId);
+        return jdbc.query(sql,
+                preparedStatement -> preparedStatement.setInt(1, stationId),
+                resultSet -> {
+                    resultSet.next();
+                    int total = resultSet.getInt("total");
+                    Timestamp ts = resultSet.getTimestamp("last_ts");
+                    LocalDateTime dt = ts != null ? ts.toLocalDateTime() : null;
+                    return new LiveSnapshot(total, dt);
+                });
     }
 }
