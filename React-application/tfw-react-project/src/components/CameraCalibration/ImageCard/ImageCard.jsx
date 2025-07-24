@@ -14,8 +14,8 @@ export default function ImageCard({ image, onRemove, onReferenceChange }) {
                     <input
                         type="number"
                         min="0"
-                        value={image.referenceValue}
-                        onChange={e => onReferenceChange(image.id, e.target.value)}
+                        value={image.referenceValue ?? ''}
+                        onChange={onReferenceChange}
                         placeholder="Enter count"
                         className={styles.referenceInput}
                     />
