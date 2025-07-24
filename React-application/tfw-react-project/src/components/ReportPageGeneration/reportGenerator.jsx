@@ -37,17 +37,17 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
             }
 
             //Build a list of CSV columns dynamically
-            const fields = ['stationId'];
+            const fields = ['stationName'];
             if (filters.metrics.cameras) {
                 fields.push('cameraId', 'bikeCount');
             }
             if (filters.metrics.sensors) {
                 fields.push('sensorId', 'isOn');
             }
-            fields.push('ts'); // the event timestamp
+            fields.push('timestamp'); // the event timestamp
 
 
-            const csv  = unparse(data, {columns: fields});
+            const csv  = unparse(data, {columns: fields, header: true});
                 const name = fileName.trim() || defaultName;
                 saveAs(new Blob([csv], { type:'text/csv;charset=utf-8;' }), name);
             }   catch (err) {

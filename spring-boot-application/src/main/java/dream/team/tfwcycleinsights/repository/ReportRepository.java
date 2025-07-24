@@ -31,13 +31,15 @@ public class ReportRepository {
             core.append("""
                     SELECT
                       sc.station_id    AS stationId,
+                      s.name           AS stationName,
                       bcu.camera_id    AS cameraId,
                       bcu.bike_count   AS bikeCount,
                       NULL             AS sensorId,
                       NULL             AS isOn,
-                      bcu.timestamp    AS ts
+                      bcu.timestamp    AS timestamp
                     FROM bicycle_count_update bcu
                     JOIN station_cameras sc    ON bcu.camera_id = sc.camera_id
+                    JOIN station s             ON sc.station_id = s.id
                     WHERE bcu.timestamp BETWEEN :start AND :end
                     """);
         }
@@ -50,6 +52,7 @@ public class ReportRepository {
             core.append("""
                     SELECT
                       ss.station_id    AS stationId,
+                      s.name           AS stationName,
                       NULL             AS cameraId,
                       NULL             AS bikeCount,
                       ev.id            AS sensorId,
@@ -57,6 +60,7 @@ public class ReportRepository {
                       ev.timestamp     AS ts
                     FROM sensor_update_event ev
                     JOIN station_sensors ss    ON ev.id = ss.sensor_id
+                    JOIN station s             ON ss.station_id = s.id
                     WHERE ev.timestamp BETWEEN :start AND :end
                     """);
         }
@@ -77,6 +81,7 @@ public class ReportRepository {
         return jdbcTemplate.query(sql.toString(), params,
                 (rs, _rowNum) -> new ReportDTO(
                         rs.getLong("stationId"),
+                        rs.getObject("stationName", String.class),
                         rs.getObject("cameraId", Long.class),
                         rs.getObject("bikeCount", Integer.class),
                         rs.getObject("sensorId", Long.class),
