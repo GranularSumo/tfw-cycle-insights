@@ -1,13 +1,12 @@
 package dream.team.tfwcycleinsights.repository;
 
 import dream.team.tfwcycleinsights.dto.ReportDTO;
-import dream.team.tfwcycleinsights.dto.ReportSummary;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -18,42 +17,71 @@ public class ReportRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public List<ReportDTO> getReport(ReportSummary summary) {
-        var sql = new StringBuilder()
-                .append("SELECT ")
-                .append("s.id AS stationId, ")
-                .append("s.name AS station_name, ")
-                .append(" oc.name AS local_authority, ")
-                .append("loc.latitude AS latitude, ")
-                .append("COUNT(DISTINCT sc.camera_id) AS camera_count, ")
-                .append("COUNT(DISTINCT ss.sensor_id) AS sensor_count, ")
-                .append("AVG(bcu.bike_count) AS average_count ")
-                .append("FROM station s ")
-                .append("JOIN local_authority loc ON s.local_authority_id = loc.id ")
-                .append("LEFT JOIN station_cameras sc ON s.id = sc.station_id ")
-                .append("LEFT JOIN station_sensors ss ON s.id = ss.station_id ")
-                .append("LEFT JOIN bicycle_count_update bcu ")
-                .append("ON sc.camera_id = bcu.camera_id ");
+    public List<ReportDTO> queryReport(
+            List<Long> stationIds,
+            LocalDateTime start,
+            LocalDateTime end,
+            boolean wantCam,
+            boolean wantSen
+    ) {
+        var core = new StringBuilder();
 
-        List<String> filters = new ArrayList<>();
-        var params = new MapSqlParameterSource();
-
-        if (summary.getStart() != null && summary.getEnd() != null) {
-            filters.add("bcu.timestamp BETWEEN :start AND :end");
-            params.addValue("start", Timestamp.valueOf(summary.getStart()));
-            params.addValue("end", Timestamp.valueOf(summary.getEnd()));
+        // --- CAMERA rows ---
+        if (wantCam) {
+            core.append("""
+                    SELECT
+                      sc.station_id    AS stationId,
+                      bcu.camera_id    AS cameraId,
+                      bcu.bike_count   AS bikeCount,
+                      NULL             AS sensorId,
+                      NULL             AS isOn,
+                      bcu.timestamp    AS ts
+                    FROM bicycle_count_update bcu
+                    JOIN station_cameras sc    ON bcu.camera_id = sc.camera_id
+                    WHERE bcu.timestamp BETWEEN :start AND :end
+                    """);
         }
 
+        // If both camera AND sensor, union them
+        if (wantCam && wantSen) {
+            core.append("\nUNION ALL\n");
+        }
+        if (wantSen) {
+            core.append("""
+                    SELECT
+                      ss.station_id    AS stationId,
+                      NULL             AS cameraId,
+                      NULL             AS bikeCount,
+                      ev.id            AS sensorId,
+                      ev.is_on         AS isOn,
+                      ev.timestamp     AS ts
+                    FROM sensor_update_event ev
+                    JOIN station_sensors ss    ON ev.id = ss.sensor_id
+                    WHERE ev.timestamp BETWEEN :start AND :end
+                    """);
+        }
+        var sql = new StringBuilder()
+                .append("SELECT * FROM (\n")
+                .append(core)
+                .append("\n) x\n")
+                .append("WHERE (:ids IS NULL OR x.stationId IN (:ids))\n")
+                .append("ORDER BY x.stationId, x.ts");
+
+        var params = new MapSqlParameterSource()
+                .addValue("ids",
+                        stationIds == null || stationIds.isEmpty() ? null :
+                                stationIds)
+                .addValue("start", Timestamp.valueOf(start))
+                .addValue("end", Timestamp.valueOf(end));
+
         return jdbcTemplate.query(sql.toString(), params,
-                (rs, rn) -> new ReportDTO(
+                (rs, _rowNum) -> new ReportDTO(
                         rs.getLong("stationId"),
-                        rs.getString("station_name"),
-                        rs.getString("local_authority"),
-                        rs.getInt("camera_count"),
-                        rs.getInt("sensor_count"),
-                        rs.getDouble("average_count"),
-                        summary.getStart(),
-                        summary.getEnd()
+                        rs.getObject("cameraId", Long.class),
+                        rs.getObject("bikeCount", Integer.class),
+                        rs.getObject("sensorId", Long.class),
+                        rs.getObject("isOn", Boolean.class),
+                        rs.getTimestamp("ts").toLocalDateTime()
                 )
         );
     }

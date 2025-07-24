@@ -16,6 +16,10 @@ public class ReportService {
     }
 
     public List<ReportDTO> generateReport(ReportSummary summary) {
-        return reportRepository.getReport(summary);
+        boolean cam = Boolean.TRUE.equals(summary.getIncludeCameras());
+        boolean sen = Boolean.TRUE.equals(summary.getIncludeSensors());
+        return reportRepository.queryReport(summary.getStationIds(),
+                summary.getStart(), summary.getEnd(),
+                cam, sen);
     }
 }

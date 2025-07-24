@@ -45,7 +45,7 @@ export default function DateTimeRangeFilter({value, onChange}) {
 
     useEffect(() => {
         onChange(range);
-    }, [range, onChange]);
+    }, [range]);
 
     return (
         <fieldset className="date-time-range-filter">
@@ -64,7 +64,6 @@ export default function DateTimeRangeFilter({value, onChange}) {
                     </button>
                 ))}
             </div>
-
             <div className="pickers">
                 <label className="picker">
                     From:
@@ -72,8 +71,10 @@ export default function DateTimeRangeFilter({value, onChange}) {
                         selected={range.start}
                         onChange={d => d && setRange(r => ({...r, start: d}))}
                         showTimeSelect
-                        timeFormat="HH:mm"
+                        showTimeInput
+                        timeFormat="HH:mm:ss"
                         dateFormat="yyyy-MM-dd HH:mm"
+                        timeIntervals={1}
                         showMonthDropdown
                         showYearDropdown
                         dropdownMode="select"
@@ -87,10 +88,12 @@ export default function DateTimeRangeFilter({value, onChange}) {
                         selected={range.end}
                         onChange={d => d && setRange(r => ({...r, end: d}))}
                         showTimeSelect
-                        timeFormat="HH:mm"
+                        showTimeInput
+                        timeFormat="HH:mm:ss"
                         dateFormat="yyyy-MM-dd HH:mm"
                         showMonthDropdown
                         showYearDropdown
+                        timeIntervals={1}
                         dropdownMode="select"
                         minDate={range.start}
                         maxDate={new Date()}
