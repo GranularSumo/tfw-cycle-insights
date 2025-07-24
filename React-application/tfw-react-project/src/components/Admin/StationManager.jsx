@@ -73,7 +73,7 @@ function StationManager () {
         // Capacity validation
         if (!formData.capacity || formData.capacity.toString().trim() === "") {
             newErrors.capacity = "Capacity must be provided";
-        } else if (isNaN(formData.capacity) || parseInt(formData.capacity) <= 0) {
+        } else if (isNaN(formData.capacity) || parseInt(formData.capacity) < 0) {
             newErrors.capacity = "Capacity must be a positive number";
         }
         
@@ -97,7 +97,30 @@ function StationManager () {
     };
 
     // Conditions for add/update buttons to be enabled
-    const validForAdd = () => validateForm(false, false);
+    const validForAdd = () => {
+      //validation logic handled separately for add to ensure it is kept to --Add New--
+      if (selectedId !== null) return false;
+
+      const trimmedName = formData.name.trim();
+      if (!trimmedName) return false;
+      const existingStation = stations.find(s =>
+          s.name.toLowerCase() === trimmedName.toLowerCase()
+      );
+      if (existingStation) return false;
+  
+      if (!formData.capacity || formData.capacity.toString().trim() === "" ||
+          isNaN(formData.capacity) || parseInt(formData.capacity) <= 0) {
+          return false;
+      }
+      if (!formData.localAuthorityId || formData.localAuthorityId === "") return false;
+      
+      const authorityExists = authorities.find(auth =>
+          auth.id.toString() === formData.localAuthorityId.toString()
+      );
+      if (!authorityExists) return false;
+      
+      return true;
+  };
     const validForUpdate = () => {
       if (!selectedId || !selectedStation) return false;
       //Changes must be made for update to trigger
@@ -106,7 +129,6 @@ function StationManager () {
           parseInt(formData.capacity) !== selectedStation.capacity ||
           parseInt(formData.localAuthorityId) !== selectedStation.localAuthorityId
       );
-      
       if (!hasChanges) return false;
       return validateForm(true, false);
     }
@@ -243,7 +265,8 @@ function StationManager () {
                 }}
             />
 
-            <p>Add new station details below, or select a station to populate the data.</p>
+            <p>Select a station to populate the data, or 'Add New' to create a station.<br></br>
+              <em>(Please note that duplicate names are disallowed.)</em></p>
             &nbsp;
             <div className="input-row">
                 <div className="input-field">
@@ -265,7 +288,7 @@ function StationManager () {
                         placeholder="Capacity"
                         value={formData.capacity}
                         onChange={handleChange}
-                        min="1"
+                        min="0"
                         className={errors.capacity ? 'error' : ''}
                     />
                     {errors.capacity && <div className="error-message">{errors.capacity}</div>}
