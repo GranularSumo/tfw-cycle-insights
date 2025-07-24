@@ -281,7 +281,7 @@ function StationManager () {
             &nbsp;
             {/*Buttons are enabled by meeting add/update conditions*/}
             <div className="button-row">
-                <button onClick={handleAdd} disabled={validForAdd()}
+                <button onClick={handleAdd} disabled={!validForAdd()}
                   className="add-button">Add</button>
                 <button onClick={handleUpdate} disabled={!selectedId || !validForUpdate()}
                   className="update-button">Update</button>
