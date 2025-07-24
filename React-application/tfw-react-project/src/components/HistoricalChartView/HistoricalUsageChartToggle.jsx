@@ -20,7 +20,7 @@ export default function HistoricalUsageChartToggle() {
     const [appliedDates, setAppliedDates] = useState({start: '', end: ''});
 
     // Converts JS Date → "YYYY-MM-DD"
-    const toISODate = date => date.toISOString().split('T')[0];
+    const toISODate = date => date.toLocaleDateString('sv-SE');
 
     const onApply = () => {
         setAppliedDates({
