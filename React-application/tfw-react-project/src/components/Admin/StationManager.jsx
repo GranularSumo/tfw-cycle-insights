@@ -30,7 +30,7 @@ function StationManager () {
     }, [selectedStation]);
 
     useEffect(() => {
-        fetch("http://localhost:8080/api/localAuthorities")
+        fetch("/api/localAuthorities")
             .then((res) => res.json())
             .then((data) => setAuthorities(data))
             .catch((err) => console.error("Failed to get local authorities:", err));
