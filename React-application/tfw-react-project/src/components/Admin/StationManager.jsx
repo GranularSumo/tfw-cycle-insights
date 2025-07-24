@@ -98,7 +98,18 @@ function StationManager () {
 
     // Conditions for add/update buttons to be enabled
     const validForAdd = () => validateForm(false, false);
-    const validForUpdate = () => validateForm(true, false);
+    const validForUpdate = () => {
+      if (!selectedId || !selectedStation) return false;
+      //Changes must be made for update to trigger
+      const hasChanges = (
+          formData.name.trim() !== selectedStation.name ||
+          parseInt(formData.capacity) !== selectedStation.capacity ||
+          parseInt(formData.localAuthorityId) !== selectedStation.localAuthorityId
+      );
+      
+      if (!hasChanges) return false;
+      return validateForm(true, false);
+    }
 
     const handleAdd = async () => {
         if (!validateForm(false, true)) {
