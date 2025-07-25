@@ -63,13 +63,11 @@ async def detect_bicycles(
 
 @app.post("/calibrate")
 async def calibrate_camera(
-        file: UploadFile,
-        referenceValue: Annotated[int, Form()]
+        image: UploadFile = File(...),
+        referenceValue: int = Form(...)
 ):
 
     return {
-        "message": "Calibration data received.",
-        "filename": file.filename,
-        "reference_value": referenceValue,
+        "errorDistances": [1.2, 3.6]
     }
 
