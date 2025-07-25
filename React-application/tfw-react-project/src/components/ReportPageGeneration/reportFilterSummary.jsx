@@ -5,6 +5,7 @@ export default function reportFilterSummary({filters}) {
 
     return (
         <div className="criteria-summary">
+            <h3>Report Content summary</h3>
             <p>
                 <strong>Date:</strong> {dateRange.start.toLocaleString()}
                 &nbsp;&nbsp;{dateRange.end.toLocaleString()}

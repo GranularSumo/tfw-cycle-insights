@@ -7,7 +7,7 @@ import ReportGenerator from '../../components/ReportPageGeneration/reportGenerat
 export default function ReportsPage() {
     const [filters, setFilters] = useState({
         stationIds: [],
-        metrics: { cameras: true, sensors: true },
+        metrics: { cameras: true, sensors: false },
         dateRange: {start: new Date(), end: new Date()},
     });
 

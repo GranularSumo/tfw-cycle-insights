@@ -1,7 +1,5 @@
 package dream.team.tfwcycleinsights.util;
 
-import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import dream.team.tfwcycleinsights.dto.ReportDTO;
 import dream.team.tfwcycleinsights.dto.ReportSummary;
 import dream.team.tfwcycleinsights.service.ReportService;
@@ -9,38 +7,78 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class ReportCsvExport {
     private final ReportService reportService;
-    private final CsvMapper csvMapper;
+    private static final DateTimeFormatter TS_FMT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
 
     public ReportCsvExport(ReportService reportService) {
         this.reportService = reportService;
-        this.csvMapper = (CsvMapper) new CsvMapper()
-                .findAndRegisterModules();
     }
 
     public void writeCsv(ReportSummary summary, Writer writer)
             throws IOException {
-        List<ReportDTO> csvRows = reportService.generateReport(summary);
+        // 1) fetch all the data rows
+        List<ReportDTO> rows = reportService.generateReport(summary);
 
-        CsvSchema.Builder csvSchemaBuilder = CsvSchema.builder();
-        csvSchemaBuilder.addColumn("stationId");
-        csvSchemaBuilder.addColumn("stationName");
+        // 2) build the list of column names in order
+        List<String> columns = new ArrayList<>();
+        columns.add("stationName");
         if (Boolean.TRUE.equals(summary.getIncludeCameras())) {
-            csvSchemaBuilder.addColumn("cameraId");
-            csvSchemaBuilder.addColumn("bikeCount");
+            columns.add("cameraId");
+            columns.add("bikeCount");
         }
         if (Boolean.TRUE.equals(summary.getIncludeSensors())) {
-            csvSchemaBuilder.addColumn("sensorId");
-            csvSchemaBuilder.addColumn("isOn");
+            columns.add("sensorId");
+            columns.add("isOn");
         }
-        csvSchemaBuilder.addColumn("timestamp");
+        columns.add("ts");
 
-        CsvSchema schema = csvSchemaBuilder.build().withHeader();
+        // 3) write header
+        writer.write(columns.stream().collect(Collectors.joining(",")));
+        writer.write("\n");
 
-        csvMapper.writer(schema).writeValues(writer).writeAll(csvRows);
+        // 4) write each row
+        for (ReportDTO dto : rows) {
+            List<String> cells = new ArrayList<>();
+            for (String col : columns) {
+                switch (col) {
+                    case "stationName" -> cells.add(quote(dto.stationName()));
+                    case "cameraId" -> cells.add(dto.cameraId() == null
+                            ? ""
+                            : dto.cameraId().toString());
+                    case "bikeCount" -> cells.add(dto.bikeCount() == null
+                            ? ""
+                            : dto.bikeCount().toString());
+                    case "sensorId" -> cells.add(dto.sensorId() == null
+                            ? ""
+                            : dto.sensorId().toString());
+                    case "isOn" -> cells.add(dto.isOn() == null
+                            ? ""
+                            : dto.isOn().toString());
+                    case "ts" -> cells.add(dto.ts().format(TS_FMT));
+                    default -> cells.add("");
+                }
+            }
+            writer.write(cells.stream().collect(Collectors.joining(",")));
+            writer.write("\n");
+        }
+
+        writer.flush();
+    }
+
+    // simple CSV-quoting: wrap in "..." and escape any " chars
+    private String quote(String s) {
+        if (s == null) {
+            return "";
+        }
+        String escaped = s.replace("\"", "\"\"");
+        return "\"" + escaped + "\"";
     }
 }

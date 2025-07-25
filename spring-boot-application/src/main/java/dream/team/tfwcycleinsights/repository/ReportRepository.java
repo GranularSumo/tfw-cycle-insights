@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @Repository
@@ -36,7 +37,7 @@ public class ReportRepository {
                       bcu.bike_count   AS bikeCount,
                       NULL             AS sensorId,
                       NULL             AS isOn,
-                      bcu.timestamp    AS timestamp
+                      bcu.timestamp    AS ts
                     FROM bicycle_count_update bcu
                     JOIN station_cameras sc    ON bcu.camera_id = sc.camera_id
                     JOIN station s             ON sc.station_id = s.id
@@ -44,11 +45,10 @@ public class ReportRepository {
                     """);
         }
 
-        // If both camera AND sensor, union them
-        if (wantCam && wantSen) {
-            core.append("\nUNION ALL\n");
-        }
         if (wantSen) {
+            if (wantCam) {
+                core.append("\nUNION ALL\n");
+            }
             core.append("""
                     SELECT
                       ss.station_id    AS stationId,
@@ -57,19 +57,27 @@ public class ReportRepository {
                       NULL             AS bikeCount,
                       ev.id            AS sensorId,
                       ev.is_on         AS isOn,
-                      ev.timestamp     AS timestamp
+                      ev.timestamp     AS ts
                     FROM sensor_update_event ev
-                    JOIN station_sensors ss    ON ev.sensor_id = ss.sensor_id
-                    JOIN station s             ON ss.station_id = s.id
+                    JOIN station_sensors ss
+                      ON ev.id = ss.sensor_id
+                    JOIN station s
+                      ON ss.station_id = s.id
                     WHERE ev.timestamp BETWEEN :start AND :end
                     """);
         }
+
+        if (core.isEmpty()) {
+            // no metrics selected → return empty
+            return Collections.emptyList();
+        }
+
         var sql = new StringBuilder()
                 .append("SELECT * FROM (\n")
                 .append(core)
                 .append("\n) x\n")
                 .append("WHERE (:ids IS NULL OR x.stationId IN (:ids))\n")
-                .append("ORDER BY x.stationId, x.timestamp");
+                .append("ORDER BY x.stationId, x.ts");
 
         var params = new MapSqlParameterSource()
                 .addValue("ids",
@@ -78,16 +86,21 @@ public class ReportRepository {
                 .addValue("start", Timestamp.valueOf(start))
                 .addValue("end", Timestamp.valueOf(end));
 
-        return jdbcTemplate.query(sql.toString(), params,
-                (rs, _rowNum) -> new ReportDTO(
+        List<ReportDTO> rows = jdbcTemplate.query(sql.toString(), params,
+                (rs, i) -> new ReportDTO(
                         rs.getLong("stationId"),
                         rs.getObject("stationName", String.class),
                         rs.getObject("cameraId", Long.class),
                         rs.getObject("bikeCount", Integer.class),
                         rs.getObject("sensorId", Long.class),
                         rs.getObject("isOn", Boolean.class),
-                        rs.getTimestamp("timestamp").toLocalDateTime()
+                        rs.getTimestamp("ts").toLocalDateTime()
                 )
         );
+        System.out.printf(
+                "queryReport(start=%s,end=%s,cam=%s,sen=%s) → %d rows%n",
+                start, end, wantCam, wantSen, rows.size()
+        );
+        return rows;
     }
 }
