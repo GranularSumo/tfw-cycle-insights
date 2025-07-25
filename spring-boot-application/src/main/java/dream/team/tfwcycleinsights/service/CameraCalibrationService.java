@@ -78,8 +78,7 @@ public class CameraCalibrationService {
       if (response != null &&  response.getBody() != null) {
         return response.getBody().getErrorDistances();
       } else {
-        throw new RuntimeException
-                (
+        throw new RuntimeException(
                   "No response received from the calibration service for image: "
                   + imageIndex
                 );
