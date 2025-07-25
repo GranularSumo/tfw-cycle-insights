@@ -30,10 +30,27 @@ const StationMap = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        fetch('http://localhost:8080/api/stations')
-        .then(res => res.json())
-        .then(data => {setStations(data)})
-            .catch(err => console.log(err));
+        async function fetchStationsWithUsage() {
+            try {
+                const res = await fetch('http://localhost:8080/api/stations');
+                const stationsData = await res.json();
+                const usagePromises = stationsData.map(async (station) => {
+                    const usageRes = await fetch(`http://localhost:8080/api/stations/${station.id}/current-usage`);
+                    const usageData = await usageRes.json();
+                    return {
+                        ...station,
+                        usageRate: usageData.usageRate
+                    };
+                });
+
+                const stationsWithUsage = await Promise.all(usagePromises);
+                setStations(stationsWithUsage);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        fetchStationsWithUsage();
     }, []);
 
     useEffect(() => {
@@ -46,7 +63,7 @@ const StationMap = () => {
             .filter(station => stationCoords[station.name])
             .map(station => ({
                 name: station.name,
-                value: [...stationCoords[station.name], station.capacity],
+                value: [...stationCoords[station.name], station.usageRate ?? 0],
                 id: station.id
             }));
 
@@ -54,7 +71,9 @@ const StationMap = () => {
             tooltip: {
                 trigger: 'item',
                 formatter: (params) => {
-                    return `${params.name}: ${params.value[2]} spaces`;
+                    const usageDecimal = params.value[2];
+                    const usagePercent = Math.round(usageDecimal * 100);  
+                    return `${params.name}: ${usagePercent}% usage rate`;
                 }
             },
             geo: {
@@ -74,7 +93,7 @@ const StationMap = () => {
                     coordinateSystem: 'geo',
                     geoIndex: 0,
                     symbolSize: function (params) {
-                        return (params[2] / 10) + 6; },
+                        return (params[2]*15)+5;},
                     itemStyle: {
                         color: '#ff5722'
                     },
@@ -85,7 +104,7 @@ const StationMap = () => {
         chart.on('click', (params) => {
             const station = seriesData.find(s => s.name === params.name);
             if (station?.id) {
-                navigate(`/stations/${station.id}`); // ✅ Correct usage
+                navigate(`/stations/${station.id}`);
             }
         });
 
