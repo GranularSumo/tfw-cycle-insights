@@ -7,7 +7,7 @@ from unittest.mock import patch, AsyncMock, MagicMock
 
 from ..yolo import app
 
-class ImageUploadDetectionTest(unittest.TestCase):
+class YoloTest(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
 
@@ -29,8 +29,8 @@ class ImageUploadDetectionTest(unittest.TestCase):
         mock_client.__aenter__.return_value = mock_client
         mock_client.post.return_value = dummy_resp
 
-        with patch("models.imageUploadDetection.model", return_value=[mock_result]), \
-             patch("models.imageUploadDetection.httpx.AsyncClient", return_value=mock_client):
+        with patch("models.yolo.model", return_value=[mock_result]), \
+             patch("models.yolo.httpx.AsyncClient", return_value=mock_client):
 
             response = self.client.post(
                 "/detect",
