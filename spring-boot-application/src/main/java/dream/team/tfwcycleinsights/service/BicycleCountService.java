@@ -1,7 +1,9 @@
 package dream.team.tfwcycleinsights.service;
 
-import dream.team.tfwcycleinsights.object.BicycleCount;
+import dream.team.tfwcycleinsights.dto.StationUsageDTO;
+import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
+import dream.team.tfwcycleinsights.repository.StationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,11 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BicycleCountService {
     private final BicycleCountRepository bicycleCountRepository;
-
-    public BicycleCount getLatestCountForStation(int stationId) {
-        return bicycleCountRepository.getLatestCountForStation(stationId);
-    }
-
+    private final StationRepository stationRepo;
     private final List<Integer> counts = new ArrayList<>();
 
     public void save(int count) {
@@ -28,4 +26,21 @@ public class BicycleCountService {
         return Collections.unmodifiableList(counts);
     }
 
+    public StationUsageDTO getLiveUsage(int stationId) {
+        Station station = stationRepo.getStationById(stationId);
+        BicycleCountRepository.LiveSnapshot snap =
+                bicycleCountRepository.getSnapshotForStation(stationId);
+        int capacity = station.getCapacity();
+        int count = snap.total();
+        double rate = capacity == 0 ? 0 : (double) count / capacity;
+
+        return new StationUsageDTO(
+                stationId,
+                capacity,
+                count,
+                rate,
+                count > capacity,
+                snap.lastUpdated()
+        );
+    }
 }
