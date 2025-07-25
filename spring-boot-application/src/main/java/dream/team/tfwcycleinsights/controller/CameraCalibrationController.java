@@ -28,7 +28,7 @@ public class CameraCalibrationController {
   public ResponseEntity<Map<String, String>> uploadCalibrationImages(
           @ModelAttribute CalibrationDataDTO calibrationDataDTO) {
 
-    cameraCalibrationService.CalibrateCamera(calibrationDataDTO);
+    cameraCalibrationService.calibrateCamera(calibrationDataDTO);
     Map<String, String> resp = Map.of("Test", "Some Value");
     return ResponseEntity.ok(resp);
 

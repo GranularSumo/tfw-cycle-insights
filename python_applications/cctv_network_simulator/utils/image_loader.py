@@ -6,7 +6,7 @@ class ImageLoader:
 
     def __init__(self, image_dir: Path):
         self.image_dir = image_dir
-        self.images = Optional[list[Path]] = None
+        self.images : Optional[list[Path]] = None
 
     def load_images(self) -> list[Path]:
         """Retrieve all images from the directory set in the Config.
