@@ -1,6 +1,7 @@
 package dream.team.tfwcycleinsights.controller;
 
 import dream.team.tfwcycleinsights.dto.CalibrationDataDTO;
+import dream.team.tfwcycleinsights.object.BestCalibrationResultDTO;
 import dream.team.tfwcycleinsights.service.CameraCalibrationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,12 +25,11 @@ public class CameraCalibrationController {
   String calibrationUrl;
 
   @PostMapping(value = "/calibrate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  public ResponseEntity<Map<String, String>>
+  public ResponseEntity<BestCalibrationResultDTO>
   uploadCalibrationImages(@ModelAttribute CalibrationDataDTO calibrationDataDTO) {
 
-    cameraCalibrationService.calibrateCamera(calibrationDataDTO);
-    Map<String, String> resp = Map.of("Test", "Some Value");
-    return ResponseEntity.ok(resp);
+    BestCalibrationResultDTO results = cameraCalibrationService.calibrateCamera(calibrationDataDTO);
+    return ResponseEntity.ok(results);
 
   }
 

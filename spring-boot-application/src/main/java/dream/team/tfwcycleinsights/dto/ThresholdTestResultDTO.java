@@ -10,5 +10,5 @@ import java.util.List;
 @Getter
 @Setter
 public class ThresholdTestResultDTO {
-  private List<Double> errorDistances;
+  private List<ThresholdErrorEntryDTO> errorDistances;
 }

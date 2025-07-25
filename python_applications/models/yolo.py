@@ -4,13 +4,15 @@ from fastapi.responses import JSONResponse
 from ultralytics import YOLO
 from PIL import Image
 from datetime import datetime, timezone
-from typing import Annotated
 import httpx
+import numpy as np
 
 
 import io
 
 app = FastAPI()
+
+THRESHOLD_SWEEP_RANGE = np.round(np.arange(0.05, 1.0 + 0.05, 0.05), 2)
 
 """
 The following allows making HTTP requests to this FastAPI server
@@ -67,7 +69,23 @@ async def calibrate_camera(
         referenceValue: int = Form(...)
 ):
 
-    return {
-        "errorDistances": [1.2, 3.6]
-    }
+
+    img = Image.open(io.BytesIO(await image.read())).convert("RGB")
+    error_results = []
+
+    for conf in THRESHOLD_SWEEP_RANGE:
+        for iou in THRESHOLD_SWEEP_RANGE:
+            results = model(img, conf=conf, iou=iou)[0]
+            bicycles = [b for b in results.boxes if int(b.cls.item()) == 1]
+            count = len(bicycles)
+            error_distance = abs(referenceValue - count)
+
+            error_results.append({
+                "conf": round(float(conf), 2),
+                "iou": round(float(conf), 2),
+                "error": error_distance
+            })
+
+
+    return JSONResponse(content={"errorDistances": error_results})
 
