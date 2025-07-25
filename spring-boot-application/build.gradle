@@ -36,6 +36,8 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'com.h2database:h2'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.15.2'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
 
@@ -74,15 +76,15 @@ tasks.test {
 
 
 jacocoTestCoverageVerification {
-  violationRules {
-    rule {
-      // no 'element' block here
-      limit {
-        counter = 'INSTRUCTION'    // ✅ this picks the INSTRUCTION metric
-        minimum = 0.0              // or whatever threshold you want
-      }
+    violationRules {
+        rule {
+            // no 'element' block here
+            limit {
+                counter = 'INSTRUCTION'    // ✅ this picks the INSTRUCTION metric
+                minimum = 0.0              // or whatever threshold you want
+            }
+        }
     }
-  }
 }
 
 test.finalizedBy jacocoTestReport, jacocoTestCoverageVerification

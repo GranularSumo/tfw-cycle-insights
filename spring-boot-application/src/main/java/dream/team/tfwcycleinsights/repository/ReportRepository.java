@@ -57,9 +57,9 @@ public class ReportRepository {
                       NULL             AS bikeCount,
                       ev.id            AS sensorId,
                       ev.is_on         AS isOn,
-                      ev.timestamp     AS ts
+                      ev.timestamp     AS timestamp
                     FROM sensor_update_event ev
-                    JOIN station_sensors ss    ON ev.id = ss.sensor_id
+                    JOIN station_sensors ss    ON ev.sensor_id = ss.sensor_id
                     JOIN station s             ON ss.station_id = s.id
                     WHERE ev.timestamp BETWEEN :start AND :end
                     """);
@@ -69,7 +69,7 @@ public class ReportRepository {
                 .append(core)
                 .append("\n) x\n")
                 .append("WHERE (:ids IS NULL OR x.stationId IN (:ids))\n")
-                .append("ORDER BY x.stationId, x.ts");
+                .append("ORDER BY x.stationId, x.timestamp");
 
         var params = new MapSqlParameterSource()
                 .addValue("ids",
@@ -86,7 +86,7 @@ public class ReportRepository {
                         rs.getObject("bikeCount", Integer.class),
                         rs.getObject("sensorId", Long.class),
                         rs.getObject("isOn", Boolean.class),
-                        rs.getTimestamp("ts").toLocalDateTime()
+                        rs.getTimestamp("timestamp").toLocalDateTime()
                 )
         );
     }

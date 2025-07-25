@@ -9,7 +9,7 @@ public record ReportDTO(
         Integer bikeCount,    // null if this row is a sensor event
         Long sensorId,        // null if this row is a camera event
         Boolean isOn,         // null if this row is a camera event
-        LocalDateTime ts
+        LocalDateTime timestamp
 
 ) {
 }

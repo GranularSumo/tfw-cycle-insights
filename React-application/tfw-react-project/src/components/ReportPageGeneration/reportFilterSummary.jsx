@@ -7,7 +7,7 @@ export default function reportFilterSummary({filters}) {
         <div className="criteria-summary">
             <p>
                 <strong>Date:</strong> {dateRange.start.toLocaleString()}
-                &nbsp;>&nbsp;{dateRange.end.toLocaleString()}
+                &nbsp;&nbsp;{dateRange.end.toLocaleString()}
             </p>
             <p>
                 <strong>Stations:</strong>{' '}
