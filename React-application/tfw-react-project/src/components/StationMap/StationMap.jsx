@@ -2,9 +2,10 @@ import React, {useEffect, useRef, useState} from 'react';
 import * as echarts from 'echarts';
 import mapSVG from '/TfW_map.svg?raw';
 import './StationMap.css'
+import { useNavigate } from 'react-router-dom';
 
 const stationCoords = {
-    'Cardiff Central Station': [475, 718],
+    'Cardiff Central': [475, 718],
     'Newport': [560, 718] ,
     'Swansea': [294, 682] ,
     'Chester': [567, 133] ,
@@ -26,6 +27,7 @@ const stationCoords = {
 const StationMap = () => {
     const chartRef = useRef(null);
     const [stations, setStations] = useState([]);
+    const navigate = useNavigate();
 
     useEffect(() => {
         fetch('http://localhost:8080/api/stations')
@@ -44,7 +46,8 @@ const StationMap = () => {
             .filter(station => stationCoords[station.name])
             .map(station => ({
                 name: station.name,
-                value: [...stationCoords[station.name], station.capacity]
+                value: [...stationCoords[station.name], station.capacity],
+                id: station.id
             }));
 
         chart.setOption({
@@ -78,6 +81,12 @@ const StationMap = () => {
                     data: seriesData
                 }
             ]
+        });
+        chart.on('click', (params) => {
+            const station = seriesData.find(s => s.name === params.name);
+            if (station?.id) {
+                navigate(`/stations/${station.id}`); // ✅ Correct usage
+            }
         });
 
         return () => chart.dispose();
