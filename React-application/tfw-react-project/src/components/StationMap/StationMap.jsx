@@ -32,10 +32,10 @@ const StationMap = () => {
     useEffect(() => {
         async function fetchStationsWithUsage() {
             try {
-                const res = await fetch('http://localhost:8080/api/stations');
+                const res = await fetch('/api/stations');
                 const stationsData = await res.json();
                 const usagePromises = stationsData.map(async (station) => {
-                    const usageRes = await fetch(`http://localhost:8080/api/stations/${station.id}/current-usage`);
+                    const usageRes = await fetch(`/api/stations/${station.id}/current-usage`);
                     const usageData = await usageRes.json();
                     return {
                         ...station,
