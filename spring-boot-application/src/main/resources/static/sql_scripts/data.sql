@@ -31,7 +31,6 @@ values ('Cardiff Central', 152, 1),
        ('Tenby', 8, 12),
        ('Pontarddulais', 6, 2);
 
-
 INSERT INTO camera (type, preferred_model)
 VALUES ('CCTV', 'YOLOv8'),
        ('CCTV', 'Detectron2'),

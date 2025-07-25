@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @JdbcTest
 @Import(StationRepository.class)
-public class StationRepositoryTest {
+public class StationRepositoryTests {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
