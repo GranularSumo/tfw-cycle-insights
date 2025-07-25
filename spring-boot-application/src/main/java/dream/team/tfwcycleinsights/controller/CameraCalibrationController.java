@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -25,8 +24,8 @@ public class CameraCalibrationController {
   String calibrationUrl;
 
   @PostMapping(value = "/calibrate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  public ResponseEntity<Map<String, String>> uploadCalibrationImages(
-          @ModelAttribute CalibrationDataDTO calibrationDataDTO) {
+  public ResponseEntity<Map<String, String>> uploadCalibrationImages
+          (@ModelAttribute CalibrationDataDTO calibrationDataDTO) {
 
     cameraCalibrationService.calibrateCamera(calibrationDataDTO);
     Map<String, String> resp = Map.of("Test", "Some Value");
