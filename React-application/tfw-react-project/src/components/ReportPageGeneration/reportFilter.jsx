@@ -1,9 +1,11 @@
-import React from 'react';
+import React, {useState} from 'react';
 import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFilter.jsx";
 import StationFilter from "../Filters/stationFilter/stationFilter.jsx";
 import MetricsFilter from "../Filters/MetricsFilter/metricsFilter.jsx";
 
-export default function ReportsPageFilter({filters, onFilterChange}) {
+export default function ReportsPageFilter({stations, filters, onFilterChange}) {
+    const [modalOpen, setModalOpen] = useState(false);
+
     return (
         <div className="report-filters">
             <div className="filter-row">
@@ -13,14 +15,14 @@ export default function ReportsPageFilter({filters, onFilterChange}) {
                     onChange={r => onFilterChange('dateRange', r)}
                 />
             </div>
-            <div className="row">
-                <label>Stations: </label>
-                <StationFilter
-                    multiple
-                    value={filters.stationIds}
-                    onChange={ids => onFilterChange('stationIds', ids)}
-                />
+
+            <div className="filter-row">
+                <label>Stations:</label>
+                <button onClick={() => setModalOpen(true)}>
+                    Select Stations ({filters.stationIds.length} selected)
+                </button>
             </div>
+
             <div className="row">
                 <label>Metrics: </label>
                 <MetricsFilter
@@ -28,6 +30,15 @@ export default function ReportsPageFilter({filters, onFilterChange}) {
                     onChange={m => onFilterChange('metrics', m)}
                 />
             </div>
+
+            {modalOpen && stations.length > 0 && (
+                <StationFilter
+                    stations={stations}
+                    selectedIds={filters.stationIds}
+                    onChange={(ids) => onFilterChange('stationIds', ids)}
+                    onClose={() => setModalOpen(false)}
+                />
+            )}
         </div>
     );
 }

@@ -23,11 +23,12 @@ public class ReportCsvExport {
     }
 
     public void writeCsv(ReportSummary summary, Writer writer)
+
             throws IOException {
-        // 1) fetch all the data rows
+        //fetch all the data rows
         List<ReportDTO> rows = reportService.generateReport(summary);
 
-        // 2) build the list of column names in order
+        //build the list of column names in order
         List<String> columns = new ArrayList<>();
         columns.add("stationName");
         if (Boolean.TRUE.equals(summary.getIncludeCameras())) {
@@ -40,11 +41,11 @@ public class ReportCsvExport {
         }
         columns.add("ts");
 
-        // 3) write header
+        //write header
         writer.write(columns.stream().collect(Collectors.joining(",")));
         writer.write("\n");
 
-        // 4) write each row
+        //write each row individually
         for (ReportDTO dto : rows) {
             List<String> cells = new ArrayList<>();
             for (String col : columns) {
@@ -73,7 +74,7 @@ public class ReportCsvExport {
         writer.flush();
     }
 
-    // simple CSV-quoting: wrap in "..." and escape any " chars
+    // simple CSV-quoting: wrap in and escape any " chars
     private String quote(String s) {
         if (s == null) {
             return "";

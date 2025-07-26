@@ -1,0 +1,17 @@
+.error-list {
+    color: #d8000c;
+    background-color: #ffe6e6;
+    padding: 1rem;
+    border-left: 4px solid #d8000c;
+    margin: 1rem 0;
+    border-radius: 4px;
+    list-style-type: disc;
+    list-style-position: inside;
+    font-size: 0.95rem;
+}
+
+.disabled-button {
+    background-color: #ccc;
+    cursor: not-allowed;
+    pointer-events: auto;
+}

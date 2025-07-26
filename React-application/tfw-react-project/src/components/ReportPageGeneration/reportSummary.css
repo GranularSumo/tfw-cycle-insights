@@ -1,0 +1,34 @@
+/*Date summary view*/
+.summary-dates p {
+    margin: 0.2rem 0;
+}
+
+/*Station summary view*/
+.station-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    max-width: 100%;
+}
+
+.station-badge {
+    background-color: #f0f0f0;
+    color: #333;
+    padding: 0.3rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    border: 1px solid #ccc;
+}
+
+.station-summary-list {
+    max-width: 650px;
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    word-wrap: break-word;
+}
+
+.station-empty {
+    color: #888;
+    font-style: italic;
+}

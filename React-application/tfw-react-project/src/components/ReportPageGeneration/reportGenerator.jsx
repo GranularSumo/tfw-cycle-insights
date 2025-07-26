@@ -1,26 +1,31 @@
 import React, { useState } from 'react';
 import { saveAs }  from 'file-saver';
 import {ENDPOINTS} from '../../api.js';
+import './reportGenerator.css';
 
 export default function ReportGenerator({ filters, defaultName, fileName }) {
     const [loading, setLoading] = useState(false);
+    const [triedSubmit, setTriedSubmit] = useState(false);
 
-    // At least one of cameras or sensors must be selected
-    const hasMetrics = !!(filters.metrics.cameras || filters.metrics.sensors);
-    // Both dates must be non‐null
-    const hasDates   = !!(filters.dateRange.start && filters.dateRange.end);
+
+    // validation flags for error checks
+    const hasMetrics = filters.metrics.cameras || filters.metrics.sensors;
+    const hasDates   = filters.dateRange.start && filters.dateRange.end;
+    const hasStation = filters.stationIds.length > 0;
+
+    //compile all errors
+    const hasError   = !hasMetrics || !hasDates || !hasStation;
+
 
     const generate = async () => {
-        if (!hasMetrics || !hasDates) {
-            // Should never happen if button is disabled, but just in case:
-            alert(
-                !hasMetrics
-                    ? "Please select at least one metric (Cameras or Sensors)."
-                    : "Please choose both a start and end date."
-            );
+        setTriedSubmit(true);
+
+        if (hasError) {
             return;
         }
         setLoading(true);
+
+        //Payload of parameters for filter values
         try {
             const payload = {
                 stationIds: filters.stationIds,
@@ -33,7 +38,7 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
             const resp = await fetch(ENDPOINTS.REPORT, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json',
-                    'Accept':       'text/csv'},
+                            'Accept': 'text/csv'},
                 body: JSON.stringify(payload),
             });
 
@@ -44,12 +49,13 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
             }
 
             if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
-            const blob = await resp.blob();
+            const blob = await resp.blob()
+
             saveAs(blob, fileName.trim() || defaultName);
 
         } catch (err) {
             console.error(err);
-            alert('Failed to generate report: ' + err.message);
+            alert('Failed to generate report: ' + 'Data unavailable for selected parameters');
         } finally {
             setLoading(false);
         }
@@ -57,14 +63,18 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
 
     return (
         <div>
-            {!hasMetrics && (
-                <p style={{ color: "red" }}>Select at least one metric.</p>
+            {triedSubmit && hasError && (
+                <ul className="error-list">
+                    {!hasMetrics && <li>Select at least one metric (Cameras or Sensors).</li>}
+                    {!hasDates && <li>Both a start and end date/time must be chosen.</li>}
+                    {!hasStation && <li>At least one station must be selected.</li>}
+                </ul>
             )}
-            {!hasDates && (
-                <p style={{ color: "red" }}>Both start and end dates are required.</p>
-            )}
+
             <button onClick={generate}
-                    disabled={loading || !hasMetrics || !hasDates}>
+                    className={loading || hasError ? 'disabled-button' : ''}
+                    disabled={loading}
+            >
                 {loading ? 'Generating…' : 'Download CSV'}
             </button>
         </div>

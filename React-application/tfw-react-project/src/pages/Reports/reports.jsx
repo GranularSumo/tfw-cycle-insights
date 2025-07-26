@@ -1,10 +1,19 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, {useState, useMemo, useEffect, useContext} from 'react';
 import ReportFilter from '../../components/ReportPageGeneration/reportFilter.jsx';
 import ReportFilterSummary from '../../components/ReportPageGeneration/reportFilterSummary.jsx';
 import FileNameInput from '../../components/Filters/FileNameInput/fileNameInput.jsx';
 import ReportGenerator from '../../components/ReportPageGeneration/reportGenerator.jsx';
+import {StationsContext} from '../../contexts/StationsContext.js';
 
 export default function ReportsPage() {
+    //Get stations list
+    const {
+        stations,
+        loading: stationsLoading,
+        error: stationsError
+    } = useContext(StationsContext);
+
+
     const [filters, setFilters] = useState({
         stationIds: [],
         metrics: { cameras: true, sensors: false },
@@ -18,7 +27,7 @@ export default function ReportsPage() {
     const defaultName = useMemo(() => {
         const s = filters.dateRange.start.toISOString().slice(0, 10);
         const e = filters.dateRange.end.toISOString().slice(0, 10);
-        return `station_${s}_to_${e}.csv`;
+        return `station_${s}_to_${e}`;
     }, [filters.dateRange]);
 
 //Let user edit filename
@@ -33,16 +42,27 @@ export default function ReportsPage() {
         );
     }, [defaultName]);
 
+    // show loading / error states for stations
+    if (stationsLoading) {
+        return <p>Loading stations…</p>
+    }
+    if (stationsError) {
+        return <p>Error loading stations: {stationsError.message}</p>
+    }
+
     return (
         <div className="report-page">
             <h1>Generate Reports Page</h1>
 
             <ReportFilter
+                stations={stations}
                 filters={filters}
                 onFilterChange={handleFilterChange}
             />
 
-            <ReportFilterSummary filters={filters} />
+            <ReportFilterSummary
+                stations={stations}
+                filters={filters} />
 
             <FileNameInput
                 fileName={fileName}

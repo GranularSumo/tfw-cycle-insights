@@ -74,7 +74,7 @@ export default function DateTimeRangeFilter({value, onChange}) {
                         showTimeInput
                         timeFormat="HH:mm:ss"
                         dateFormat="yyyy-MM-dd HH:mm"
-                        timeIntervals={1}
+                        timeIntervals={15}
                         showMonthDropdown
                         showYearDropdown
                         dropdownMode="select"
@@ -93,7 +93,7 @@ export default function DateTimeRangeFilter({value, onChange}) {
                         dateFormat="yyyy-MM-dd HH:mm"
                         showMonthDropdown
                         showYearDropdown
-                        timeIntervals={1}
+                        timeIntervals={15}
                         dropdownMode="select"
                         minDate={range.start}
                         maxDate={new Date()}

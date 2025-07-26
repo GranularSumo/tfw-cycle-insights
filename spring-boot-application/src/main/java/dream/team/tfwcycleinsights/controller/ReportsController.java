@@ -38,14 +38,13 @@ public class ReportsController {
             throws IOException {
 
         if (bindingResult.hasErrors()) {
-            // collect all messages into one Bad Request
+            // collect all error messages into one Bad Request
             String msg = bindingResult.getFieldErrors().stream()
                     .map(f -> f.getDefaultMessage())
                     .collect(Collectors.joining("; "));
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, msg);
         }
 
-        resp.setContentType("text/csv");
         String fname = String.format(
                 "stations_%s_to_%s.csv",
                 summary.getStart().toLocalDate(),
@@ -55,6 +54,8 @@ public class ReportsController {
                 "Content-Disposition",
                 "attachment; filename=\"" + fname + "\""
         );
+
+        //Generate CSV file
         csvExport.writeCsv(summary, resp.getWriter());
     }
 }
