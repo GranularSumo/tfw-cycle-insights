@@ -75,9 +75,14 @@ public class ReportRepository {
         var sql = new StringBuilder()
                 .append("SELECT * FROM (\n")
                 .append(core)
-                .append("\n) x\n")
-                .append("WHERE (:ids IS NULL OR x.stationId IN (:ids))\n")
-                .append("ORDER BY x.stationId, x.ts");
+                .append("\n) x\n");
+
+        // only add an IN‑filter if stationIds is non‑empty
+        if (stationIds != null && !stationIds.isEmpty()) {
+            sql.append("WHERE x.stationId IN (:ids)\n");
+        }
+
+        sql.append("ORDER BY x.stationId, x.ts");
 
         var params = new MapSqlParameterSource()
                 .addValue("ids",
