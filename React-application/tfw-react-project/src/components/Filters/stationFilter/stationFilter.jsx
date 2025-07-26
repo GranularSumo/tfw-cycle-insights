@@ -8,9 +8,7 @@ export default function StationFilter({selectedIds, onChange, onClose}) {
     const [sortAsc, setSortAsc] = useState(true);
 
     useEffect(() => {
-        if (options.length === 0 && selectedIds.length > 0) {
             setOptions(selectedIds.map(Number));
-        }
     }, [selectedIds]);
 
     const toggleStation = (id) => {

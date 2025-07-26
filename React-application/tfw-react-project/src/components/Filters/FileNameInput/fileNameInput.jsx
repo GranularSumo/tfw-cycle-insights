@@ -1,7 +1,7 @@
 import React from "react";
 import './fileNameInput.css';
 
-export default function ({fileName, defaultName, onFileNameChange}) {
+export default function FileNameInput({fileName, defaultName, onFileNameChange}) {
     return (
         <div className="filename-input">
             <label> File name:
