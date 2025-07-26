@@ -13,7 +13,7 @@ VALUES ('Cardiff'),
        ('Pembrokeshire');
 
 insert into station (name, capacity, local_authority_id)
-values ('Cardiff Central Station', 152, 1),
+values ('Cardiff Central', 152, 1),
        ('Swansea', 128, 2),
        ('Newport', 62, 3),
        ('Chester', 19, 4),
@@ -30,7 +30,6 @@ values ('Cardiff Central Station', 152, 1),
        ('Carmathen', 16, 11),
        ('Tenby', 8, 12),
        ('Pontarddulais', 6, 2);
-
 
 INSERT INTO camera (type, preferred_model)
 VALUES ('CCTV', 'YOLOv8'),

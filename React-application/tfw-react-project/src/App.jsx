@@ -1,11 +1,15 @@
-import { Routes, Route } from 'react-router'
-import DashboardLayout from './layouts/DashboardLayout.jsx';
-import ImageUpload from './components/ImageUpload/ImageUpload.jsx'
-import Overview from './pages/Overview/Overview.jsx'
+import { Route, Routes } from 'react-router';
+import StationManager from './components/Admin/StationManager.jsx';
+import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
+import Sensors from './components/SensorDisplay/SensorDisplay.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
+import StationMap from "./components/StationMap/StationMap.jsx";
 import StationsProvider from './contexts/StationsProvider.jsx';
+import DashboardLayout from './layouts/DashboardLayout.jsx';
+import Overview from './pages/Overview/Overview.jsx';
 import Sensors from './components/SensorDisplay/SensorDisplay.jsx'
 import Stations from "./pages/Stations/Stations.jsx";
+import './styles/App.css';
 import Reports from './pages/Reports/reports.jsx';
 import './styles/App.css'
 
@@ -22,6 +26,8 @@ function App() {
             <Route path='/stations/sensors/:id' element={<Sensors />} />
             <Route path='/reports' element={<Reports/>}></Route>
             <Route path='/upload' element={<ImageUpload />} />
+            <Route path='/admin' element={<StationManager />} />
+            <Route path='/map' element={<StationMap />} />
           </Routes>
         </DashboardLayout>
         </StationsProvider>

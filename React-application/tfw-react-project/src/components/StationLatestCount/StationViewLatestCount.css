@@ -7,3 +7,18 @@
     border-radius: 6px;
     margin-bottom: 1.5rem;
 }
+
+.gauge-box {
+    position: relative; /* so the alert can be absolute */
+    display: inline-block;
+}
+
+.gauge-box .over {
+    position: absolute;
+    left: calc(100% + .8rem); /* just to the right of gauge  */
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 700;
+    color: #e51313;
+    white-space: nowrap;
+}

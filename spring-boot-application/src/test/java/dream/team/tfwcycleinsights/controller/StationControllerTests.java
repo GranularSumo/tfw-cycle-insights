@@ -7,18 +7,25 @@ import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.service.SensorEventService;
 import dream.team.tfwcycleinsights.service.StationService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.MediaType;
+import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -36,6 +43,55 @@ public class StationControllerTests {
     @MockitoBean
     private SensorEventService sensorEventService;
 
+    @Test
+    void addStationReturnsOk() throws Exception {
+        doNothing().when(stationService).addStation(any(Station.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/stations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                  "name": "Test station",
+                  "localAuthorityId": 1,
+                  "capacity": 10
+                }
+                """))
+                .andExpect(status().isOk());
+
+        verify(stationService).addStation(any(Station.class));
+    }
+
+    @Test
+    void updateStationReturnsOk() throws Exception {
+        doNothing().when(stationService).updateStation(any(Station.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/stations/1") // ✅ Added ID path variable
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+            {
+              "name": "Test station",
+              "localAuthorityId": 1,
+              "capacity": 10
+            }
+            """))
+                .andExpect(status().isOk());
+
+        verify(stationService).updateStation(argThat(station ->
+                station.getId() == 1 &&
+                        station.getName().equals("Test station") &&
+                        station.getLocalAuthorityId() == 1 &&
+                        station.getCapacity() == 10));
+    }
+
+    @Test
+    void deleteStationReturnsOk() throws Exception {
+        doNothing().when(stationService).removeStation(1);
+
+        mockMvc.perform(delete("/api/stations/1"))
+                .andExpect(status().isOk());
+
+        verify(stationService).removeStation(1);
+    }
     @Test
     void testGetAllStations() throws Exception {
         Station station1 = new Station();
@@ -137,5 +193,4 @@ public class StationControllerTests {
                 .andExpect(jsonPath("$[1].hasSensors").value(false));
 
     }
-
 }
