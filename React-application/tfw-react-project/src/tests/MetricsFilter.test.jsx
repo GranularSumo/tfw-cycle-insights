@@ -36,4 +36,15 @@ describe('MetricsFilter component', () => {
         // Should invert cameras to false, keep sensors false
         expect(onChange).toHaveBeenCalledWith({cameras: false, sensors: false});
     });
+
+    it('toggles sensors checkbox and calls onChange to trigger once', async () => {
+        render(<MetricsFilter value={initialValue} onChange={onChange}/>);
+
+        const sensorsCheckbox = screen.getByLabelText('Sensors');
+        await userEvent.click(sensorsCheckbox);
+
+        expect(onChange).toHaveBeenCalledTimes(1);
+        // Should invert cameras to false, keep sensors false
+        expect(onChange).toHaveBeenCalledWith({cameras: true, sensors: true});
+    });
 });

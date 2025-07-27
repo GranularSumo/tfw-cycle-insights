@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useCallback} from 'react';
 import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFilter.jsx";
 import StationFilter from "../Filters/stationFilter/stationFilter.jsx";
 import MetricsFilter from "../Filters/MetricsFilter/metricsFilter.jsx";
@@ -6,13 +6,27 @@ import MetricsFilter from "../Filters/MetricsFilter/metricsFilter.jsx";
 export default function ReportsPageFilter({stations, filters, onFilterChange}) {
     const [modalOpen, setModalOpen] = useState(false);
 
+    // These handlers never change identity across renders:
+    const handleDateChange = useCallback(
+        r => onFilterChange('dateRange', r),
+    [onFilterChange]
+    );
+    const handleMetricsChange = useCallback(
+       m => onFilterChange('metrics', m),
+    [onFilterChange]
+    );
+    const handleStationChange = useCallback(
+       ids => onFilterChange('stationIds', ids),
+    [onFilterChange]
+    );
+
     return (
         <div className="report-filters">
             <div className="filter-row">
                 <label>Date/Time Range:</label>
                 <DateTimeRangeFilter
                     value={filters.dateRange}
-                    onChange={r => onFilterChange('dateRange', r)}
+                    onChange={handleDateChange}
                 />
             </div>
 
@@ -27,7 +41,7 @@ export default function ReportsPageFilter({stations, filters, onFilterChange}) {
                 <label>Metrics: </label>
                 <MetricsFilter
                     value={filters.metrics}
-                    onChange={m => onFilterChange('metrics', m)}
+                    onChange={handleMetricsChange}
                 />
             </div>
 
@@ -35,7 +49,7 @@ export default function ReportsPageFilter({stations, filters, onFilterChange}) {
                 <StationFilter
                     stations={stations}
                     selectedIds={filters.stationIds}
-                    onChange={(ids) => onFilterChange('stationIds', ids)}
+                    onChange={handleStationChange}
                     onClose={() => setModalOpen(false)}
                 />
             )}

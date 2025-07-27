@@ -1,6 +1,5 @@
 import React, {useEffect, useState} from 'react';
 import DatePicker from 'react-datepicker';
-import PropTypes from 'prop-types';
 import {
     subDays,
     startOfDay,
@@ -39,26 +38,27 @@ const GROUPS = [
 export default function DateTimeRangeFilter({value, onChange}) {
     const defaultDateValues = {
         start: value?.start ?? subDays(startOfDay(new Date()), 7),
-        end: value?.end ?? endOfDay(),
+        end: value?.end ?? endOfDay(new Date()),
     };
     const [range, setRange] = useState(defaultDateValues);
 
+    const { start, end } = range;
+
     useEffect(() => {
         onChange(range);
-    }, [range]);
+    }, [start, end, onChange]);
 
     return (
         <fieldset className="date-time-range-filter">
             <legend>Date &amp; Time Range</legend>
 
             <div className="presets">
-                {GROUPS.map(({label, range: fn}) => (
+                {GROUPS.map(({label , range: fn}) => (
                     <button
                         key={label}
                         type="button"
                         className="preset-btn"
                         onClick={() => setRange(fn())}
-                        aria-label={`Preset: ${label}`}
                     >
                         {label}
                     </button>
@@ -68,34 +68,34 @@ export default function DateTimeRangeFilter({value, onChange}) {
                 <label className="picker">
                     From:
                     <DatePicker
-                        selected={range.start}
+                        selected={start}
                         onChange={d => d && setRange(r => ({...r, start: d}))}
                         showTimeSelect
                         showTimeInput
                         timeFormat="HH:mm:ss"
-                        dateFormat="yyyy-MM-dd HH:mm"
+                        dateFormat="yyyy-MM-dd HH:mm:ss"
                         timeIntervals={15}
                         showMonthDropdown
                         showYearDropdown
                         dropdownMode="select"
-                        maxDate={range.end}
+                        maxDate={end}
                     />
                 </label>
 
                 <label className="picker">
                     To:
                     <DatePicker
-                        selected={range.end}
+                        selected={end}
                         onChange={d => d && setRange(r => ({...r, end: d}))}
                         showTimeSelect
                         showTimeInput
                         timeFormat="HH:mm:ss"
-                        dateFormat="yyyy-MM-dd HH:mm"
+                        dateFormat="yyyy-MM-dd HH:mm:ss"
                         showMonthDropdown
                         showYearDropdown
                         timeIntervals={15}
                         dropdownMode="select"
-                        minDate={range.start}
+                        minDate={start}
                         maxDate={new Date()}
                     />
                 </label>
@@ -103,11 +103,3 @@ export default function DateTimeRangeFilter({value, onChange}) {
         </fieldset>
     );
 }
-
-DateTimeRangeFilter.propTypes = {
-    value: PropTypes.shape({
-        start: PropTypes.instanceOf(Date),
-        end:   PropTypes.instanceOf(Date),
-    }),
-    onChange: PropTypes.func.isRequired,
-};

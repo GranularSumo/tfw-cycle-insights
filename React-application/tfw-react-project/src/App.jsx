@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router';
 import StationManager from './components/Admin/StationManager.jsx';
 import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
-import Sensors from './components/SensorDisplay/SensorDisplay.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
 import StationMap from "./components/StationMap/StationMap.jsx";
 import StationsProvider from './contexts/StationsProvider.jsx';

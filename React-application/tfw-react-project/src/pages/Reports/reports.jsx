@@ -1,4 +1,4 @@
-import React, {useState, useMemo, useEffect, useContext} from 'react';
+import React, {useState, useMemo, useEffect, useContext, useCallback} from 'react';
 import ReportFilter from '../../components/ReportPageGeneration/reportFilter.jsx';
 import ReportFilterSummary from '../../components/ReportPageGeneration/reportFilterSummary.jsx';
 import FileNameInput from '../../components/Filters/FileNameInput/fileNameInput.jsx';
@@ -20,8 +20,9 @@ export default function ReportsPage() {
         dateRange: {start: new Date(), end: new Date()},
     });
 
-    const handleFilterChange = (key, value) =>
-        setFilters(f => ({ ...f, [key]: value }));
+    const handleFilterChange = useCallback(
+    (key, value) => setFilters(f => ({ ...f, [key]: value })), []
+    );
 
     //Generate default filename
     const defaultName = useMemo(() => {
