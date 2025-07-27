@@ -2,7 +2,7 @@ import React, {useContext} from 'react';
 import {StationsContext} from '../../contexts/StationsContext.js'
 import './reportSummary.css'
 
-export default function reportFilterSummary({filters}) {
+export default function ReportFilterSummary({filters}) {
     const {dateRange, stationIds, metrics} = filters;
     const { stations } = useContext(StationsContext);
 
