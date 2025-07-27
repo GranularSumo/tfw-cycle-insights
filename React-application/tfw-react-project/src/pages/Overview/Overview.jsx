@@ -2,6 +2,7 @@ import {useEffect, useState, useMemo, useContext} from "react";
 import StationMap from '../../components/StationMap/StationMap.jsx';
 import {StationsContext} from "../../contexts/StationsContext";
 import "./Overview.css";
+import LiveLeaderboard from "../../components/LiveLeaderboard/LiveLeaderboard.jsx";
 
 export default function Overview() {
     const {stations, loading, error} = useContext(StationsContext);
@@ -89,6 +90,9 @@ export default function Overview() {
                   <StationMap />
                 </div>
               </div>
+                <div className="leaderboard">
+                    <LiveLeaderboard />
+                </div>
             </main>
         </div>
     );
