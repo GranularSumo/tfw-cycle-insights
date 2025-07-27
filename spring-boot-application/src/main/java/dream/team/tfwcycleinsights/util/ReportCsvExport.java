@@ -15,20 +15,27 @@ import java.util.stream.Collectors;
 @Component
 public class ReportCsvExport {
     private final ReportService reportService;
-    private static final DateTimeFormatter TS_FMT =
+
+    //Timestamp format for the 'ts' column (goes to the millisecond)
+    private static final DateTimeFormatter defaultPattern =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
 
     public ReportCsvExport(ReportService reportService) {
         this.reportService = reportService;
     }
 
+    /**
+     * @param summary contains the parameters that controls what data to include
+     * @param writer  writes the output to CSV test style
+     * @throws IOException If I/O errors occurs during writing
+     */
     public void writeCsv(ReportSummary summary, Writer writer)
 
             throws IOException {
-        //fetch all the data rows
+        //fetch all the data rows matching the summary filters
         List<ReportDTO> rows = reportService.generateReport(summary);
 
-        //build the list of column names in order
+        //build the list of column names in order thy will appear
         List<String> columns = new ArrayList<>();
         columns.add("stationName");
         if (Boolean.TRUE.equals(summary.getIncludeCameras())) {
@@ -39,18 +46,25 @@ public class ReportCsvExport {
             columns.add("sensorId");
             columns.add("isOn");
         }
-        columns.add("ts");
+        columns.add("ts");  //Always added at the end
 
-        //write header
+        //write CSV header row
         writer.write(columns.stream().collect(Collectors.joining(",")));
         writer.write("\n");
 
-        //write each row individually
+        /*
+        Write each data row individually, using switch statement ot get Dto fields.
+        - stationName: use CSV quoting to escape commas, quotes or new lines
+        - cameraId, bikeCount, sensorId, isOn: convert to string of empty if null
+        - ts: format the timestamp using defaultPattern
+         */
+
         for (ReportDTO dto : rows) {
             List<String> cells = new ArrayList<>();
             for (String col : columns) {
                 switch (col) {
                     case "stationName" -> cells.add(quote(dto.stationName()));
+
                     case "cameraId" -> cells.add(dto.cameraId() == null
                             ? ""
                             : dto.cameraId().toString());
@@ -63,10 +77,16 @@ public class ReportCsvExport {
                     case "isOn" -> cells.add(dto.isOn() == null
                             ? ""
                             : dto.isOn().toString());
-                    case "ts" -> cells.add(dto.ts().format(TS_FMT));
+
+                    //format timestamp with predefined formatted (defaultPattern)
+                    case "ts" -> cells.add(dto.ts().format(defaultPattern));
+
+                    //for any unexpected column, write an empty cell
                     default -> cells.add("");
                 }
             }
+
+            //join all cells with commas and write the line
             writer.write(cells.stream().collect(Collectors.joining(",")));
             writer.write("\n");
         }
@@ -75,10 +95,20 @@ public class ReportCsvExport {
     }
 
     // simple CSV-quoting: wrap in and escape any " chars
+
+    /**
+     * Simple helper method to CVS quote a string
+     * -
+     * Wraps values in double quotes
+     *
+     * @param s The input string
+     * @return A safety quote CSV field,
+     */
     private String quote(String s) {
         if (s == null) {
-            return "";
+            return "";  //Represent 'null' as an empty cell
         }
+        //Replace a single " with "" to escape quotes in CSV
         String escaped = s.replace("\"", "\"\"");
         return "\"" + escaped + "\"";
     }
