@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router';
+import AdminDashboard from './components/Admin/AdminDashboard.jsx';
 import CameraManager from './components/Admin/CameraManager.jsx';
 import StationManager from './components/Admin/StationManager.jsx';
 import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
@@ -25,6 +26,7 @@ function App() {
             <Route path='/upload' element={<ImageUpload />} />
             <Route path='/admin-stations' element={<StationManager />} />
             <Route path='/admin-cameras' element={<CameraManager />} />
+            <Route path='admin' element={<AdminDashboard />} />
             <Route path='/map' element={<StationMap />} />
           </Routes>
         </DashboardLayout>
