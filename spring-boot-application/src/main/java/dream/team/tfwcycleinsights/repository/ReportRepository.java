@@ -27,7 +27,7 @@ public class ReportRepository {
     ) {
         var core = new StringBuilder();
 
-        // --- CAMERA rows ---
+        //populate for cameras
         if (wantCam) {
             core.append("""
                     SELECT
@@ -47,8 +47,10 @@ public class ReportRepository {
 
         if (wantSen) {
             if (wantCam) {
-                core.append("\nUNION ALL\n");
+                core.append(
+                        "\nUNION ALL\n");   //combine camera and sensor if both selected
             }
+            //populate for stations
             core.append("""
                     SELECT
                       ss.station_id    AS stationId,

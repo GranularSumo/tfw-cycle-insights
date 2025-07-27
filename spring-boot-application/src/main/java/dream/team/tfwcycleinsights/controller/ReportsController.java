@@ -45,6 +45,7 @@ public class ReportsController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, msg);
         }
 
+        //construct default file name
         String fname = String.format(
                 "stations_%s_to_%s.csv",
                 summary.getStart().toLocalDate(),
