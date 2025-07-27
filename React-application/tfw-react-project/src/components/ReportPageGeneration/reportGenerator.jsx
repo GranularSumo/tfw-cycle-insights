@@ -51,7 +51,11 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
             if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
             const blob = await resp.blob()
 
-            saveAs(blob, fileName.trim() || defaultName);
+            const base = fileName.trim() || defaultName.replace('.csv', '');
+            const outName = base.toLowerCase().endsWith('.csv')
+                ? base
+                : `${base}.csv`;
+            saveAs(blob, outName);
 
         } catch (err) {
             console.error(err);
