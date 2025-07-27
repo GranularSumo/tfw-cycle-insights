@@ -17,7 +17,7 @@ public class ReportCsvExport {
     private final ReportService reportService;
 
     //Timestamp format for the 'ts' column (goes to the millisecond)
-    private static final DateTimeFormatter defaultPattern =
+    private static final DateTimeFormatter DEFAULT_PATTERN =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
 
     public ReportCsvExport(ReportService reportService) {
@@ -53,7 +53,7 @@ public class ReportCsvExport {
         writer.write("\n");
 
         /*
-        Write each data row individually, using switch statement ot get Dto fields.
+        Writes each data row individually, using switch statement ot get Dto fields.
         - stationName: use CSV quoting to escape commas, quotes or new lines
         - cameraId, bikeCount, sensorId, isOn: convert to string of empty if null
         - ts: format the timestamp using defaultPattern
@@ -79,7 +79,7 @@ public class ReportCsvExport {
                             : dto.isOn().toString());
 
                     //format timestamp with predefined formatted (defaultPattern)
-                    case "ts" -> cells.add(dto.ts().format(defaultPattern));
+                    case "ts" -> cells.add(dto.ts().format(DEFAULT_PATTERN));
 
                     //for any unexpected column, write an empty cell
                     default -> cells.add("");

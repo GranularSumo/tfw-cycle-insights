@@ -48,18 +48,23 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
                 throw new Error(`HTTP ${resp.status}: ${errorText}`);
             }
 
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
+            //Read http response (csv data) as a blob
             const blob = await resp.blob()
 
+            //Construct fileName
             const base = fileName.trim() || defaultName.replace('.csv', '');
+            
+            //Ensure filename ends with .csv
             const outName = base.toLowerCase().endsWith('.csv')
                 ? base
                 : `${base}.csv`;
+
+            //Download in browser
             saveAs(blob, outName);
 
         } catch (err) {
             console.error(err);
-            alert('Failed to generate report: ' + 'Data unavailable for selected parameters');
+            alert('Failed to generate report: ' + 'Unable to generate report for given parameters');
         } finally {
             setLoading(false);
         }

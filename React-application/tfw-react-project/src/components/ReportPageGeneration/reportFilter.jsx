@@ -7,14 +7,20 @@ export default function ReportsPageFilter({stations, filters, onFilterChange}) {
     const [modalOpen, setModalOpen] = useState(false);
 
     // These handlers never change identity across renders:
+    // Prevents re-rendering unless the filter changes
+    //'range' is the new start and end dates selected
     const handleDateChange = useCallback(
         r => onFilterChange('dateRange', r),
     [onFilterChange]
     );
+
+    //'metrics' is the updated metrics selection object
     const handleMetricsChange = useCallback(
        m => onFilterChange('metrics', m),
     [onFilterChange]
     );
+
+    //'selectedIds' is the array of station IDs chosen in the modal
     const handleStationChange = useCallback(
        ids => onFilterChange('stationIds', ids),
     [onFilterChange]
@@ -37,7 +43,7 @@ export default function ReportsPageFilter({stations, filters, onFilterChange}) {
                 </button>
             </div>
 
-            <div className="row">
+            <div className="filter-row">
                 <label>Metrics: </label>
                 <MetricsFilter
                     value={filters.metrics}

@@ -7,10 +7,17 @@ export default function StationFilter({selectedIds, onChange, onClose}) {
     const [options, setOptions] = useState([]);
     const [sortAsc, setSortAsc] = useState(true);
 
+    //is stationIds change,
     useEffect(() => {
-            setOptions(selectedIds.map(Number));
+            setOptions(selectedIds.map(Number));    //convert ids to numbers and store
     }, [selectedIds]);
 
+
+    /*
+     Toggle the selection state of a single station
+     - If it is already selected, unselect it
+     - Else add it
+     */
     const toggleStation = (id) => {
         id = Number(id);
         setOptions(prev =>
@@ -18,6 +25,9 @@ export default function StationFilter({selectedIds, onChange, onClose}) {
         );
     };
 
+    /*
+    Select or deselect all stations at once
+     */
     const toggleAll = () => {
         const allIds = stations.map(s => s.id);
         const isAllSelected = options.length === allIds.length;
@@ -28,13 +38,14 @@ export default function StationFilter({selectedIds, onChange, onClose}) {
     const clearAll = () => {
         setOptions([]);
     };
-
+    //Apply chosen selection and close the modal
     const applySelection = () => {
         onChange(options);
         onClose();
     };
 
     //Sorts stations names ot A-Z
+    //Compares two strings and moves them based on their characters
     const sortedStations = [...stations].sort((a, b) => {
         const nameA = a.name.toLowerCase();
         const nameB = b.name.toLowerCase();
