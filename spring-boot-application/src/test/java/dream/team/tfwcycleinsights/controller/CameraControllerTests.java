@@ -42,7 +42,7 @@ class CameraControllerTests {
                                 {
                           "stationId": 1,
                           "preferredModel": null
-                        }
+                                }
                         """))
                 .andExpect(status().isOk());
 
@@ -80,24 +80,5 @@ class CameraControllerTests {
                 .andExpect(jsonPath("$[1].preferredModel").isEmpty());
 
         verify(cameraService).getCamerasByStationId(2);
-    }
-
-    @Test
-    void addCamera_shouldCallServiceWithCorrectData() throws Exception {
-        // Given
-        doNothing().when(cameraService).addCamera(any(Camera.class));
-
-        // When & Then
-        mockMvc.perform(post("/api/cameras")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                        {
-                          "stationId": 3,
-                          "preferredModel": "Detectron2"
-                        }
-                        """))
-                .andExpect(status().isOk());
-
-        verify(cameraService).addCamera(any(Camera.class));
     }
 }
