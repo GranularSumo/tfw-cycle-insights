@@ -81,8 +81,8 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
             )}
 
             <button onClick={generate}
-                    className={`primary-btn ${loading || hasError ? 'is-disabled' : ''}`}
-                    disabled={loading || hasError}
+                    className={loading || hasError ? 'disabled-button' : ''}
+                    disabled={loading}
             >
                 {loading ? 'Generating…' : 'Download CSV'}
             </button>

@@ -65,6 +65,6 @@ describe('ReportFilterSummary', () => {
     it('shows both metrics when both selected', () => {
         renderWithStations(stations, { ...filters, metrics: { cameras: true, sensors: true } });
         const metricsParagraph = screen.getByText('Metrics:').closest('p');
-        expect(metricsParagraph).toHaveTextContent('Metrics: Cameras Sensors');
+        expect(metricsParagraph).toHaveTextContent('Metrics: Cameras , Sensors');
     });
 });
