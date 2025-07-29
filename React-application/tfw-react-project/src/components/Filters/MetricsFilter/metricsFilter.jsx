@@ -1,4 +1,5 @@
-import React from 'react'
+import React from 'react';
+import './metricsFilter.css';
 
 export default function MetricsFilter({ value, onChange }) {
     const toggle = key => onChange({ ...value, [key]: !value[key] });

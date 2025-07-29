@@ -4,7 +4,6 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0,0,0,0.5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -29,6 +28,7 @@
     margin-bottom: 1rem;
 }
 
+/*Display stations in a grid with 3 columns and * rows*/
 .station-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

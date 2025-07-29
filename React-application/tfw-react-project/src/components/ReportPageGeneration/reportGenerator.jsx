@@ -71,7 +71,7 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
     };
 
     return (
-        <div>
+        <div className="report-generator">
             {triedSubmit && hasError && (
                 <ul className="error-list">
                     {!hasMetrics && <li>Select at least one metric (Cameras or Sensors).</li>}
@@ -81,8 +81,8 @@ export default function ReportGenerator({ filters, defaultName, fileName }) {
             )}
 
             <button onClick={generate}
-                    className={loading || hasError ? 'disabled-button' : ''}
-                    disabled={loading}
+                    className={`primary-btn ${loading || hasError ? 'is-disabled' : ''}`}
+                    disabled={loading || hasError}
             >
                 {loading ? 'Generating…' : 'Download CSV'}
             </button>

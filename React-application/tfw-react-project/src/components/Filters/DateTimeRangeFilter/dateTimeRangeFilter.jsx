@@ -10,8 +10,10 @@ import {
 }
 from 'date-fns';
 import 'react-datepicker/dist/react-datepicker.css';
+import './dateTimeRangeFilter.css';
 
 const GROUPS = [
+
         {
         label: 'Last 7 days',
         range: () => ({
@@ -50,7 +52,7 @@ export default function DateTimeRangeFilter({value, onChange}) {
 
     return (
         <fieldset className="date-time-range-filter">
-            <legend>Date &amp; Time Range</legend>
+            {/*<legend>Date &amp; Time Range</legend>*/}
 
             <div className="presets">
                 {GROUPS.map(({label , range: fn}) => (

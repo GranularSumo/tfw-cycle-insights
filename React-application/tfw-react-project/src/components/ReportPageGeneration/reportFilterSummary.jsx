@@ -40,6 +40,7 @@ export default function ReportFilterSummary({filters}) {
             <p>
                 <strong>Metrics:</strong>{' '}
                 {metrics.cameras ? 'Cameras ' : ''}
+                {metrics.cameras && metrics.sensors ? ', ' : ' '}
                 {metrics.sensors ? 'Sensors' : ''}
             </p>
         </div>

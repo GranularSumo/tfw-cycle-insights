@@ -2,6 +2,7 @@ import React, {useState, useCallback} from 'react';
 import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFilter.jsx";
 import StationFilter from "../Filters/stationFilter/stationFilter.jsx";
 import MetricsFilter from "../Filters/MetricsFilter/metricsFilter.jsx";
+import './reportFilter.css';
 
 export default function ReportsPageFilter({stations, filters, onFilterChange}) {
     const [modalOpen, setModalOpen] = useState(false);
@@ -29,7 +30,7 @@ export default function ReportsPageFilter({stations, filters, onFilterChange}) {
     return (
         <div className="report-filters">
             <div className="filter-row">
-                <label>Date/Time Range:</label>
+                <strong><label>Date/Time Range:</label></strong>
                 <DateTimeRangeFilter
                     value={filters.dateRange}
                     onChange={handleDateChange}
@@ -37,14 +38,15 @@ export default function ReportsPageFilter({stations, filters, onFilterChange}) {
             </div>
 
             <div className="filter-row">
-                <label>Stations:</label>
-                <button onClick={() => setModalOpen(true)}>
+               <strong><label>Stations:</label></strong>
+                <button className="select-stations-btn"
+                        onClick={() => setModalOpen(true)}>
                     Select Stations ({filters.stationIds.length} selected)
                 </button>
             </div>
 
             <div className="filter-row">
-                <label>Metrics: </label>
+                <strong><label>Metrics: </label></strong>
                 <MetricsFilter
                     value={filters.metrics}
                     onChange={handleMetricsChange}

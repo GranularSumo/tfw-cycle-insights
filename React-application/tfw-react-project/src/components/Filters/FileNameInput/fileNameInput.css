@@ -2,7 +2,7 @@
     display: inline-flex;
     align-items: center;
     border: 1px solid #ccc;
-    padding: 4px;
+    padding: 4px 12px;
     border-radius: 4px;
     background: white;
 }
@@ -12,7 +12,14 @@
     outline: none;
     padding: 4px;
     font-size: 1rem;
-    width: 200px;
+    width: 300px;
+}
+
+.filename-input {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
 }
 
 .file-extension {
