@@ -31,12 +31,12 @@ values ('Cardiff Central', 152, 1),
        ('Tenby', 8, 12),
        ('Pontarddulais', 6, 2);
 
-INSERT INTO camera (type, preferred_model)
-VALUES ('CCTV', 'YOLOv8'),
-       ('CCTV', 'Detectron2'),
-       ('CCTV', 'RF-DETR'),
-       ('CCTV', 'YOLOv8'),
-       ('CCTV', 'Detectron2');
+INSERT INTO camera (preferred_model)
+VALUES ('YOLOv8'),
+       ('Detectron2'),
+       ('RF-DETR'),
+       ('YOLOv8'),
+       ('Detectron2');
 
 INSERT INTO sensor (station_id, name)
 VALUES
@@ -75,7 +75,7 @@ VALUES (1, '2025-07-05 01:05:00.000', 1),
        (1, '2025-07-05 05:00:00.000', 3),
        (1, '2025-07-05 14:00:00.000', 4),
        (1, '2025-07-05 22:00:00.000', 5),
-       (1, '2025-07-05 23:00:00.000', 6),
+       (1, '2025-07-05 23:00:00.000', 95),
 
        (2, '2025-07-06 02:05:00.000', 43),
        (2, '2025-07-06 22:00:00.000', 8),
