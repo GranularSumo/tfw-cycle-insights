@@ -38,11 +38,10 @@ class CameraControllerTests {
         mockMvc.perform(post("/api/cameras")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                
-                                        {
+                                {
                                   "stationId": 1,
                                   "preferredModel": null
-                                        }
+                                }
                                 """))
                 .andExpect(status().isOk());
 
