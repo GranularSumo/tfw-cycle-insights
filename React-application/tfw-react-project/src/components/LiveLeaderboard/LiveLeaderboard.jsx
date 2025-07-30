@@ -2,6 +2,7 @@ import React, {useContext, useEffect, useRef, useState} from 'react';
 import { StationsContext } from '../../contexts/StationsContext';
 import * as echarts from 'echarts';
 import { useNavigate } from 'react-router-dom';
+import './LiveLeaderboard.css'
 
 const LiveLeaderboard = () => {
     const { stations } = useContext(StationsContext);
@@ -101,8 +102,8 @@ const LiveLeaderboard = () => {
     }, [topStations]);
 
     return (
-        <div className="leaderboard" style={{ width: '100vh', height: '400px' }}>
-            <div ref={chartRef} style={{ width: '100vh', height: '100%' }} />
+        <div className="leaderboard">
+            <div className="bar-chart" ref={chartRef} />
         </div>
     );
 };
