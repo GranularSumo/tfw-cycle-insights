@@ -58,6 +58,10 @@ class CalibrationResponse(BaseModel):
     imgsz: int
     meanError: float
     stdError: float
+    exactMatches: int
+    totalImages: int
+    countAccuracy: float
+    difference: int
 
 
 app = FastAPI()
@@ -80,12 +84,39 @@ async def calibrate_endpoint(
         imgs.append(img)
 
     best, mean_err, std_err = calibrate(imgs, reference_values)
-
     thresh, overlap, size = best
+
+    exact = 0
+    closeness_scores = []
+    total = len(images)
+    total_difference = 0
+
+    for img, ref in zip(imgs, reference_values):
+        results = model(img, conf=thresh, iou=overlap, imgsz=size, classes=[bicycle_id])
+        pred = sum(len(r.boxes) for r in results)
+
+        if pred == ref:
+            exact += 1
+        else:
+            total_difference += pred - ref
+
+        if ref > 0:
+            score = max(0.0, (ref - abs(pred - ref)) / ref)
+        else:
+            score = 1.0 if pred == 0 else 0.0
+        closeness_scores.append(score)
+
+    count_accuracy = sum(closeness_scores) / total * 100.0
+
+
     return CalibrationResponse(
         threshold=thresh,
         iou=overlap,
         imgsz=size,
         meanError=mean_err,
-        stdError=std_err
+        stdError=std_err,
+        exactMatches=exact,
+        totalImages=total,
+        countAccuracy=count_accuracy,
+        difference=total_difference
     )

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import CameraSelector from "./CameraSelector/CameraSelector.jsx";
 import FileUploadArea from "./FileUploadArea/FileUploadArea.jsx";
 import ImageSection from "./ImageSection/ImageSection.jsx";
@@ -8,12 +8,25 @@ import styles from "./CameraCalibrationUploader.module.css";
 
 const MAX_IMAGES = 5;
 
-function CameraCalibrationUploader() {
+export default function CameraCalibrationUploader() {
     const [uploadedImages, setUploadedImages] = useState([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [calibrationResults, setCalibrationResults] = useState(null);
     const [cameraId, setCameraId] = useState(null);
     const [sourceType, setSourceType] = useState('Station');
+    const resultsRef = useRef(null);
+    const imageSectionRef = useRef(null);
+
+    useEffect(() => {
+        if (uploadedImages.length == MAX_IMAGES)
+        {imageSectionRef.current?.scrollIntoView({ behavior: "smooth" });}
+    })
+
+    useEffect(() => {
+        if (calibrationResults) {
+            resultsRef.current?.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [calibrationResults]);
 
     const addImage = (img) => setUploadedImages(prev => [...prev, img]);
 
@@ -101,10 +114,12 @@ function CameraCalibrationUploader() {
                 onImageAdded={addImage}
             />
 
-            <ImageSection
+            <div ref={imageSectionRef}>
+                <ImageSection
                 images={uploadedImages}
                 setImages={setUploadedImages}
-            />
+                />
+            </div>
 
             <SubmitButton
                 submitCalibration={submitCalibration}
@@ -112,9 +127,11 @@ function CameraCalibrationUploader() {
                 uploadedImages={uploadedImages}
             />
 
-            <ResultsSection calibrationResults={calibrationResults} />
+            <div ref={resultsRef}>
+                <ResultsSection calibrationResults={calibrationResults} />
+            </div>
+
         </div>
     );
 }
 
-export default CameraCalibrationUploader;

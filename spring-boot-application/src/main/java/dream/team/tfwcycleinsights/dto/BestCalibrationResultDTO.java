@@ -13,4 +13,8 @@ public class BestCalibrationResultDTO {
   private int imgsz;
   private double meanError;
   private double stdError;
+  private int totalImages;
+  private int exactMatches;
+  private float countAccuracy;
+  private int difference;
 }

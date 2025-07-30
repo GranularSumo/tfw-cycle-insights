@@ -1,34 +1,43 @@
-.resultsSection {
-    margin-bottom: 32px;
-    padding: 20px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    border-radius: 8px;
+.card {
+    margin: 1.5rem 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    overflow: hidden;
+    border-left: 4px solid #10b981;
+    background-color: #ffffff;
 }
 
-.resultsSection h3 {
-    font-size: 18px;
-    font-weight: 600;
-    color: #065f46;
-    margin: 0 0 12px 0;
+.header {
+    background-color: #f0fdf4;
+    padding: 1rem;
 }
 
-.resultsContent {
-    color: #047857;
-}
-
-.resultsContent p {
-    margin: 0 0 8px 0;
-    font-weight: 500;
-}
-
-.resultsData {
-    background: #ffffff;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 12px;
-    font-size: 12px;
-    overflow-x: auto;
+.header h3 {
     margin: 0;
-    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 1.25rem;
+    color: #065f46;
 }
+
+.body {
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.body p {
+    margin: 0 0 0.75rem;
+}
+
+.statusMessage {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    background-color: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+}
+
+.note {
+    font-style: italic;
+    color: #4b5563;
+}
+
