@@ -30,7 +30,7 @@ test('renders initial route loading', () => {
     render(
         <MemoryRouter initialEntries={['/stations/1']}>
             <Routes>
-                <Route path="/stations/:id" element={<SensorDisplay />} />
+                <Route path="/stations/:stationId" element={<SensorDisplay />} />
             </Routes>
         </MemoryRouter>,
     );
@@ -41,7 +41,7 @@ test('Mock occupancy summary displayed in SensorDisplay, mock loading', async ()
     render(
         <MemoryRouter initialEntries={['/stations/1']}>
             <Routes>
-                <Route path="/stations/:id" element={<SensorDisplay />} />
+                <Route path="/stations/:stationId" element={<SensorDisplay />} />
             </Routes>
         </MemoryRouter>,
     );

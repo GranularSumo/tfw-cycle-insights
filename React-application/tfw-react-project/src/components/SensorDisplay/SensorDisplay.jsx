@@ -1,43 +1,13 @@
 import { useParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
 import SensorList from './SensorList.jsx';
-import {ENDPOINTS} from '../../api.js';
+import {useSensorStationOccupancyStream} from '../../hooks/useSensorStationOccupancyStream.jsx'
 import './SensorDisplay.css';
 
 export default function SensorDisplay() {
-    const { stationId } = useParams();
-    const [occupancy, setOccupancy] = useState(null);
-    const [error, setError] = useState(null);
+    const {stationId} = useParams();
+    const {occupancy, error} = useSensorStationOccupancyStream(stationId);
 
-
-    useEffect(() => {
-        if (!stationId) return;
-
-        // 1) Open SSE connection
-        const es = new EventSource(ENDPOINTS.OCCUPANCY_STREAM(stationId));
-
-        // 2) On first message and every subsequent one, parse full occupancy
-        es.onmessage = (e) => {
-            try {
-                const dto = JSON.parse(e.data);
-                setOccupancy(dto);
-            } catch (err) {
-                console.error('Invalid SSE JSON:', err);
-            }
-        };
-
-        es.onerror = (err) => {
-            console.error('SSE error', err);
-            setError('Connection lost—retrying…');
-            es.close();
-            // could implement exponential backoff + reconnect logic here
-        };
-
-        return () => es.close();
-    }, [stationId]);
-
-    if (error) return <p className="error">{error}</p>;
-
+    if (error)      return <p className="error">Connection error</p>;
     if (!occupancy) return <p>Loading…</p>;
 
     return (
