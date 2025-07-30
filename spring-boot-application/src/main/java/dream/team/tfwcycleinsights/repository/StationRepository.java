@@ -71,6 +71,27 @@ public class StationRepository {
                 rs.getInt("capacity")
         ), id);
     }
+
+    public void addStation(Station station) {
+        String sql =
+                "INSERT INTO station (name, local_authority_id, capacity) " +
+                        "VALUES (?, ?, ?)";
+        jdbc.update(sql, station.getName(), station.getLocalAuthorityId(),
+                station.getCapacity());
+    }
+
+    public void updateStation(Station station) {
+        String sql = "UPDATE station SET name = ?, local_authority_id = ?, "
+                + "capacity = ? " + "WHERE id = ?";
+        jdbc.update(sql, station.getName(), station.getLocalAuthorityId(),
+                station.getCapacity(), station.getId());
+    }
+
+    public void removeStation(int id) {
+        jdbc.update("DELETE FROM station_cameras WHERE station_id = ?", id);
+        jdbc.update("DELETE FROM station WHERE id = ?", id);
+    }
+
     public List<StationDetailsDTO> findAllStationDetails() {
         String sql = """
                 SELECT
@@ -100,5 +121,4 @@ public class StationRepository {
                 rs.getBoolean("has_sensors")
         ));
     }
-
 }

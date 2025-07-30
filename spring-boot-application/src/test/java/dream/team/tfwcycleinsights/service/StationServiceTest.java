@@ -3,6 +3,7 @@ package dream.team.tfwcycleinsights.service;
 import dream.team.tfwcycleinsights.dto.StationDetailsDTO;
 import dream.team.tfwcycleinsights.dto.StationOccupancyDTO;
 import dream.team.tfwcycleinsights.object.Sensor;
+import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.SensorRepository;
 import dream.team.tfwcycleinsights.repository.StationOccupancyRepository;
 import dream.team.tfwcycleinsights.repository.StationRepository;
@@ -89,5 +90,35 @@ public class StationServiceTest {
 
         //Verify findAllStationDetails Method was invoked
         verify(stationRepository).findAllStationDetails();
+    }
+
+    @Test
+    void addStationToRepository() {
+        Station station = new Station();
+        station.setName("Test Station");
+        station.setLocalAuthorityId(1);
+        station.setCapacity(10);
+
+        stationService.addStation(station);
+        verify(stationRepository).addStation(station);
+    }
+
+    @Test
+    void updateStationToRepository() {
+        Station station = new Station();
+        station.setId(1);
+        station.setName("Updated Station");
+        station.setLocalAuthorityId(2);
+        station.setCapacity(150);
+
+        stationService.updateStation(station);
+        verify(stationRepository).updateStation(station);
+    }
+
+    @Test
+    void removeStationToRepository() {
+        int stationId = 5;
+        stationService.removeStation(stationId);
+        verify(stationRepository).removeStation(stationId);
     }
 }

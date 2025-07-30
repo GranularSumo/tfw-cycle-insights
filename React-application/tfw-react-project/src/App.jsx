@@ -1,13 +1,15 @@
-import { Routes, Route } from 'react-router'
-import DashboardLayout from './layouts/DashboardLayout.jsx';
-import ImageUpload from './components/ImageUpload/ImageUpload.jsx'
-import Overview from './pages/Overview/Overview.jsx'
+import { Route, Routes } from 'react-router';
+import CameraManager from './components/Admin/CameraManager.jsx';
+import StationManager from './components/Admin/StationManager.jsx';
+import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
+import Sensors from './components/SensorDisplay/SensorDisplay.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
 import StationsProvider from './contexts/StationsProvider.jsx';
-import Sensors from './components/SensorDisplay/SensorDisplay.jsx'
-import './styles/App.css'
+import DashboardLayout from './layouts/DashboardLayout.jsx';
+import Overview from './pages/Overview/Overview.jsx';
 import Stations from "./pages/Stations/Stations.jsx";
 import CameraCalibrationUploader from "./components/CameraCalibration/CameraCalibrationUploader.jsx";
+import './styles/App.css';
 
 function App() {
   return (
@@ -22,6 +24,8 @@ function App() {
             <Route path='/stations/sensors/:id' element={<Sensors />} />
             <Route path='/upload' element={<ImageUpload />} />
             <Route path='/calibrate' element={<CameraCalibrationUploader />} />
+            <Route path='/admin-stations' element={<StationManager />} />
+            <Route path='/admin-cameras' element={<CameraManager />} />
           </Routes>
         </DashboardLayout>
         </StationsProvider>
