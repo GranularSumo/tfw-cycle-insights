@@ -33,8 +33,7 @@ public class CameraCalibrationService {
     public BestCalibrationResultDTO calibrateCamera(@NotNull CalibrationDataDTO calibrationData) {
         try {
             MultipartBodyBuilder builder = new MultipartBodyBuilder();
-
-            // 1) attach all images
+            
             for (int i = 0; i < calibrationData.getImages().size(); i++) {
                 Resource fileRes = calibrationData.getImages().get(i).getResource();
                 String filename = calibrationData.getImages().get(i).getOriginalFilename();
