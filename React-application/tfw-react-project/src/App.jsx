@@ -21,7 +21,7 @@ function App() {
             <Route path='/' element={<Overview />} />
             <Route path='/stations' element={<StationListView />} />
             <Route path='/stations/:id' element={<Stations />} />
-            <Route path='/stations/sensors/:id' element={<Sensors />} />
+            <Route path='/stations/:stationId/sensors' element={<Sensors />} />
             <Route path='/upload' element={<ImageUpload />} />
             <Route path='/admin-stations' element={<StationManager />} />
             <Route path='/admin-cameras' element={<CameraManager />} />

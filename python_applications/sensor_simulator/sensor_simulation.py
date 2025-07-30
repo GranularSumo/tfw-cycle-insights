@@ -95,7 +95,7 @@ class StationSensorSimulator:
 
         print(f"[{datetime.now(timezone.utc):%H:%M:%S}] > {payload}")
         try:
-            r = self.session.post(f"{self.api_base}/sensor-events", json=payload)
+            r = self.session.post(f"{self.api_base}/sensors/events", json=payload)
             print(f" > POST -> {r.status_code}")
         except Exception as e:
             print(" > POST error:", e)

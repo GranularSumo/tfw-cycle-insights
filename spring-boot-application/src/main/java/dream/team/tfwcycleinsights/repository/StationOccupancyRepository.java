@@ -50,7 +50,7 @@ public class StationOccupancyRepository {
                         SELECT sensor_id, MAX(timestamp)
                         FROM sensor_update_event
                         GROUP BY sensor_id
-                    )
+                     )
                 ) se ON sn.id = se.sensor_id
                 WHERE s.id = ?
                 """;
@@ -65,7 +65,7 @@ public class StationOccupancyRepository {
     }
 
     /**
-     * @param stationId, the Id of staion from which sensor statuses are fetched
+     * @param stationId, the Id of station from which sensor statuses are fetched
      * @return a list of SensorStatus object containing sensorId, name, is_on(on/off) and timestamp
      */
     private List<SensorStatusDTO> fetchSensorStatus(long stationId) {

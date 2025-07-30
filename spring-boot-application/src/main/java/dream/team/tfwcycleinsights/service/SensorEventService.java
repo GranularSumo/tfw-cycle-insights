@@ -3,17 +3,21 @@ package dream.team.tfwcycleinsights.service;
 import dream.team.tfwcycleinsights.dto.SensorEventDTO;
 import dream.team.tfwcycleinsights.repository.SensorEventRepository;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Sinks;
 
 @Service
 public class SensorEventService {
     private final SensorEventRepository eventRepo;
+    private final Sinks.Many<SensorEventDTO> sink;
 
-
-    public SensorEventService(SensorEventRepository eventRepo) {
+    public SensorEventService(SensorEventRepository eventRepo,
+                              Sinks.Many<SensorEventDTO> sink) {
         this.eventRepo = eventRepo;
+        this.sink = sink;
     }
 
     public void record(SensorEventDTO dto) {
         eventRepo.saveEvent(dto);
+        sink.tryEmitNext(dto);
     }
 }

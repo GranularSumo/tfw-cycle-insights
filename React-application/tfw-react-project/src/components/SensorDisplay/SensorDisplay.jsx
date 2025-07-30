@@ -1,30 +1,48 @@
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import SensorList from './SensorList.jsx';
+import {ENDPOINTS} from '../../api.js';
 import './SensorDisplay.css';
 
 export default function SensorDisplay() {
-    const { id } = useParams();
+    const { stationId } = useParams();
     const [occupancy, setOccupancy] = useState(null);
+    const [error, setError] = useState(null);
+
 
     useEffect(() => {
-        let cancelled = false;
-        async function load() {
-            const res = await fetch(`http://localhost:8080/api/stations/${id}/sensors/occupancy`);
-            if (!cancelled) {
-                setOccupancy(await res.json());
+        if (!stationId) return;
+
+        // 1) Open SSE connection
+        const es = new EventSource(ENDPOINTS.OCCUPANCY_STREAM(stationId));
+
+        // 2) On first message and every subsequent one, parse full occupancy
+        es.onmessage = (e) => {
+            try {
+                const dto = JSON.parse(e.data);
+                setOccupancy(dto);
+            } catch (err) {
+                console.error('Invalid SSE JSON:', err);
             }
-        }
-        load();
-        const timer = setInterval(load, 5000); // trigger every 5 secs
-        return () => { cancelled = true; clearInterval(timer); };
-    }, [id]);
+        };
+
+        es.onerror = (err) => {
+            console.error('SSE error', err);
+            setError('Connection lost—retrying…');
+            es.close();
+            // could implement exponential backoff + reconnect logic here
+        };
+
+        return () => es.close();
+    }, [stationId]);
+
+    if (error) return <p className="error">{error}</p>;
 
     if (!occupancy) return <p>Loading…</p>;
 
     return (
         <div className={"sensor-display"}>
-            <h1>Station {id}</h1>
+            <h1>Station {stationId}</h1>
             <div className={"station-summary"}>
                 <div className="summary-item">
                     <span>Total bays:</span>

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/sensors")
 @CrossOrigin("*")
 public class SensorEventController {
     private final SensorEventService svc;
@@ -21,7 +21,7 @@ public class SensorEventController {
         this.svc = svc;
     }
 
-    @PostMapping("/sensor-events")
+    @PostMapping("/events")
     public ResponseEntity<Void> post(@Valid @RequestBody SensorEventDTO dto) {
         svc.record(dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
