@@ -1,11 +1,13 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
 import { StationsContext } from '../../contexts/StationsContext';
 import * as echarts from 'echarts';
+import { useNavigate } from 'react-router-dom';
 
 const LiveLeaderboard = () => {
     const { stations } = useContext(StationsContext);
     const [topStations, setTopStations] = useState([]);
     const chartRef = useRef(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (!stations.length) return;
@@ -86,6 +88,13 @@ const LiveLeaderboard = () => {
             ]
         });
 
+        chart.on('click', (params) => {
+            const station = data.find(s => s.name === params.name);
+            if (station?.id) {
+                navigate(`/stations/${station.id}`);
+            }
+        });
+
         return () => {
             chart.dispose();
         };
@@ -93,7 +102,6 @@ const LiveLeaderboard = () => {
 
     return (
         <div className="leaderboard" style={{ width: '100vh', height: '400px' }}>
-            <h2>Top 5 stations by usage</h2>
             <div ref={chartRef} style={{ width: '100vh', height: '100%' }} />
         </div>
     );
