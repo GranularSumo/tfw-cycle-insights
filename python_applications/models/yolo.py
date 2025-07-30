@@ -5,14 +5,9 @@ from ultralytics import YOLO
 from PIL import Image
 from datetime import datetime, timezone
 import httpx
-import numpy as np
-
-
 import io
 
 app = FastAPI()
-
-THRESHOLD_SWEEP_RANGE = np.round(np.arange(0.05, 1.0 + 0.05, 0.05), 2)
 
 """
 The following allows making HTTP requests to this FastAPI server
@@ -63,29 +58,5 @@ async def detect_bicycles(
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-@app.post("/calibrate")
-async def calibrate_camera(
-        image: UploadFile = File(...),
-        referenceValue: int = Form(...)
-):
 
-
-    img = Image.open(io.BytesIO(await image.read())).convert("RGB")
-    error_results = []
-
-    for conf in THRESHOLD_SWEEP_RANGE:
-        for iou in THRESHOLD_SWEEP_RANGE:
-            results = model(img, conf=conf, iou=iou)[0]
-            bicycles = [b for b in results.boxes if int(b.cls.item()) == 1]
-            count = len(bicycles)
-            error_distance = abs(referenceValue - count)
-
-            error_results.append({
-                "conf": round(float(conf), 2),
-                "iou": round(float(conf), 2),
-                "error": error_distance
-            })
-
-
-    return JSONResponse(content={"errorDistances": error_results})
 

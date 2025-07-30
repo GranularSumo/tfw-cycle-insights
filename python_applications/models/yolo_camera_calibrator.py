@@ -1,0 +1,91 @@
+import time
+from itertools import product
+from typing import List
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException
+from pydantic import BaseModel
+from ultralytics import YOLO
+from PIL import Image
+import io
+
+CONF = [0.5, 0.6, 0.7, 0.8]
+IOU = [0.8, 0.85, 0.9, 0.95]
+SIZE = [640, 1024]
+
+model = YOLO('../yolo11x.pt')
+bicycle_id = [i for i, n in model.names.items() if n == 'bicycle'][0]
+
+
+def calibrate(
+        images,
+        ref_counts,
+):
+    best_combo = None
+    best_mean = float("inf")
+    best_std = float("inf")
+    best_time = float("inf")
+
+    for thresh, overlap, size in product(CONF, IOU, SIZE):
+        errors = []
+        start = time.time()
+
+        for img, ref in zip(images, ref_counts):
+            results = model(img, conf=thresh, iou=overlap, imgsz=size, classes=[bicycle_id])
+
+            count = sum(len(result.boxes) for result in results)
+
+            errors.append(abs(ref - count))
+
+        elapsed = time.time() - start
+        mean_err = sum(errors) / len(errors)
+        std_err = (sum((e - mean_err) ** 2 for e in errors) / len(errors)) ** 0.5
+
+        is_better = (
+            (mean_err < best_mean) or
+            (mean_err == best_mean and std_err < best_std) or
+            (mean_err == best_mean and std_err == best_std and elapsed < best_time)
+        )
+
+        if is_better:
+            best_mean, best_std, best_time = mean_err, std_err, elapsed
+            best_combo = (thresh, overlap, size)
+
+    return best_combo, best_mean, best_std
+
+
+class CalibrationResponse(BaseModel):
+    threshold: float
+    iou: float
+    imgsz: int
+    meanError: float
+    stdError: float
+
+
+app = FastAPI()
+
+
+@app.post("/calibrate", response_model=CalibrationResponse)
+async def calibrate_endpoint(
+        images: List[UploadFile] = File(...),
+        reference_values: List[int] = Form(...)
+):
+    if len(images) != len(reference_values):
+        raise HTTPException(
+            status_code=400,
+            detail="Number of images and reference values must match."
+        )
+
+    imgs = []
+    for image in images:
+        img = Image.open(io.BytesIO(await image.read())).convert("RGB")
+        imgs.append(img)
+
+    best, mean_err, std_err = calibrate(imgs, reference_values)
+
+    thresh, overlap, size = best
+    return CalibrationResponse(
+        threshold=thresh,
+        iou=overlap,
+        imgsz=size,
+        meanError=mean_err,
+        stdError=std_err
+    )

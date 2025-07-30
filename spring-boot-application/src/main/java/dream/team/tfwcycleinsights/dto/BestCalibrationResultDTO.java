@@ -1,15 +1,16 @@
-package dream.team.tfwcycleinsights.object;
+package dream.team.tfwcycleinsights.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
-@AllArgsConstructor
 @Getter
 @Setter
+@AllArgsConstructor
 public class BestCalibrationResultDTO {
-  private double confidence;
-  private double iou;
+  private double threshold;
+  private float iou;
+  private int imgsz;
   private double meanError;
-  private double stdDev;
+  private double stdError;
 }
