@@ -8,11 +8,11 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class BestCalibrationResultDTO {
-  private double threshold;
+  private float threshold;
   private float iou;
   private int imgsz;
-  private double meanError;
-  private double stdError;
+  private float meanError;
+  private float stdError;
   private int totalImages;
   private int exactMatches;
   private float countAccuracy;

@@ -32,12 +32,12 @@ values ('Cardiff Central Station', 152, 1),
        ('Pontarddulais', 6, 2);
 
 
-INSERT INTO camera (type, preferred_model)
-VALUES ('CCTV', 'YOLO'),
-       ('CCTV', 'YOLO'),
-       ('CCTV', 'RF-DETR'),
-       ('CCTV', 'YOLO'),
-       ('CCTV', 'RF-DETR');
+INSERT INTO camera (conf, iou, imgsz)
+VALUES (0.5, 0.95, 1600),
+       (0.5, 0.95, 1600),
+       (0.5, 0.95, 1600),
+       (0.5, 0.95, 1600),
+       (0.5, 0.95, 1600);
 
 INSERT INTO sensor (station_id, name)
 VALUES

@@ -2,6 +2,7 @@ package dream.team.tfwcycleinsights.service;
 
 import dream.team.tfwcycleinsights.dto.BestCalibrationResultDTO;
 import dream.team.tfwcycleinsights.dto.CalibrationDataDTO;
+import dream.team.tfwcycleinsights.repository.CameraCalibrationRepository;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,14 +27,18 @@ public class CameraCalibrationService {
     @Value("${fastapi.calibration.url}")
     private String fastApiCalibrationUrl;
 
-    public CameraCalibrationService() {
-        this.webClient = WebClient.builder().build();
+    private final CameraCalibrationRepository cameraCalibrationRepository;
+
+    public CameraCalibrationService(
+            CameraCalibrationRepository cameraCalibrationRepository) {
+      this.cameraCalibrationRepository = cameraCalibrationRepository;
+      this.webClient = WebClient.builder().build();
     }
 
     public BestCalibrationResultDTO calibrateCamera(@NotNull CalibrationDataDTO calibrationData) {
         try {
             MultipartBodyBuilder builder = new MultipartBodyBuilder();
-            
+
             for (int i = 0; i < calibrationData.getImages().size(); i++) {
                 Resource fileRes = calibrationData.getImages().get(i).getResource();
                 String filename = calibrationData.getImages().get(i).getOriginalFilename();
@@ -74,6 +79,7 @@ public class CameraCalibrationService {
                         result.getCountAccuracy(),
                         result.getDifference()
                 );
+                saveCalibrationData(result, calibrationData.getCameraId());
                 return result;
             } else {
                 throw new RuntimeException("Empty response from calibration service");
@@ -84,5 +90,9 @@ public class CameraCalibrationService {
                     e.getStatusCode(), e.getResponseBodyAsString());
             throw new RuntimeException("Calibration service error", e);
         }
+    }
+
+    public void saveCalibrationData(@NotNull BestCalibrationResultDTO calibrationData, int cameraId) {
+        cameraCalibrationRepository.saveCameraCalibration(calibrationData, cameraId);
     }
 }

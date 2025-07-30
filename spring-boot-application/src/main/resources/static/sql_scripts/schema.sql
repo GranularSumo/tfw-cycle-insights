@@ -32,8 +32,9 @@ CREATE TABLE station
 CREATE TABLE camera
 (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    type            VARCHAR(50) NOT NULL,
-    preferred_model ENUM ('YOLO','RF-DETR') DEFAULT NULL
+    conf DECIMAL(3,2) unsigned not null,
+    iou DECIMAL(3,2) unsigned not null,
+    imgsz INT unsigned not null
 ) ENGINE = InnoDB;
 
 

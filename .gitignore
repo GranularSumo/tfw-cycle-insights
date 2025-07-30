@@ -46,6 +46,7 @@ out/
 
 node_modules
 **/yolov8x.pt
+**/yolo11x.pt
 rf-detr-base.pth
 rf-detr-large.pth
 

@@ -1,18 +1,29 @@
 import time
 from itertools import product
 from typing import List
+
+import cv2
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from pydantic import BaseModel
 from ultralytics import YOLO
 from PIL import Image
 import io
 
-CONF = [0.5, 0.6, 0.7, 0.8]
-IOU = [0.8, 0.85, 0.9, 0.95]
-SIZE = [640, 1024]
+CONF = [0.5, 0.6, 0.7]
+IOU = [0.85, 0.9, 0.95]
+SIZE = [640, 960, 1280, 1600]
 
 model = YOLO('../yolo11x.pt')
 bicycle_id = [i for i, n in model.names.items() if n == 'bicycle'][0]
+
+def apply_clahe(image):
+    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+    l, a, b = cv2.split(lab)
+    clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(4,4))
+    l_eq = clahe.apply(l)
+    lab_eq = cv2.merge((l_eq, a, b))
+    img_clahe = cv2.cvtColor(lab_eq, cv2.COLOR_Lab2LBGR)
+    return img_clahe
 
 
 def calibrate(
@@ -24,12 +35,13 @@ def calibrate(
     best_std = float("inf")
     best_time = float("inf")
 
-    for thresh, overlap, size in product(CONF, IOU, SIZE):
+    for thresh, overlap, size, in product(CONF, IOU, SIZE):
         errors = []
         start = time.time()
 
         for img, ref in zip(images, ref_counts):
-            results = model(img, conf=thresh, iou=overlap, imgsz=size, classes=[bicycle_id])
+
+            results = model(img, conf=thresh, iou=overlap, imgsz=size, classes=[bicycle_id], device='cpu')
 
             count = sum(len(result.boxes) for result in results)
 
