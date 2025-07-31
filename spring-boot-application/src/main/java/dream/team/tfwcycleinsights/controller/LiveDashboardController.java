@@ -37,7 +37,8 @@ public class LiveDashboardController {
     @PostMapping("/upload")
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload)
             throws JsonProcessingException {
-        String fetchSql = "SELECT bike_count FROM bicycle_count_update WHERE camera_id = ? ORDER BY timestamp DESC LIMIT 1";
+        String fetchSql = "SELECT bike_count FROM bicycle_count_update " +
+                "WHERE camera_id = ? ORDER BY timestamp DESC LIMIT 1";
         Integer prevCount = jdbcTemplate.query(fetchSql, rs -> {
             if (rs.next()) return rs.getInt("bike_count");
             return null;
