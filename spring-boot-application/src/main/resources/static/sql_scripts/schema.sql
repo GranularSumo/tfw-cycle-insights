@@ -112,3 +112,15 @@ ALTER TABLE station_sensors
         FOREIGN KEY (sensor_id)
             REFERENCES sensor (id)
             ON UPDATE CASCADE ON DELETE CASCADE;
+
+CREATE TABLE station_overflow
+(
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    station_id INT UNSIGNED NOT NULL,
+    timestamp  DATETIME(3)  NOT NULL,
+    bike_count INT UNSIGNED NOT NULL,
+    CONSTRAINT overflow_station_ts UNIQUE (station_id, timestamp),
+    CONSTRAINT fk_overflow_station
+        FOREIGN KEY (station_id) REFERENCES station (id)
+            ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE = InnoDB;
