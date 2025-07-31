@@ -15,7 +15,10 @@ CREATE TABLE sensor
 
 CREATE TABLE camera
 (
-    id BIGINT PRIMARY KEY
+    id              BIGINT PRIMARY KEY,
+    type            VARCHAR(50),
+    preferred_model VARCHAR(20)
+
 );
 
 CREATE TABLE station_cameras
@@ -42,4 +45,12 @@ CREATE TABLE local_authority
 (
     id   BIGINT PRIMARY KEY,
     name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE bicycle_count_update
+(
+    id         BIGINT,
+    camera_id  INT,
+    timestamp  datetime,
+    bike_count INT
 )

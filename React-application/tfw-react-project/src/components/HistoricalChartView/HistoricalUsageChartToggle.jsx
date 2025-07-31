@@ -4,6 +4,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import HistoricalUsageChartView from './HistoricalUsageChartView.jsx';
 import './HistoricalUsageChartToggle.css';
+import OverflowFrequencyChart from "../OverflowChart/OverflowFrequencyChart.jsx";
 
 export default function HistoricalUsageChartToggle() {
     const {id} = useParams();
@@ -11,6 +12,7 @@ export default function HistoricalUsageChartToggle() {
 
     // Toggle whether to show the date-picker UI
     const [showHistorical, setShowHistorical] = useState(false);
+    const [mode, setMode] = useState('avg');
 
     // Date objects for the pickers
     const [startDateObj, setStartDateObj] = useState(null);
@@ -20,7 +22,7 @@ export default function HistoricalUsageChartToggle() {
     const [appliedDates, setAppliedDates] = useState({start: '', end: ''});
 
     // Converts JS Date → "YYYY-MM-DD"
-    const toISODate = date => date.toISOString().split('T')[0];
+    const toISODate = date => date.toLocaleDateString('sv-SE');
 
     const onApply = () => {
         setAppliedDates({
@@ -35,66 +37,91 @@ export default function HistoricalUsageChartToggle() {
         startDateObj <= endDateObj;
 
     return (
-        <div id='station-toggle-button'>
+        <div id="station-toggle-button">
             <button
+                className="toggle-btn"
                 onClick={() => {
                     setShowHistorical(sh => !sh);
-                    // Resets the previously applied dates when toggling off
                     if (showHistorical) setAppliedDates({start: '', end: ''});
                 }}
-                className='toggle-btn'
             >
                 {showHistorical ? 'Hide' : 'Show'} Historical View
             </button>
 
             {showHistorical && (
-                <div className='historical-chart-container'>
+                <div className="historical-chart-container">
+
                     <div className="date-filter">
                         <div>
                             <label>From:</label>
                             <DatePicker
                                 selected={startDateObj}
-                                onChange={date => setStartDateObj(date)}
+                                onChange={setStartDateObj}
                                 dateFormat="yyyy-MM-dd"
                                 selectsStart
                                 startDate={startDateObj}
                                 endDate={endDateObj}
-                                placeholderText="Start date"
                                 maxDate={new Date()}
+                                placeholderText="Start date"
                                 isClearable
-                                showMonthYearDropdown/>
+                                showMonthYearDropdown
+                            />
                         </div>
 
                         <div>
                             <label>To:</label>
                             <DatePicker
                                 selected={endDateObj}
-                                onChange={date => setEndDateObj(date)}
+                                onChange={setEndDateObj}
                                 dateFormat="yyyy-MM-dd"
                                 selectsEnd
                                 startDate={startDateObj}
                                 endDate={endDateObj}
-                                placeholderText="End date"
                                 minDate={startDateObj}
                                 maxDate={new Date()}
+                                placeholderText="End date"
                                 isClearable
-                                showMonthYearDropdown/>
+                                showMonthYearDropdown
+                            />
                         </div>
-
-                        <button
-                            onClick={onApply}
-                            disabled={!canApply}
-                        >
+                        <button onClick={onApply} disabled={!canApply}>
                             Apply
                         </button>
+
+                        <div className="metric-switch">
+                            <label>
+                                <input
+                                    type="radio"
+                                    checked={mode === 'avg'}
+                                    onChange={() => setMode('avg')}
+                                />
+                                Avg&nbsp;count
+                            </label>
+                            <label>
+                                <input
+                                    type="radio"
+                                    checked={mode === 'overflow'}
+                                    onChange={() => setMode('overflow')}
+                                />
+                                Overflows
+                            </label>
+                        </div>
                     </div>
 
                     {appliedDates.start && (
-                        <HistoricalUsageChartView
-                            stationId={stationId}
-                            startDate={appliedDates.start}
-                            endDate={appliedDates.end}
-                        />
+                        mode === 'avg' ? (
+                            <HistoricalUsageChartView
+                                stationId={stationId}
+                                startDate={appliedDates.start}
+                                endDate={appliedDates.end}
+                            />
+                        ) : (
+                            <OverflowFrequencyChart
+                                stationId={stationId}
+                                start={appliedDates.start}
+                                end={appliedDates.end}
+                            />
+                        )
                     )}
                 </div>
             )}
