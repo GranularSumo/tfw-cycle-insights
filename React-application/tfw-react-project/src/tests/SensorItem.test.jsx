@@ -14,7 +14,7 @@ const mockData = {
 };
 
 beforeEach(() => {
-    global.fetch = vi.fn(() =>
+    globalThis.fetch = vi.fn(() =>
         Promise.resolve({
             ok: true,
             json: () => Promise.resolve(mockData),
@@ -43,7 +43,7 @@ test('Mock occupancy summary displayed in SensorDisplay, mock loading', async ()
             <Routes>
                 <Route path="/stations/:stationId" element={<SensorDisplay />} />
             </Routes>
-        </MemoryRouter>,
+        </MemoryRouter>
     );
 
     await waitFor(() => {
