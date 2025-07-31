@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, afterEach, test, expect, vi } from 'vitest';
+import { beforeEach, afterEach, expect, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import SensorDisplay from '../components/SensorDisplay/SensorDisplay.jsx';
 import {mockEventSourceGlobal, MockEventSource} from './utils/MockEventSource.js'
