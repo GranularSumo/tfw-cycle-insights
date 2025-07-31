@@ -78,7 +78,7 @@ function ImageUploader() {
 
     /* ─────────────────────── compression settings ─────────────────────── */
     const MAX_SIZE_MB = 1;     // any image over 1 MB will be compressed
-    const QUALITY = 0.8;   // Can be in range of 0–1, tweak to taste
+    const QUALITY = 0.98;   // Can be in range of 0–1, tweak to taste
     const MAX_DIMENSION = 1920;  // The resize cap
 
     const compressIfNeeded = (file) =>

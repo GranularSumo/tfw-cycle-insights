@@ -13,7 +13,7 @@ export default function FileUploadArea(
     const [isDragOver, setIsDragOver] = useState(false);
 
     const MAX_SIZE_MB = 1;
-    const QUALITY = 0.95;
+    const QUALITY = 0.98;
     const MAX_DIMENSION = 1920;
 
     const compressIfNeeded = (file) =>

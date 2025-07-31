@@ -9,46 +9,40 @@ import io
 
 app = FastAPI()
 
-"""
-The following allows making HTTP requests to this FastAPI server
-through the spring boot servers
-"""
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8080"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-# Or alternatively yolov8n.pt for slightly faster detection
-model = YOLO("../yolov8x.pt")
+
+model = YOLO("../yolo11x.pt")
 
 SPRING_UPLOAD_URL = "http://localhost:8080/api/upload"
 
 @app.post("/detect")
 async def detect_bicycles(
     image: UploadFile = File(...),
-    #siteId: str = Form(...),
-    cameraId: str = Form(...),
-    sourceType: str = Form(...)
+    cameraId: int = Form(...),
+    conf: float = Form(...),
+    iou: float = Form(...),
+    imgsz: int = Form(...)
 ):
     try:
         img = Image.open(io.BytesIO(await image.read())).convert("RGB")
-        results = model(img)[0]
+        results = model(img, conf=conf, iou=iou, imgsz=imgsz)[0]
         bicycles = [b for b in results.boxes if int(b.cls.item()) == 1]
 
         payload = {
             "count": len(bicycles),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            #"siteId": siteId,
             "cameraId": cameraId,
-            "sourceType": sourceType,
         }
 
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(
                 SPRING_UPLOAD_URL, json=payload)
             resp.raise_for_status()
-
 
         return JSONResponse(content=payload)
 
