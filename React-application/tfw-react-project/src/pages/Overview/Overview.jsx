@@ -18,18 +18,29 @@ export default function Overview() {
     );
 
     useEffect(() => {
+        let isMounted = true;
 
-        fetch("/api/overview/current-count")
-            .then(response => response.json())
-            .then(data => setOccupiedCount(data.count));
+        const loadInitialCount = async () => {
+            try {
+                const res = await fetch("api/overview/current-count");
+                if (!res.ok) throw new Error(res.statusText);
+                const data = await res.json();
+                if(isMounted && typeof data.count === "number") {
+                    setOccupiedCount(data.count);
+                }
+            } catch (error) {
+                console.error("Initial DB fetch failed", error);
+            }
+        };
 
+        loadInitialCount();
 
         const es = new EventSource("/api/stream");
 
         es.onmessage = (e) => {
             try {
                 const {count} = JSON.parse(e.data);
-                if (typeof count === "number") {
+                if (isMounted && typeof count === "number") {
                     setOccupiedCount(count);
                 }
             } catch (err) {
@@ -43,6 +54,7 @@ export default function Overview() {
         };
 
         return () => {
+            isMounted = false;
             es.close();
             console.log("SSE connection closed.")
         }

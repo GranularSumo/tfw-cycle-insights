@@ -3,6 +3,7 @@ package dream.team.tfwcycleinsights.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.object.BicycleCount;
+import dream.team.tfwcycleinsights.service.BicycleCountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,7 @@ public class LiveDashboardController {
     private final JdbcTemplate jdbcTemplate;
     private int lastCountUpdate = 0;
     private final ObjectMapper mapper;
+    private final BicycleCountService bicycleCountService;
 
     private final Sinks.Many<String> sink =
             Sinks.many().multicast().onBackpressureBuffer();
@@ -55,9 +57,14 @@ public class LiveDashboardController {
     }
 
     @GetMapping("/overview/current-count")
-    public Map<String, Integer> getCurrentCount() {
-        Map<String, Integer> response = new HashMap<>();
-        response.put("count", lastCountUpdate);
+    public Map<String, Object> getCurrentTotalCount() {
+        var snapshot = bicycleCountService.getTotalUsageAcrossAllStations();
+        Map<String, Object> response = new HashMap<>();
+        response.put("count", snapshot.total());
+        response.put("lastUpdated", snapshot.lastUpdated());
         return response;
     }
 }
+
+
+

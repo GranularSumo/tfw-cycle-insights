@@ -26,6 +26,10 @@ public class BicycleCountService {
         return Collections.unmodifiableList(counts);
     }
 
+    public BicycleCountRepository.LiveSnapshot getTotalUsageAcrossAllStations() {
+        return bicycleCountRepository.getSnapshotForAllStations();
+    }
+
     public StationUsageDTO getLiveUsage(int stationId) {
         Station station = stationRepo.getStationById(stationId);
         BicycleCountRepository.LiveSnapshot snap =
