@@ -1,0 +1,12 @@
+.filter-row {
+    display: grid;
+    - gap: 1rem;
++ grid-template-columns: auto 1fr;
++ column-gap: 0.5rem;
+    align-items: center;
+}
+
+.filter-row strong label {
+    color: #444;
+    white-space: nowrap;
+}
