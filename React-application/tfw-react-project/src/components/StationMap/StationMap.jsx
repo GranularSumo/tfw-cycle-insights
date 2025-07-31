@@ -65,11 +65,24 @@ const StationMap = () => {
 
         const seriesData = stationsWithUsage
             .filter(station => stationCoords[station.name])
-            .map(station => ({
-                name: station.name,
-                value: [...stationCoords[station.name], station.usageRate ?? 0],
-                id: station.id
-            }));
+            .map(station => {
+                const usage = station.usageRate ?? 0;
+
+                let colour = '#ffeb3b';
+                if (usage > 0.75 && usage < 1)
+                    colour = '#ff9800';
+                else if (usage >= 1)
+                    colour = '#f44336';
+
+                return {
+                    name: station.name,
+                    value: [...stationCoords[station.name], usage],
+                    id: station.id,
+                    itemStyle: {
+                        color: colour
+                    }
+                };
+            });
 
         chart.setOption({
             tooltip: {
@@ -97,10 +110,7 @@ const StationMap = () => {
                     coordinateSystem: 'geo',
                     geoIndex: 0,
                     symbolSize: function (params) {
-                        return (params[2] * 15) + 5;
-                    },
-                    itemStyle: {
-                        color: '#ff5722'
+                        return (params[2] * 15) + 7;
                     },
                     data: seriesData
                 }
