@@ -35,6 +35,7 @@ public class StationOccupancySSEControllerTest {
 
     //Give default stationId
     private final Long stationId = 1L;
+    private final Long sensorId = 2L;
 
     @BeforeEach
     void setup() {
@@ -50,12 +51,12 @@ public class StationOccupancySSEControllerTest {
         jdbcTemplate.update("""
                 INSERT INTO sensor (id, station_id, name)
                 VALUES (?, ?, ?)
-                """, 100L, stationId, "Sensor A");
+                """, sensorId, stationId, "Sensor A");
 
         jdbcTemplate.update("""
                 INSERT INTO sensor_update_event (sensor_id, timestamp, is_on)
                 VALUES (?, CURRENT_TIMESTAMP, ?)
-                """, 100L, 1);
+                """, sensorId, 1);
     }
 
     @Test
@@ -73,12 +74,18 @@ public class StationOccupancySSEControllerTest {
         StepVerifier.create(results.getResponseBody())
                 .assertNext(dto -> {
                     assertThat(dto.parkingCapacityTotal()).isEqualTo(100);
-                    //See that sensor status initial status is on (1)
-//                    assertThat(dto.parkingOccupied()).isEqualTo(1);
+                    assertThat(dto.parkingOccupied()).isEqualTo(100);
+                    assertThat(dto.parkingFreeSpace()).isEqualTo(0);
                 })
 
-                //Simulate live change to parameters
                 .then(() -> {
+                    // update is_on station for sensorId to off
+                    jdbcTemplate.update("""
+                            INSERT INTO sensor_update_event (sensor_id, timestamp, is_on)
+                            VALUES (?, CURRENT_TIMESTAMP, ?)
+                            """, sensorId, 0);
+
+                    //Simulate live change to parameters
                     SensorEventDTO newSensorEvent = new SensorEventDTO(
                             stationId,
                             100L,
@@ -87,10 +94,17 @@ public class StationOccupancySSEControllerTest {
                     );
                     sensorEventSink.tryEmitNext(newSensorEvent);
                 })
+
                 //expect the updated values have been applied
-                .assertNext(updatedDto -> {
+                .assertNext(updatedDto ->
+
+                {
                     assertThat(updatedDto.parkingCapacityTotal()).isEqualTo(
                             100);
+                    assertThat(updatedDto.parkingOccupied()).isEqualTo(
+                            99);
+                    assertThat(updatedDto.parkingFreeSpace()).isEqualTo(
+                            1);
                 })
                 .thenCancel()
                 .verify();

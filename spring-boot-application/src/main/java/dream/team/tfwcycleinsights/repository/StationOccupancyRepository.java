@@ -33,7 +33,7 @@ public class StationOccupancyRepository {
 
     /**
      * @param stationId, the ID of the station for where to fetch occupancy data
-     * @return, a TotalOccupancy Object
+     * @return a TotalOccupancy Object
      */
     private TotalOccupancy fetchTotalOccupancy(long stationId) {
         var sql = """

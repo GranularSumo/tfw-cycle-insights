@@ -34,7 +34,7 @@ public class SensorOccupancySSEController {
         Flux<StationOccupancyDTO> initial =
                 Flux.just(stationService.computeOccupancy(stationId));
 
-        //On each SensorEventDTO for current station update and emit values
+        //On each SensorOccupancyDTO for current station update and emit values
         Flux<StationOccupancyDTO> updates = sensorsFlux.asFlux()
                 .filter(evt -> evt.stationId().equals(stationId))
                 .map(evt -> stationService.computeOccupancy(stationId));
