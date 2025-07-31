@@ -1,6 +1,6 @@
 .imageCard {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #d2d2d2;
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 1px 1px 1px 0 rgba(0, 0, 0, 0.05),
@@ -11,12 +11,14 @@
     position: relative;
     height: 140px;
     overflow: hidden;
+    padding: 20px 20px 0 20px;
 }
 
 .imagePreview img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 10px;
 }
 
 .removeButton {
@@ -24,18 +26,18 @@
     top: 8px;
     right: 8px;
     padding: 8px;
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 36px;
+    min-height: 34px;
     background: linear-gradient(145deg, #f87171, #af3333);
     color: #fff;
-    border: none;
+    border: 2px solid white;
     border-radius: 50%;
     font-size: 1rem;
     line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+    /*box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);*/
     cursor: pointer;
     transition:
             background 0.2s ease
@@ -43,7 +45,7 @@
 
 .removeButton:hover {
     background: linear-gradient(145deg, #ef4444, #ad1f1f);
-    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.5);
+    /*box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.5);*/
 }
 
 .imageDetails {

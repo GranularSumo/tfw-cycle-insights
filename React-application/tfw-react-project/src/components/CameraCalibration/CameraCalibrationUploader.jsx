@@ -16,6 +16,8 @@ export default function CameraCalibrationUploader() {
     const [sourceType, setSourceType] = useState('Station');
     const resultsRef = useRef(null);
     const imageSectionRef = useRef(null);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [selectorResetKey, setSelectorResetKey] = useState(0);
 
     useEffect(() => {
         if (uploadedImages.length == MAX_IMAGES)
@@ -27,6 +29,21 @@ export default function CameraCalibrationUploader() {
             resultsRef.current?.scrollIntoView({ behavior: "smooth" });
         }
     }, [calibrationResults]);
+
+    useEffect(() => {
+        if (calibrationResults) {
+            setModalOpen(true);
+        }
+    }, [calibrationResults]);
+    
+    const handleClose = () => {
+        setModalOpen(false);
+        setCalibrationResults(null);
+        setUploadedImages([]);
+        setCameraId(null);
+        setSourceType('Station');
+        setSelectorResetKey(prev => prev + 1);
+    };
 
     const addImage = (img) => setUploadedImages(prev => [...prev, img]);
 
@@ -106,7 +123,7 @@ export default function CameraCalibrationUploader() {
                 </div>
             </div>
 
-            <CameraSelector onChange={handleCameraChange} />
+            <CameraSelector onChange={handleCameraChange} key={selectorResetKey}/>
 
             <FileUploadArea
                 maxImages={MAX_IMAGES}
@@ -127,9 +144,16 @@ export default function CameraCalibrationUploader() {
                 uploadedImages={uploadedImages}
             />
 
-            <div ref={resultsRef}>
-                <ResultsSection calibrationResults={calibrationResults} />
-            </div>
+            {modalOpen && calibrationResults && (
+                <div className={styles.modalOverlay}>
+                    <div className={styles.modalContent}>
+                        <ResultsSection calibrationResults={calibrationResults} />
+                        <button className={styles.closeBtn} onClick={handleClose}>
+                            Close
+                        </button>
+                    </div>
+                </div>
+            )}
 
         </div>
     );
