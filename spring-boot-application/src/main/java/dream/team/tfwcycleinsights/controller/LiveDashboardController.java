@@ -37,14 +37,27 @@ public class LiveDashboardController {
     @PostMapping("/upload")
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload)
             throws JsonProcessingException {
-        String json = mapper.writeValueAsString(payload);
-        sink.tryEmitNext(json);
-        System.out.println("Emitting payload: " + json);
-        lastCountUpdate = payload.getCount();
-        String sql = "INSERT INTO bicycle_count_update (camera_id, bike_count, timestamp) " +
+        String fetchSql = "SELECT bike_count FROM bicycle_count_update WHERE camera_id = ? ORDER BY timestamp DESC LIMIT 1";
+        Integer prevCount = jdbcTemplate.query(fetchSql, rs -> {
+            if (rs.next()) return rs.getInt("bike_count");
+            return null;
+        }, payload.getCameraId());
+
+        String insertSql = "INSERT INTO bicycle_count_update (camera_id, bike_count, timestamp) " +
                 "VALUES (?, ?, ?)";
-        jdbcTemplate.update(sql, payload.getCameraId(), payload.getCount(),
-                payload.getTimestamp());
+        jdbcTemplate.update(insertSql, payload.getCameraId(), payload.getCount(), payload.getTimestamp());
+
+        int delta = (prevCount != null) ? payload.getCount() - prevCount : payload.getCount();
+
+        Map<String, Object> deltaEvent = new HashMap<>();
+        deltaEvent.put("cameraId", payload.getCameraId());
+        deltaEvent.put("delta", delta);
+        deltaEvent.put("timestamp", payload.getTimestamp());
+
+        String json = mapper.writeValueAsString(deltaEvent);
+        sink.tryEmitNext(json);
+
+        System.out.println("Emitting delta event" + json);
         return ResponseEntity.ok(Collections.singletonMap("status", "received"));
     }
 

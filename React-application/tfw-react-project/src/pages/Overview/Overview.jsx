@@ -40,12 +40,13 @@ export default function Overview() {
 
         es.onmessage = (e) => {
             try {
-                const {count} = JSON.parse(e.data);
-                if (isMounted && typeof count === "number") {
-                    setOccupiedCount(count);
+                const {delta} = JSON.parse(e.data);
+                if (isMounted && typeof delta === "number") {
+                    setOccupiedCount(prev => (prev !== null ? prev + delta: delta));
+                    console.log("Delta received: ", delta);
                 }
             } catch (err) {
-                console.error("Invalid SSE JSON:", err);
+                console.error("Invalid SSE JSON or missing delta:", err);
             }
         };
 
