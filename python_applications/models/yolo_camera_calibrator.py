@@ -13,6 +13,7 @@ CONF = [0.5, 0.6, 0.7]
 IOU = [0.85, 0.9, 0.95]
 SIZE = [640, 960, 1280, 1600]
 
+
 model = YOLO('../yolo11x.pt')
 bicycle_id = [i for i, n in model.names.items() if n == 'bicycle'][0]
 

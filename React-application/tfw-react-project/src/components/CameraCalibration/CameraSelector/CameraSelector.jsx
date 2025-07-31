@@ -32,23 +32,23 @@ export default function CameraSelector({ onChange }) {
         <div className={styles.selectionSection}>
             <h3>Select Location and Camera</h3>
             <div className={styles.selectionControls}>
-                <div className={styles.filterButtons}>
-                    {['Train', 'Station'].map(type => (
-                        <button
-                            key={type}
-                            data-active={filterType === type}
-                            className={styles.filterButton}
-                            onClick={() => {
-                                setFilterType(type);
-                                setSelectedCamera(null);
-                                if (type === 'Train') setSelectedStation(null);
-                                else setSelectedTrain(null);
-                            }}
-                        >
-                            {type}
-                        </button>
-                    ))}
-                </div>
+                {/*<div className={styles.filterButtons}>*/}
+                {/*    {['Train', 'Station'].map(type => (*/}
+                {/*        <button*/}
+                {/*            key={type}*/}
+                {/*            data-active={filterType === type}*/}
+                {/*            className={styles.filterButton}*/}
+                {/*            onClick={() => {*/}
+                {/*                setFilterType(type);*/}
+                {/*                setSelectedCamera(null);*/}
+                {/*                if (type === 'Train') setSelectedStation(null);*/}
+                {/*                else setSelectedTrain(null);*/}
+                {/*            }}*/}
+                {/*        >*/}
+                {/*            {type}*/}
+                {/*        </button>*/}
+                {/*    ))}*/}
+                {/*</div>*/}
 
                 <DropdownFilter
                     filterType={filterType}

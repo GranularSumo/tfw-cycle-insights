@@ -4,6 +4,7 @@ import dream.team.tfwcycleinsights.dto.BestCalibrationResultDTO;
 import dream.team.tfwcycleinsights.dto.CalibrationDataDTO;
 import dream.team.tfwcycleinsights.repository.CameraCalibrationRepository;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -20,6 +21,7 @@ import java.util.Objects;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CameraCalibrationService {
 
     private final WebClient webClient;
@@ -28,12 +30,6 @@ public class CameraCalibrationService {
     private String fastApiCalibrationUrl;
 
     private final CameraCalibrationRepository cameraCalibrationRepository;
-
-    public CameraCalibrationService(
-            CameraCalibrationRepository cameraCalibrationRepository) {
-      this.cameraCalibrationRepository = cameraCalibrationRepository;
-      this.webClient = WebClient.builder().build();
-    }
 
     public BestCalibrationResultDTO calibrateCamera(@NotNull CalibrationDataDTO calibrationData) {
         try {

@@ -1,4 +1,5 @@
 import styles from './SubmitButton.module.css';
+import { motion } from 'motion/react'
 
 export default function SubmitButton(
     {
@@ -15,9 +16,9 @@ export default function SubmitButton(
             >
                 {isSubmitting ? (
                     <span className={styles.loading}>
-                                <span className={styles.spinner}></span>
-                                Calibrating...
-                            </span>
+                        <motion.div className={styles.spinner} animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear"}}></motion.div>
+                        Calibrating...
+                    </span>
                 ) : (
                     'Start Calibration'
                 )}

@@ -1,30 +1,27 @@
-* {
-    box-sizing: border-box;
-}
 
 #sidebar {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 100%;
     width: 15vw;
-    background-color: gray;
+    background-color: #8a8a8a;
     position: fixed;
 }
 
-#main-branding {
+#mainBranding {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 1em 1.5em;
 }
 
-#main-branding img {
+#mainBranding img {
     width: 6em;
     height: 6em;
 }
 
 
-#main-branding h1 {
+#mainBranding h1 {
     font-size: 1.25em;
 }
 
@@ -36,36 +33,38 @@
 
 }
 
-#bottom-nav {
+#bottomNav {
     padding: 0 2em;
     margin-top: auto;
     display: flex;
     flex-direction: column;
 }
 
-#top-nav {
+#topNav {
     font-size: 1.25em;
     font-weight: 500;
     padding: 0 2em;
     display: flex;
     flex-direction: column;
-}
-
-#top-nav a {
     color: white;
 }
 
-#top-nav a:hover {
-    cursor: pointer;
-    color: greenyellow;
+#topNav a {
+    color: white;
+    text-decoration: none;
 }
 
-#bottom-nav a:hover {
+#topNav a:hover {
     cursor: pointer;
-    color: greenyellow;
+    color: white;
+}
+
+#bottomNav a:hover {
+    cursor: pointer;
+    color: white;
 } 
 
-#bottom-nav a {
+#bottomNav a {
     color: white;
 }
 
@@ -74,6 +73,7 @@
     text-align: center;
 }
 
-.active-view {
+.activeView {
     background-color: #00000060;
+    color: white;
 }

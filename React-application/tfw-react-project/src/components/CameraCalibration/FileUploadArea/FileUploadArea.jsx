@@ -12,7 +12,7 @@ export default function FileUploadArea(
     const fileInputRef = useRef(null);
     const [isDragOver, setIsDragOver] = useState(false);
 
-    const MAX_SIZE_MB = 1;
+    const MAX_SIZE_MB = 5;
     const QUALITY = 0.98;
     const MAX_DIMENSION = 1920;
 

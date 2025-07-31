@@ -4,6 +4,7 @@
     background: #f9fafb;
     border-radius: 8px;
     border: 1px solid #e4e4e4;
+    min-width: 50vw;
 }
 
 .selectionSection h3 {
@@ -11,6 +12,7 @@
     font-weight: 600;
     color: #374151;
     margin: 0 0 16px 0;
+    text-align: center;
 }
 
 .selectionControls {

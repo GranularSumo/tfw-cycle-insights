@@ -5,6 +5,8 @@ import ImageSection from "./ImageSection/ImageSection.jsx";
 import SubmitButton from "./SubmitButton/SubmitButton.jsx";
 import ResultsSection from "./ResultsSection/ResultsSection.jsx";
 import styles from "./CameraCalibrationUploader.module.css";
+import { AnimatePresence, motion } from "motion/react"
+import ProgressBar from "./ProgressBar/ProgressBar.jsx";
 
 const MAX_IMAGES = 5;
 
@@ -35,15 +37,6 @@ export default function CameraCalibrationUploader() {
             setModalOpen(true);
         }
     }, [calibrationResults]);
-    
-    const handleClose = () => {
-        setModalOpen(false);
-        setCalibrationResults(null);
-        setUploadedImages([]);
-        setCameraId(null);
-        setSourceType('Station');
-        setSelectorResetKey(prev => prev + 1);
-    };
 
     const addImage = (img) => setUploadedImages(prev => [...prev, img]);
 
@@ -109,53 +102,115 @@ export default function CameraCalibrationUploader() {
         setSourceType(sourceType);
     };
 
+    const handleClose = () => {
+        setCalibrationResults(null);
+    }
+
+    const resetForm = () => {
+        setUploadedImages([]);
+        setCameraId(null);
+        setSourceType('Station');
+        setSelectorResetKey((k) => k + 1);
+    };
+
     return (
         <div className={styles.calibrationContainer}>
             <div className={styles.calibrationHeader}>
                 <h2>Camera Calibration</h2>
-                <div className={styles.instructionsSection}>
-                    <ol>
-                        <li>Select a station or train and the camera you want to calibrate</li>
-                        <li>Upload up to 5 images that capture a wide range of conditions (day and night lighting, varying bicycle counts, etc.)</li>
-                        <li>For each image, enter the actual number of bicycles visible (try to be as accurate as possible)</li>
-                        <li>Click "Start Calibration" to optimize the model settings</li>
-                    </ol>
-                </div>
-            </div>
-
-            <CameraSelector onChange={handleCameraChange} key={selectorResetKey}/>
-
-            <FileUploadArea
-                maxImages={MAX_IMAGES}
-                uploadedCount={uploadedImages.length}
-                onImageAdded={addImage}
-            />
-
-            <div ref={imageSectionRef}>
-                <ImageSection
-                images={uploadedImages}
-                setImages={setUploadedImages}
-                />
-            </div>
-
-            <SubmitButton
-                submitCalibration={submitCalibration}
-                isSubmitting={isSubmitting}
-                uploadedImages={uploadedImages}
-            />
-
-            {modalOpen && calibrationResults && (
-                <div className={styles.modalOverlay}>
-                    <div className={styles.modalContent}>
-                        <ResultsSection calibrationResults={calibrationResults} />
-                        <button className={styles.closeBtn} onClick={handleClose}>
-                            Close
-                        </button>
+                {!isSubmitting && (
+                    <div className={styles.instructionsSection}>
+                        <ol>
+                            <li>Select a station or train and the camera you want to calibrate</li>
+                            <li>Upload up to 5 images that capture a wide range of conditions (day and night lighting, varying bicycle counts, etc.)</li>
+                            <li>For each image, enter the actual number of bicycles visible (try to be as accurate as possible)</li>
+                            <li>Click "Start Calibration" to optimize the model settings</li>
+                        </ol>
                     </div>
-                </div>
-            )}
+                )}
+            </div>
 
+            <motion.div
+                initial={{ opacity: 1, y: 0 }}
+                animate={{
+                    opacity: isSubmitting ? 0.5 : 1,
+                    pointerEvents: isSubmitting ? 'none' : 'auto'
+                }}
+                transition={{ duration: 0.3 }}
+            >
+                <CameraSelector onChange={handleCameraChange} key={selectorResetKey}/>
+
+                <FileUploadArea
+                    maxImages={MAX_IMAGES}
+                    uploadedCount={uploadedImages.length}
+                    onImageAdded={addImage}
+                />
+
+                <div ref={imageSectionRef}>
+                    <ImageSection
+                        images={uploadedImages}
+                        setImages={setUploadedImages}
+                    />
+                </div>
+
+                <SubmitButton
+                    submitCalibration={submitCalibration}
+                    isSubmitting={isSubmitting}
+                    uploadedImages={uploadedImages}
+                />
+            </motion.div>
+
+            {/* Loading modal */}
+            <AnimatePresence>
+                {isSubmitting && (
+                    <motion.div
+                        key="loading-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className={styles.modalOverlay}
+                    >
+                        <motion.div
+                            key="loading-modal"
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.9 }}
+                            transition={{ duration: 0.3 }}
+                            className={styles.modalContent}
+                        >
+                            <ProgressBar
+                                isVisible={isSubmitting}
+                                totalImages={uploadedImages.length}
+                                onComplete={() => {
+                                    console.log('Progress animation complete');
+                                }}
+                            />
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            <AnimatePresence initial={false} onExitComplete={resetForm}>
+                {calibrationResults && (
+                    <motion.div
+                        key="results-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className={styles.modalOverlay}
+                    >
+                        <motion.div
+                            key="results-modal"
+                            initial={{ opacity: 0, scale: 0 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0 }}
+                            className={styles.modalContent}
+                        >
+                            <ResultsSection calibrationResults={calibrationResults}/>
+                            <button onClick={handleClose}>Close</button>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
-
