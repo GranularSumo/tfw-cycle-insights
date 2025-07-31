@@ -119,7 +119,7 @@ CREATE TABLE station_overflow
     station_id INT UNSIGNED NOT NULL,
     timestamp  DATETIME(3)  NOT NULL,
     bike_count INT UNSIGNED NOT NULL,
-    KEY idx_overflow_station_ts (station_id, timestamp),
+    CONSTRAINT overflow_station_ts UNIQUE (station_id, timestamp),
     CONSTRAINT fk_overflow_station
         FOREIGN KEY (station_id) REFERENCES station (id)
             ON UPDATE CASCADE ON DELETE CASCADE
