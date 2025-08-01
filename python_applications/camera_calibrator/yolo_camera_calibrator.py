@@ -1,6 +1,5 @@
 import time
 from itertools import product
-from typing import List
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from pydantic import BaseModel
 from ultralytics import YOLO
@@ -70,8 +69,8 @@ app = FastAPI()
 
 @app.post("/calibrate", response_model=CalibrationResponse)
 async def calibrate_endpoint(
-        images: List[UploadFile] = File(...),
-        reference_values: List[int] = Form(...)
+        images: list[UploadFile] = File(...),
+        reference_values: list[int] = Form(...)
 ):
     if len(images) != len(reference_values):
         raise HTTPException(
@@ -101,10 +100,13 @@ async def calibrate_endpoint(
         else:
             total_difference += pred - ref
 
-        if ref > 0:
-            score = max(0.0, (ref - abs(pred - ref)) / ref)
-        else:
-            score = 1.0 if pred == 0 else 0.0
+        # if ref > 0:
+        #     score = max(0.0, (ref - abs(pred - ref)) / ref)
+        # else:
+        #     score = 1.0 if pred == 0 else 0.0
+        # closeness_scores.append(score)
+
+        score = max(0.0, (ref - abs(pred - ref)) / ref) if ref > 0 else 1.0 if pred == 0 else 0.0
         closeness_scores.append(score)
 
     count_accuracy = sum(closeness_scores) / total * 100.0
