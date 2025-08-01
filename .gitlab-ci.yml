@@ -1,5 +1,4 @@
 include:
-    // motion-div spinner should render as a div with spinner class
   - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
