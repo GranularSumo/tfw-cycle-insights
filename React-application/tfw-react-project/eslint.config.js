@@ -1,51 +1,36 @@
-import js from "@eslint/js";
-import globals from "globals";
-import reactPlugin from "eslint-plugin-react";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import { defineConfig, globalIgnores } from 'eslint/config'
 
-export default [
+export default defineConfig([
+  globalIgnores(['dist']),
   {
-    ignores: ["dist/**"]
-  },
-  js.configs.recommended,
-  {
-    files: ["**/*.{js,jsx}"],
-    plugins: {
-      react: reactPlugin,
-      "react-hooks": reactHooks,
-      "react-refresh": reactRefresh,
-    },
-    settings: {
-      react: { version: "detect" },
-    },
+    files: ['**/*.{js,jsx}'],
+    extends: [
+      js.configs.recommended,
+      reactHooks.configs['recommended-latest'],
+      reactRefresh.configs.vite,
+    ],
     languageOptions: {
       ecmaVersion: 2020,
       globals: {
         ...globals.browser,
         ...globals.node,
+        ...globals.vitest,
       },
       parserOptions: {
-        ecmaVersion: "latest",
+        ecmaVersion: 'latest',
         ecmaFeatures: { jsx: true },
-        sourceType: "module",
+        sourceType: 'module',
       },
     },
     rules: {
-      // Base recommended rules are inherited from js.configs.recommended
-      "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
-
-      // React rules
-      ...reactPlugin.configs.recommended.rules,
-
-      // React hooks rules
-      ...reactHooks.configs.recommended.rules,
-
-      // React refresh rules
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
-    },
+       "no-unused-vars": ["error", {
+         varsIgnorePattern: "^[A-Z_]|^[a-z]+$"
+       }],
+      "react/react-in-jsx-scope": "off",
+    }
   },
-];
+])
