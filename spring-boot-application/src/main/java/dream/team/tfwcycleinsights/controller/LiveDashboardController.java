@@ -37,7 +37,8 @@ public class LiveDashboardController {
     @PostMapping("/upload")
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload)
             throws JsonProcessingException {
-        Map<String, Object> deltaEvent = bicycleCountService.processBicycleCount(payload);
+        Map<String, Object> deltaEvent =
+                bicycleCountService.processBicycleCount(payload);
         String json = mapper.writeValueAsString(deltaEvent);
         sink.tryEmitNext(json);
 

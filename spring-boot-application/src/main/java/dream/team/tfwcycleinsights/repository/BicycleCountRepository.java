@@ -83,7 +83,8 @@ public class BicycleCountRepository {
     }
 
     public void insertCount(int cameraId, int count, String timestamp) {
-        String sql = "INSERT INTO bicycle_count_update (camera_id, bike_count, timestamp) " +
+        String sql = "INSERT INTO bicycle_count_update " +
+                "(camera_id, bike_count, timestamp) " +
                 "VALUES (?, ?, ?)";
         jdbc.update(sql, cameraId, count, timestamp);
     }
