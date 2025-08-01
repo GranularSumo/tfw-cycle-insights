@@ -3,7 +3,6 @@ import CameraManager from './components/Admin/CameraManager.jsx';
 import StationManager from './components/Admin/StationManager.jsx';
 import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
-import StationMap from "./components/StationMap/StationMap.jsx";
 import StationsProvider from './contexts/StationsProvider.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import Overview from './pages/Overview/Overview.jsx';
@@ -28,7 +27,6 @@ function App() {
             <Route path='/upload' element={<ImageUpload />} />
             <Route path='/admin-stations' element={<StationManager />} />
             <Route path='/admin-cameras' element={<CameraManager />} />
-            <Route path='/map' element={<StationMap />} />
           </Routes>
         </DashboardLayout>
         </StationsProvider>
