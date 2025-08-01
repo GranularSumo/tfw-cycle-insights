@@ -71,4 +71,20 @@ public class BicycleCountRepository {
                 });
     }
 
+    public Integer findLatestCountByCameraId(int cameraId) {
+        String sql = "SELECT bike_count FROM bicycle_count_update " +
+                "WHERE camera_id = ? ORDER BY timestamp DESC LIMIT 1";
+        return jdbc.query(sql, rs -> {
+            if (rs.next()) {
+                return rs.getInt("bike_count");
+            }
+            return null;
+        }, cameraId);
+    }
+
+    public void insertCount(int cameraId, int count, String timestamp) {
+        String sql = "INSERT INTO bicycle_count_update (camera_id, bike_count, timestamp) " +
+                "VALUES (?, ?, ?)";
+        jdbc.update(sql, cameraId, count, timestamp);
+    }
 }

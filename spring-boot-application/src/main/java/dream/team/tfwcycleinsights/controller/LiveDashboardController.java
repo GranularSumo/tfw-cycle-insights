@@ -37,26 +37,7 @@ public class LiveDashboardController {
     @PostMapping("/upload")
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload)
             throws JsonProcessingException {
-        String fetchSql = "SELECT bike_count FROM bicycle_count_update " +
-                "WHERE camera_id = ? ORDER BY timestamp DESC LIMIT 1";
-        Integer prevCount = jdbcTemplate.query(fetchSql, rs -> {
-            if (rs.next()) {
-                return rs.getInt("bike_count");
-            }
-            return null;
-        }, payload.getCameraId());
-
-        String insertSql = "INSERT INTO bicycle_count_update (camera_id, bike_count, timestamp) " +
-                "VALUES (?, ?, ?)";
-        jdbcTemplate.update(insertSql, payload.getCameraId(), payload.getCount(), payload.getTimestamp());
-
-        int delta = (prevCount != null) ? payload.getCount() - prevCount : payload.getCount();
-
-        Map<String, Object> deltaEvent = new HashMap<>();
-        deltaEvent.put("cameraId", payload.getCameraId());
-        deltaEvent.put("delta", delta);
-        deltaEvent.put("timestamp", payload.getTimestamp());
-
+        Map<String, Object> deltaEvent = bicycleCountService.processBicycleCount(payload);
         String json = mapper.writeValueAsString(deltaEvent);
         sink.tryEmitNext(json);
 

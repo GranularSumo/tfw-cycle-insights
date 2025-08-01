@@ -1,6 +1,7 @@
 package dream.team.tfwcycleinsights.service;
 
 import dream.team.tfwcycleinsights.dto.StationUsageDTO;
+import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
 import dream.team.tfwcycleinsights.repository.OverflowRepository;
@@ -10,10 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -73,5 +71,18 @@ public class BicycleCountService {
                                                   LocalDate start,
                                                   LocalDate end) {
         return overflowRepository.frequency(stationId, start, end);
+    }
+
+    public Map<String, Object> processBicycleCount(BicycleCount payload) {
+        Integer prevCount = bicycleCountRepository.findLatestCountByCameraId(payload.getCameraId());
+        bicycleCountRepository.insertCount(payload.getCameraId(), payload.getCount(), String.valueOf(payload.getTimestamp()));
+        int delta = (prevCount != null) ? payload.getCount() - prevCount : payload.getCount();
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("cameraId", payload.getCameraId());
+        result.put("delta", delta);
+        result.put("timestamp", payload.getTimestamp());
+
+        return result;
     }
 }
