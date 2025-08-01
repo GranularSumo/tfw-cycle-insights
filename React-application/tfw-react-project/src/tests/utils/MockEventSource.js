@@ -56,7 +56,7 @@ export class MockEventSource {
 }
 
 //store the created mockEventSource
-MockEventSource.instances = [];
+MockEventSource.instance = [];
 
 //Make the method globally available so that the data can be parsed to other test methods
 export function mockEventSourceGlobal(){

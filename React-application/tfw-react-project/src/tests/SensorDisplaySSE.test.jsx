@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import { beforeEach, afterEach, expect, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import SensorDisplay from '../components/SensorDisplay/SensorDisplay.jsx';
@@ -14,6 +14,7 @@ function mockData (overrides = {})  {
         ...overrides, //replace any field values when new data are parsed
     };
 }
+
 
 beforeEach(() => {
 //reset any existing instances
@@ -42,6 +43,7 @@ afterEach(() => {
             </Routes>
         </MemoryRouter>
     );
+
         expect(await screen.findByText(/Total bays:/i)).toBeInTheDocument();
         expect(screen.getByText('100')).toBeInTheDocument();
         expect(screen.getByText(/Free bays:/i)).toBeInTheDocument();
@@ -88,6 +90,43 @@ render(
     await waitFor(() => {
     expect(screen.getByText('Connection error')).toBeInTheDocument();
     });
+});
+
+it('SSE error triggers console.error, sets error state, and shows fallback', async () => {
+    render(
+        <MemoryRouter initialEntries={['/stations/3']}>
+            <Routes>
+                <Route path="/stations/:stationId" element={<SensorDisplay />} />
+            </Routes>
+        </MemoryRouter>
+    );
+
+    // Wait for initial fetch to succeed
+    expect(await screen.findByText(/Total bays:/i)).toBeInTheDocument();
+    expect(screen.getByText('100')).toBeInTheDocument();
+
+    const es = MockEventSource.latest();
+    expect(es).toBeDefined();
+
+    // Spy on console.error to ensure the error handler is called
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    // Trigger SSE error
+    act(() => {
+        es.triggerError(new Error('stream failed'));
+    });
+
+    // After the error, UI should reflect error
+    await waitFor(() => {
+        expect(screen.getByText('Connection error')).toBeInTheDocument();
+    });
+
+    // console.error should call with the SSE error
+    expect(consoleSpy).toHaveBeenCalled();
+    consoleSpy.mockRestore();
+
+    // EventSource should have been closed
+    expect(es.closed).toBe(true);
 });
 
 it("Test that when malformed JSON parsed using SSE does crash and retains previous data", async () => {

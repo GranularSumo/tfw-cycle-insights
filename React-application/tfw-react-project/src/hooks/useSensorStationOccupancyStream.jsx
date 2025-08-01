@@ -9,6 +9,7 @@ export function useSensorStationOccupancyStream(stationId) {
     const [error, setError] = useState(null);
     const [occupancy, setOccupancy] = useState(null);
 
+
     useEffect(() => {
         if (!stationId) return;
 
