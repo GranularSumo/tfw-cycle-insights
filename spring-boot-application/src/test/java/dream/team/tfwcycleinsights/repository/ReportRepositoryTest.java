@@ -51,8 +51,8 @@ public class ReportRepositoryTest {
                 2, "Station Two", 50, 2);
 
         jdbcTemplate.update(
-                "INSERT INTO camera (id, type, preferred_model) VALUES (?, ?, ?)",
-                101, "TypeA", "YOLOv8");
+                "INSERT INTO camera (id, name, conf, iou, imgsz, calibrated) VALUES (?, ?, ?, ?, ?, ?)",
+                101, "test", 0.1, 0.2, 46, true);
         jdbcTemplate.update(
                 "INSERT INTO station_cameras (station_id, camera_id) VALUES (?, ?)",
                 1, 101);
