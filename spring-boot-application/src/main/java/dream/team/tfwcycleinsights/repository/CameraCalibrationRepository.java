@@ -19,13 +19,15 @@ public class CameraCalibrationRepository {
             "UPDATE camera SET " +
             "conf = ?, " +
             "iou = ?, " +
-            "imgsz = ? " +
+            "imgsz = ?, " +
+            "calibrated = ? " +
             "WHERE id = ?";
     jdbc.update(
             sql,
             calibrationResult.getThreshold(),
             calibrationResult.getIou(),
             calibrationResult.getImgsz(),
+            true,
             cameraId);
   }
 }

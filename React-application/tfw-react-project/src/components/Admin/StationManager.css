@@ -1,3 +1,7 @@
+.station-manager {
+    width: 100%;
+}
+
 .station-manager p {
     margin: 20px 0;
     color: #666;
@@ -54,6 +58,7 @@
     display: flex;
     gap: 10px;
     margin-top: 20px;
+    margin-bottom: 20px;
 }
 
 .button-row button {
@@ -81,4 +86,8 @@
 .delete-button:hover:not(:disabled) {
     color: white;
     background-color: darkred;
+}
+
+.calibrate-button:hover:not(:disabled) {
+    background-color: lightgreen;
 }

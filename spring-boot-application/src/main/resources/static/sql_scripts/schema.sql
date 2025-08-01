@@ -31,10 +31,12 @@ CREATE TABLE station
 
 CREATE TABLE camera
 (
-    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50),
     conf DECIMAL(3,2) unsigned not null,
     iou DECIMAL(3,2) unsigned not null,
-    imgsz INT unsigned not null
+    imgsz INT unsigned not null,
+    calibrated BOOL DEFAULT FALSE NOT NULL
 ) ENGINE = InnoDB;
 
 

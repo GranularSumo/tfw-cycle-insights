@@ -32,12 +32,12 @@ values ('Cardiff Central', 152, 1),
        ('Pontarddulais', 6, 2);
 
 
-INSERT INTO camera (conf, iou, imgsz)
-VALUES (0.5, 0.95, 1600),
-       (0.5, 0.95, 1600),
-       (0.5, 0.95, 1600),
-       (0.5, 0.95, 1600),
-       (0.5, 0.95, 1600);
+INSERT INTO camera (name, conf, iou, imgsz)
+VALUES ('Camera 1',0.5, 0.95, 1600),
+       ('Another Camera', 0.5, 0.95, 1600),
+       ('Broken Camera',0.5, 0.95, 1600),
+       ('Bike Camera',0.5, 0.95, 1600),
+       ('Such a Good Camera!',0.5, 0.95, 1600);
 
 INSERT INTO sensor (station_id, name)
 VALUES

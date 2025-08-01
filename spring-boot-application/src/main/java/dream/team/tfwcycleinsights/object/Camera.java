@@ -11,6 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Camera {
     private int id;
-    private String preferredModel;
+    private String name;
     private int stationId;
+    private boolean calibrated;
 }

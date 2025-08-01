@@ -1,65 +1,76 @@
-import {useContext, useRef, useState} from 'react';
+import React, { useContext, useEffect, useState, useRef } from 'react';
 import Compressor from 'compressorjs';
 import uploadIcon from '../../assets/upload_photo_icon.svg';
-import {StationsContext} from '../../contexts/StationsContext.js';
+import { StationsContext } from '../../contexts/StationsContext.js';
 import DropdownFilter from '../DropdownFilter/DropdownFilter.jsx';
 import './ImageUpload.css';
 
-function ImageUploader() {
+export default function ImageUploader() {
     const fileInput = useRef(null);
     const [isDragOver, setIsDragOver] = useState(false);
     const [filterType, setFilterType] = useState('Station');
     const [trains] = useState([]);
-    const [cameras] = useState([]);
 
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [selectedTrain, setSelectedTrain] = useState(null);
+    // Stations & Cameras
+    const { stations } = useContext(StationsContext);
     const [selectedStation, setSelectedStation] = useState(null);
-    const [selectedCamera, setSelectedCamera] = useState(null);
+    const [cameras, setCameras] = useState([]);
+    const [selectedCameraId, setSelectedCameraId] = useState(null);
 
-    const {stations} = useContext(StationsContext);
+    // File & submission state
+    const [selectedFile, setSelectedFile] = useState(null);
     const [referenceValue, setReferenceValue] = useState('');
     const [submittedReferenceValue, setSubmittedReferenceValue] = useState(null);
     const [bicycleCount, setBicycleCount] = useState(null);
 
-
-    const submitCheck = () => {
-        if (selectedStation && selectedCamera && selectedFile) {
-            setSubmittedReferenceValue(referenceValue ? parseInt(referenceValue, 10) : null);
-            sendImage(selectedFile);
+    // Fetch cameras when a station is selected
+    useEffect(() => {
+        if (filterType === 'Station' && selectedStation) {
+            fetch(`/api/stations/${selectedStation.id}/cameras`)
+                .then(res => res.json())
+                .then(data => setCameras(data))
+                .catch(err => {
+                    console.error('Error fetching cameras:', err);
+                    setCameras([]);
+                });
         } else {
-            alert("A file, station and camera must be selected before submission")
+            setCameras([]);
         }
-    };
+        setSelectedCameraId(null);
+    }, [filterType, selectedStation]);
 
-    const sendImage = async file => {
-        const formData = new FormData();
-        formData.append('image', file);
-        //formData.append('stationId', selectedStation?.id);
-        formData.append('cameraId', selectedCamera);
-        formData.append('sourceType', filterType)
-        //This can be used in future for preferential models
-        formData.append('referenceValue', submittedReferenceValue != null ? submittedReferenceValue : '');
+    // Build dropdown options for cameras
+    const cameraOptions = filterType === 'Station'
+        ? cameras.map(cam => ({ id: cam.id, name: cam.name || `Camera ${cam.id}` }))
+        : [];
 
+    // Handle file compression
+    const MAX_SIZE_MB = 5;
+    const QUALITY = 0.98;
+    const MAX_DIMENSION = 1920;
+    const compressIfNeeded = file =>
+        new Promise(resolve => {
+            if (file.size <= MAX_SIZE_MB * 1024 * 1024) {
+                resolve(file);
+            } else {
+                new Compressor(file, {
+                    quality: QUALITY,
+                    maxWidth: MAX_DIMENSION,
+                    maxHeight: MAX_DIMENSION,
+                    convertSize: MAX_SIZE_MB * 1024 * 1024,
+                    success: result => resolve(result),
+                    error: () => resolve(file)
+                });
+            }
+        });
 
-        try {
-            const res = await fetch('/api/uploadImage', {method: 'POST', body: formData});
-            if (!res.ok) throw new Error('Upload failed');
-            const count = await res.json();
-            setBicycleCount(count);
-            console.log("Detection Response:", count);
-        } catch (e) {
-            console.error('Upload error:', e);
-        }
-    };
-
-    const handleFile = async (file) => {
+    const handleFile = async file => {
         if (!file) return;
-
         const processed = await compressIfNeeded(file);
         setSelectedFile(processed);
     };
 
+    // Handlers for drag/drop and file input
     const onFileChange = e => handleFile(e.target.files[0]);
     const onDrop = e => {
         e.preventDefault();
@@ -72,39 +83,37 @@ function ImageUploader() {
     };
     const onDragLeave = () => setIsDragOver(false);
 
-    const cameraOptions = filterType === 'Station'
-        ? (selectedStation?.cameraIds || [])
-        : cameras.map(cam => cam.id);
+    // Submit image and reference values
+    const submitCheck = () => {
+        if (selectedStation && selectedCameraId && selectedFile) {
+            setSubmittedReferenceValue(referenceValue ? parseInt(referenceValue, 10) : null);
+            sendImage(selectedFile);
+        } else {
+            alert('A file, station and camera must be selected before submission');
+        }
+    };
 
-    /* ─────────────────────── compression settings ─────────────────────── */
-    const MAX_SIZE_MB = 5;     // any image over 5 MB will be compressed
-    const QUALITY = 0.98;   // Can be in range of 0–1, tweak to taste
-    const MAX_DIMENSION = 1920;  // The resize cap
+    const sendImage = async file => {
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('cameraId', selectedCameraId);
+        formData.append('sourceType', filterType);
+        formData.append(
+            'referenceValue',
+            submittedReferenceValue != null ? submittedReferenceValue : ''
+        );
 
-    const compressIfNeeded = (file) =>
-        new Promise((resolve) => {
-            if (file.size <= MAX_SIZE_MB * 1024 * 1024) {
-                return resolve(file);
-            }
-
-            new Compressor(file, {
-                quality: QUALITY,
-                maxWidth: MAX_DIMENSION,
-                maxHeight: MAX_DIMENSION,
-                convertSize: MAX_SIZE_MB * 1024 * 1024,
-                success: (result) => {
-                    console.log(
-                        `Compressed ${file.name} from ${(file.size / 1e6).toFixed(2)} MB ` +
-                        `to ${(result.size / 1e6).toFixed(2)} MB`
-                    );
-                    resolve(result);
-                },
-                error: (err) => {
-                    console.error('Compression error – using original file', err);
-                    resolve(file);
-                },
-            });
-        });
+        try {
+            const res = await fetch('/api/uploadImage', { method: 'POST', body: formData });
+            if (!res.ok) throw new Error('Upload failed');
+            const count = await res.json();
+            setBicycleCount(count);
+            console.log('Detection Response:', count);
+        } catch (e) {
+            console.error('Upload error:', e);
+            alert('Upload failed. Please try again.');
+        }
+    };
 
     return (
         <div className="drop-zone-container">
@@ -113,99 +122,76 @@ function ImageUploader() {
                 accept="image/png, image/jpeg"
                 ref={fileInput}
                 onChange={onFileChange}
-                style={{display: 'none'}}
+                style={{ display: 'none' }}
             />
+
             <div
-                className={`drop-zone ${isDragOver && 'is-dragover'}`}
+                className={`drop-zone ${isDragOver ? 'is-dragover' : ''}`}
                 onClick={() => fileInput.current.click()}
                 onDragOver={onDragOver}
                 onDragEnter={onDragOver}
                 onDragLeave={onDragLeave}
                 onDrop={onDrop}
             >
-                <img src={uploadIcon} alt="Upload icon"/>
+                <img src={uploadIcon} alt="Upload icon" />
                 <p><strong>Choose an image</strong> or drag one here.</p>
-                &nbsp;
             </div>
 
-            {selectedFile && selectedFile.name && (
-                <p className="image-name">Image: {selectedFile.name}</p>
-            )}
-            &nbsp;
+            {selectedFile && <p className="image-name">Image: {selectedFile.name}</p>}
 
             <p><strong>Upload an image, and select a station and camera to submit</strong></p>
 
             <div className="filter-row">
-                {/*We may not need a selector for trains in future, so layout can be subject to change*/}
                 <div className="filter-buttons">
                     <button
                         className={filterType === 'Train' ? 'active' : ''}
-                        onClick={() => {
-                            setFilterType('Train');
-                            setSelectedCamera(null);
-                        }}
-                    >Train
-                    </button>
+                        onClick={() => { setFilterType('Train'); setSelectedStation(null); }}
+                    >Train</button>
                     <button
                         className={filterType === 'Station' ? 'active' : ''}
-                        onClick={() => {
-                            setFilterType('Station');
-                            setSelectedCamera(null);
-                        }}
-                    >Station
-                    </button>
+                        onClick={() => { setFilterType('Station'); setSelectedStation(null); }}
+                    >Station</button>
                 </div>
+
                 <DropdownFilter
                     filterType={filterType}
                     options={filterType === 'Train' ? trains : stations}
-                    selectedOption={filterType === 'Train' ? selectedTrain : selectedStation}
+                    selectedOption={filterType === 'Train' ? trains.find(t => t.id === selectedStation?.id) : selectedStation}
                     onSelect={opt => {
                         if (filterType === 'Train') {
-                            setSelectedTrain(opt);
-                            setSelectedStation(null);
+                            // handle train selection if implemented
                         } else {
                             setSelectedStation(opt);
-                            setSelectedTrain(null);
                         }
-                        setSelectedCamera(null);
+                        setSelectedCameraId(null);
                     }}
                 />
+
                 <DropdownFilter
                     filterType="Camera"
                     options={cameraOptions}
-                    selectedOption={selectedCamera}
-                    onSelect={setSelectedCamera}
+                    selectedOption={cameraOptions.find(o => o.id === selectedCameraId)}
+                    onSelect={opt => setSelectedCameraId(opt.id)}
                 />
             </div>
 
             <div className="submit-row">
-                <input type="number" className="reference-input"
-                       id="reference" min="0"
-                       value={referenceValue}
-                       onChange={(e) => setReferenceValue(e.target.value)}
-                       onKeyDown={(e) => {
-                           if (e.key === '-' || e.key === '.') {
-                               e.preventDefault();
-                           }
-                       }}
-                       placeholder="Expected value (optional)"
+                <input
+                    type="number"
+                    className="reference-input"
+                    min="0"
+                    value={referenceValue}
+                    onChange={e => setReferenceValue(e.target.value)}
+                    onKeyDown={e => { if (e.key === '-' || e.key === '.') e.preventDefault(); }}
+                    placeholder="Expected value (optional)"
                 />
-
-                <button className="submit-button"
-                        onClick={() => submitCheck()}>Submit
-                </button>
-                &nbsp;
+                <button className="submit-button" onClick={submitCheck}>Submit</button>
             </div>
-
-            <p>The image will be analysed and the number of bicycles will be returned.<br></br>
-                You may experience some delay in receiving results.
-            </p>
-            &nbsp;
 
             {bicycleCount && (
                 <div className="results">
                     <p><strong>Detected count:</strong> {bicycleCount.count}</p>
-                    {submittedReferenceValue !== null && (
+                    {submittedReferenceValue != null && (
                         <p>Expected count: {submittedReferenceValue}</p>
                     )}
                 </div>
@@ -213,5 +199,3 @@ function ImageUploader() {
         </div>
     );
 }
-
-export default ImageUploader;

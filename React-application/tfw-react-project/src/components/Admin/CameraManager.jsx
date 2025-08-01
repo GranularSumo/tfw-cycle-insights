@@ -1,15 +1,21 @@
-import { useContext, useEffect, useState } from "react";
+import {useContext, useEffect, useState, useRef, useLayoutEffect} from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import DropdownFilter from "../DropdownFilter/DropdownFilter";
 import "./StationManager.css";
+import CameraCalibrationUploader from "../CameraCalibration/CameraCalibrationUploader.jsx";
+import { AnimatePresence, motion } from "motion/react";
 
 function CameraManager() {
     const { stations } = useContext(StationsContext);
     const [selectedStationId, setSelectedStationId] = useState(null);
     const [cameras, setCameras] = useState([]);
     const [selectedCameraId, setSelectedCameraId] = useState(null);
+    const [calibrateIsVisible, setCalibrateIsVisible] = useState(false);
+    const calibrateSectionRef = useRef(null);
 
     const selectedStation = stations.find((s) => s.id === selectedStationId);
+
+    const MAX_NAME_LENGTH = 50;
 
     useEffect(() => {
         if (selectedStationId) {
@@ -19,6 +25,12 @@ function CameraManager() {
             setSelectedCameraId(null);
         }
     }, [selectedStationId]);
+
+    useLayoutEffect(() => {
+        if (calibrateIsVisible && calibrateSectionRef.current) {
+            calibrateSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }, [calibrateIsVisible]);
 
     const fetchCameras = async (stationId) => {
         try {
@@ -36,20 +48,43 @@ function CameraManager() {
         }
     };
 
+    const handleCameraChange = (e) => {
+        setSelectedCameraId(e.target.value ? parseInt(e.target.value) : null)
+        setCalibrateIsVisible(false);
+    }
+
     const handleAddCamera = async () => {
         if (!selectedStationId) {
             alert("Please select a station first");
             return;
         }
 
+        let nameInput;
+        while (true) {
+            nameInput = window.prompt(`Please enter a name for the camera (1-${MAX_NAME_LENGTH} characters):`);
+            if (nameInput === null) {
+                return;
+            }
+            const trimmed = nameInput.trim();
+            if (!trimmed) {
+                alert("Camera name cannot be empty.");
+                continue;
+            }
+            if (trimmed.length > MAX_NAME_LENGTH) {
+                alert(`Camera name cannot exceed ${MAX_NAME_LENGTH} characters.`);
+            }
+
+            nameInput = trimmed;
+            break;
+        }
+
         try {
-            //Model is null because it will be set via reference in image upload
             const res = await fetch("/api/cameras", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     stationId: selectedStationId,
-                    preferredModel: null
+                    name: nameInput,
                 }),
             });
 
@@ -104,7 +139,16 @@ function CameraManager() {
             console.error(err);
             alert("Failed to delete camera: " + err.message);
         }
+        setCalibrateIsVisible(false);
     };
+
+    const handleCalibrateCamera = () => {
+        setCalibrateIsVisible(true);
+    }
+
+    const canCalibrateCamera = () => {
+        return selectedCameraId !== null;
+    }
 
     const canAddCamera = () => {
         return selectedStationId !== null;
@@ -113,6 +157,13 @@ function CameraManager() {
     const canDeleteCamera = () => {
         return selectedCameraId !== null;
     };
+
+    const handleCalibrationComplete = () => {
+        if (selectedStationId) {
+            fetchCameras(selectedStationId);
+            setCalibrateIsVisible(false);
+        }
+    }
 
     return (
         <div className="station-manager">
@@ -126,11 +177,12 @@ function CameraManager() {
                 onSelect={(option) => {
                     setSelectedStationId(option.id);
                     setSelectedCameraId(null);
+                    setCalibrateIsVisible(false);
                 }}
             />
 
             <p>Select a station to view its cameras, then add new cameras or select one to delete.<br/>
-                <em>(Camera IDs are auto-generated and preferred models are set via image upload referencing.)</em></p>
+                <em>(Camera IDs are auto-generated and cameras are calibrated via the camera calibration tool.)</em></p>
             
             {selectedStationId && (
                 <>
@@ -139,12 +191,12 @@ function CameraManager() {
                             <label>Cameras for <strong>{selectedStation?.name}</strong>:</label>
                             <select style={{ marginTop: '10px' }}
                                 value={selectedCameraId || ""}
-                                onChange={(e) => setSelectedCameraId(e.target.value ? parseInt(e.target.value) : null)}
+                                onChange={(e) =>  handleCameraChange(e)}
                             >
                                 <option value="">-- Select Camera to Delete --</option>
                                 {cameras.map((camera) => (
                                     <option key={camera.id} value={camera.id}>
-                                        Camera {camera.id} {camera.preferredModel ? `(${camera.preferredModel})` : '(No model set)'}
+                                        {camera.name} {camera.calibrated ? '(Calibrated)' : '(Not Calibrated)'}
                                     </option>
                                 ))}
                             </select>
@@ -165,9 +217,30 @@ function CameraManager() {
             <div className="button-row">
                 <button onClick={handleAddCamera} disabled={!canAddCamera()}
                     className="add-button">Add Camera</button>
+                <button onClick={handleCalibrateCamera} disabled={!canCalibrateCamera()}
+                    className="calibrate-button">Calibrate Camera</button>
                 <button onClick={handleDeleteCamera} disabled={!canDeleteCamera()}
                     className="delete-button">Delete Camera</button>
+
             </div>
+
+            <AnimatePresence>
+                {calibrateIsVisible && (
+                    <motion.div
+                        key={"calibrate"}
+                        ref={calibrateSectionRef}
+                        initial={{ opacity: 0, scale: 0 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0 }}
+                    >
+                        <CameraCalibrationUploader
+                            selectedCamera={selectedCameraId}
+                            onCalibrationComplete={handleCalibrationComplete}
+                        />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
         </div>
     );
 }

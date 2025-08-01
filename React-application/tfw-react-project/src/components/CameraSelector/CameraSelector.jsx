@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { StationsContext } from '../../../contexts/StationsContext';
-import DropdownFilter from '../../DropdownFilter/DropdownFilter.jsx';
+import { StationsContext } from '../../contexts/StationsContext.js';
+import DropdownFilter from '../DropdownFilter/DropdownFilter.jsx';
 import styles from './CameraSelector.module.css';
 
 export default function CameraSelector({ onChange }) {
