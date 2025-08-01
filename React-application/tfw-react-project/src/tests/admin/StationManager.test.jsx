@@ -287,6 +287,60 @@ describe('StationManager Component', () => {
         });
     });
 
+    test('handleUpdate', async () => {
+        global.fetch = vi.fn((url, options) => {
+            if (url === '/api/localAuthorities') {
+                return Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve(mockAuthorities),
+                });
+            }
+            if (url === 'http://localhost:8080/api/stations/1' && options.method === 'PUT') {
+                return Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ id: 1, name: 'New Cardiff' }),
+                });
+            }
+        });
+
+        renderStationManager();
+        
+        await waitFor(() => {
+            expect(screen.getByTestId('station-dropdown')).toBeInTheDocument();
+        });
+
+        const dropdown = screen.getByTestId('station-dropdown');
+        fireEvent.change(dropdown, { target: { value: '1' } });
+
+        await waitFor(() => {
+            expect(screen.getByPlaceholderText('Station Name')).toHaveValue('Cardiff');
+        });
+
+        fireEvent.change(screen.getByPlaceholderText('Station Name'), {
+            target: { value: 'New Cardiff' }
+        });
+
+        const updateButton = screen.getByText('Update');
+        await waitFor(() => {
+            expect(updateButton).not.toBeDisabled();
+        });
+        
+        fireEvent.click(updateButton);
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalledWith('http://localhost:8080/api/stations/1', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: 'New Cardiff',
+                    capacity: 50,
+                    localAuthorityId: 1,
+                }),
+            });
+            expect(global.alert).toHaveBeenCalledWith('New Cardiff successfully updated');
+        });
+    });
+
     test('handleDelete', async () => {
         global.fetch = vi.fn((url, options) => {
             if (url === '/api/localAuthorities') {
