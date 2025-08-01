@@ -64,7 +64,16 @@ public class CameraCalibrationService {
 
             if (resp != null && resp.getBody() != null) {
                 BestCalibrationResultDTO result = resp.getBody();
-                log.info("Calibrated → threshold={} iou={}, imgsz={}, (meanErr={}, stdErr={}), totalImages={}, exactMatches={}, countAccuracy={}, difference={}",
+                log.info(
+                        "Calibrated → " +
+                                "threshold={} " +
+                                "iou={}, " +
+                                "imgsz={}, " +
+                                "(meanErr={}, stdErr={}), " +
+                                "totalImages={}, " +
+                                "exactMatches={}, " +
+                                "countAccuracy={}, " +
+                                "difference={}",
                         result.getThreshold(),
                         result.getIou(),
                         result.getImgsz(),

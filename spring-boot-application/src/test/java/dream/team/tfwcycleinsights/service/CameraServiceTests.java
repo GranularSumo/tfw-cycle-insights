@@ -17,7 +17,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class CameraServiceTest {
+class CameraServiceTests {
 
     @Mock
     private CameraRepository cameraRepository;
@@ -30,7 +30,6 @@ class CameraServiceTest {
 
         Camera camera = new Camera();
         camera.setStationId(1);
-        camera.setPreferredModel(null);
 
         doNothing().when(cameraRepository).addCamera(camera);
         cameraService.addCamera(camera);
@@ -52,8 +51,8 @@ class CameraServiceTest {
 
         int stationId = 2;
         List<Camera> expectedCameras = Arrays.asList(
-                new Camera(1, "YOLOv8", 2),
-                new Camera(2, null, 2)
+                new Camera(1, "test", 2, true),
+                new Camera(2, null, 2, false)
         );
         when(cameraRepository.findCamerasByStationId(stationId)).thenReturn(
                 expectedCameras);
@@ -62,7 +61,7 @@ class CameraServiceTest {
         assertEquals(expectedCameras, result);
         assertEquals(2, result.size());
         assertEquals(1, result.get(0).getId());
-        assertEquals("YOLOv8", result.get(0).getPreferredModel());
+        assertEquals("test", result.get(0).getName());
         assertEquals(2, result.get(0).getStationId());
 
         verify(cameraRepository).findCamerasByStationId(stationId);

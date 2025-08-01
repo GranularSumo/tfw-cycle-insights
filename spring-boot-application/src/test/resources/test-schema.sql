@@ -1,48 +1,118 @@
-DROP TABLE IF EXISTS station;
-CREATE TABLE station
-(
-    id                 BIGINT PRIMARY KEY,
-    capacity           INTEGER,
-    name               VARCHAR(100),
-    local_authority_id BIGINT
-);
+DROP DATABASE tfw_cycles;
 
-DROP TABLE IF EXISTS sensor;
-CREATE TABLE sensor
-(
-    id         BIGINT PRIMARY KEY,
-    station_id BIGINT,
-    name       VARCHAR(255)
-);
-DROP TABLE IF EXISTS camera;
-CREATE TABLE camera
-(
-    id BIGINT PRIMARY KEY
-);
-DROP TABLE IF EXISTS station_cameras;
-CREATE TABLE station_cameras
-(
-    station_id BIGINT,
-    camera_id  BIGINT
-);
-DROP TABLE IF EXISTS station_sensors;
-CREATE TABLE station_sensors
-(
-    station_id BIGINT,
-    sensor_id  BIGINT
-);
+CREATE DATABASE IF NOT EXISTS tfw_cycles
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+USE tfw_cycles;
 
-DROP TABLE IF EXISTS sensor_update_event;
-CREATE TABLE sensor_update_event
-(
-    id        BIGINT AUTO_INCREMENT PRIMARY KEY,
-    sensor_id BIGINT,
-    timestamp TIMESTAMP,
-    is_on     INTEGER
-);
-DROP TABLE IF EXISTS local_authority;
+
 CREATE TABLE local_authority
 (
-    id   BIGINT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL
-)
+    id   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    CONSTRAINT unique_local_authority_name UNIQUE (name)
+) ENGINE = InnoDB;
+
+
+CREATE TABLE station
+(
+    id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name               VARCHAR(100) NOT NULL,
+    capacity           INT UNSIGNED NOT NULL,
+    local_authority_id INT UNSIGNED NOT NULL,
+    CONSTRAINT fk_station_local_authority
+        FOREIGN KEY (local_authority_id)
+            REFERENCES local_authority (id)
+            ON UPDATE CASCADE
+            ON DELETE RESTRICT,
+    CONSTRAINT unique_station_name UNIQUE (name)
+) ENGINE = InnoDB;
+
+
+CREATE TABLE camera
+(
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50),
+    conf DECIMAL(3,2) unsigned not null,
+    iou DECIMAL(3,2) unsigned not null,
+    imgsz INT unsigned not null,
+    calibrated BOOL DEFAULT FALSE NOT NULL
+) ENGINE = InnoDB;
+
+
+CREATE TABLE sensor_update_event
+(
+    id        BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    timestamp DATETIME(3) NOT NULL,
+    is_on     TINYINT(1)  NOT NULL COMMENT '1 = active / bike present'
+) ENGINE = InnoDB;
+
+
+CREATE TABLE station_cameras
+(
+    station_id INT UNSIGNED NOT NULL,
+    camera_id  INT UNSIGNED NOT NULL,
+    PRIMARY KEY (station_id, camera_id),
+    CONSTRAINT fk_sc_station FOREIGN KEY (station_id)
+        REFERENCES station (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_sc_camera FOREIGN KEY (camera_id)
+        REFERENCES camera (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+
+CREATE TABLE station_sensors
+(
+    station_id INT UNSIGNED    NOT NULL,
+    sensor_id  BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (station_id, sensor_id),
+    CONSTRAINT fk_ss_station FOREIGN KEY (station_id)
+        REFERENCES station (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_ss_sensor FOREIGN KEY (sensor_id)
+        REFERENCES sensor_update_event (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+
+CREATE TABLE bicycle_count_update
+(
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    camera_id  INT UNSIGNED NOT NULL,
+    timestamp  DATETIME(3)  NOT NULL,
+    bike_count INT UNSIGNED NOT NULL,
+    CONSTRAINT fk_bcu_camera FOREIGN KEY (camera_id)
+        REFERENCES camera (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    INDEX idx_bcu_camera_timestamp (camera_id, timestamp)
+) ENGINE = InnoDB;
+
+CREATE TABLE sensor
+(
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    station_id INT UNSIGNED NOT NULL,
+    name       VARCHAR(100) NOT NULL,
+    CONSTRAINT fk_sensor_station
+        FOREIGN KEY (station_id)
+            REFERENCES station (id)
+            ON UPDATE CASCADE
+            ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+ALTER TABLE sensor_update_event
+    ADD COLUMN sensor_id BIGINT UNSIGNED AFTER id,
+    ADD CONSTRAINT fk_event_sensor
+        FOREIGN KEY (sensor_id)
+            REFERENCES sensor (id)
+            ON UPDATE CASCADE
+            ON DELETE CASCADE;
+
+ALTER TABLE station_sensors
+    DROP FOREIGN KEY fk_ss_sensor;
+
+ALTER TABLE station_sensors
+    ADD CONSTRAINT fk_ss_sensor
+        FOREIGN KEY (sensor_id)
+            REFERENCES sensor (id)
+            ON UPDATE CASCADE ON DELETE CASCADE;

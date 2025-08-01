@@ -12,8 +12,7 @@ public class CameraCalibrationRepository {
 
   public void saveCameraCalibration(
           BestCalibrationResultDTO calibrationResult,
-          int cameraId)
-  {
+          int cameraId) {
 
     String sql =
             "UPDATE camera SET " +
