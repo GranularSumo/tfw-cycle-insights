@@ -96,9 +96,7 @@ public class StationOccupancySSEControllerTest {
                 })
 
                 //expect the updated values have been applied
-                .assertNext(updatedDto ->
-
-                {
+                .assertNext(updatedDto -> {
                     assertThat(updatedDto.parkingCapacityTotal()).isEqualTo(
                             100);
                     assertThat(updatedDto.parkingOccupied()).isEqualTo(

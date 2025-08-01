@@ -17,7 +17,7 @@ public class SensorEventService {
         this.eventRepo = eventRepo;
         this.sink = sink;
     }
-    
+
     public void record(SensorEventDTO dto) {
         eventRepo.saveEvent(dto);
         sink.tryEmitNext(dto);
