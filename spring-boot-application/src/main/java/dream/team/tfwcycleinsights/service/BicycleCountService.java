@@ -78,8 +78,8 @@ public class BicycleCountService {
     }
 
     public Map<String, Object> processBicycleCount(BicycleCount payload) {
-        Integer prevCount = bicycleCountRepository.findLatestCountByCameraId
-                (payload.getCameraId());
+        Integer prevCount =
+                bicycleCountRepository.findLatestCountByCameraId(payload.getCameraId());
         bicycleCountRepository.insertCount(payload.getCameraId(),
                 payload.getCount(), String.valueOf(payload.getTimestamp()));
         int delta = (prevCount != null) ? payload.getCount() - prevCount : payload.getCount();
