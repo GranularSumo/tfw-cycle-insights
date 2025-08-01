@@ -20,7 +20,6 @@ export default function CameraCalibrationUploader({
   const resultsRef = useRef(null);
   const imageSectionRef = useRef(null);
   const fileUploadRef = useRef(null);
-  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     if (uploadedImages.length === MAX_IMAGES) {
@@ -39,12 +38,6 @@ export default function CameraCalibrationUploader({
       resultsRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [calibrationResults]);
-
-  useEffect(() => {
-    if (calibrationResults) {
-      setModalOpen(true);
-    }
-  }, [calibrationResults, onCalibrationComplete]);
 
   const addImage = (img) => setUploadedImages((prev) => [...prev, img]);
 

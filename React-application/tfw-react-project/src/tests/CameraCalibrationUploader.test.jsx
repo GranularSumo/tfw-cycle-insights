@@ -12,7 +12,7 @@ vi.mock("motion/react", () => ({
 }));
 
 vi.mock("../components/FileUploadArea/FileUploadArea.jsx", () => ({
-  default: ({ maxImages, uploadedCount, onImageAdded }) => (
+  default: ({ onImageAdded }) => (
     <button
       data-testid="add-image"
       onClick={() =>
@@ -28,7 +28,7 @@ vi.mock("../components/FileUploadArea/FileUploadArea.jsx", () => ({
 }));
 
 vi.mock("../components/ImageSection/ImageSection.jsx", () => ({
-  default: ({ images, setImages }) => (
+  default: ({ images }) => (
     <div data-testid="image-section">Images: {images.length}</div>
   ),
 }));
