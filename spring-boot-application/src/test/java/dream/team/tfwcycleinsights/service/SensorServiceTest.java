@@ -38,7 +38,7 @@ public class SensorServiceTest {
 
         StepVerifier.create(sink.asFlux())
                 .then(() -> sensorEventService.record(dto))
-                //Expect the same Dto to match the emit
+                //Expect the same Dto to match emit
                 .expectNextMatches(
                         emitted -> emitted.stationId().equals(dto.stationId())
                                 && emitted.sensorId().equals(dto.sensorId())

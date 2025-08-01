@@ -17,14 +17,7 @@ public class SensorEventService {
         this.eventRepo = eventRepo;
         this.sink = sink;
     }
-
-    //constructor for SensorServiceTest - ignored during normal springboot execution
-    public SensorEventService(SensorEventRepository eventRepo) {
-        this(eventRepo,
-                Sinks.many().multicast().onBackpressureBuffer()
-        );
-    }
-
+    
     public void record(SensorEventDTO dto) {
         eventRepo.saveEvent(dto);
         sink.tryEmitNext(dto);
