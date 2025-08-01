@@ -19,7 +19,7 @@ public class CalibrationRepositoryTests {
   private CameraCalibrationRepository repository;
 
   @Test
-  void saveCameraCalibration_executesUpdateWithCorrectSqlAndParams() {
+  void saveCameraCalibrationExecutesUpdateWithCorrectSqlAndParams() {
     BestCalibrationResultDTO dto = new BestCalibrationResultDTO(
             /* threshold */ 0.55f,
             /* iou       */ 0.66f,

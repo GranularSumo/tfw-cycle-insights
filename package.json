@@ -5,8 +5,8 @@
   "scripts": {
     "dev:BACKEND": "cd spring-boot-application && ./gradlew bootRun",
     "dev:FRONTEND": "cd React-application/tfw-react-project && npm run dev",
-    "dev:YOLO": "uvicorn yolo:app --reload --port 8000 --app-dir python_applications/models",
-    "dev:YOLO_CALIBRATOR": "uvicorn yolo_camera_calibrator:app --reload --port 8001 --app-dir python_applications/models",
+    "dev:YOLO": "uvicorn yolo:app --reload --port 8000 --app-dir python_applications/model",
+    "dev:YOLO_CALIBRATOR": "uvicorn yolo_camera_calibrator:app --reload --port 8001 --app-dir python_applications/model",
     "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO,YOLO_CALIBRATOR -c magenta,cyan,yellow,blue npm:dev:BACKEND npm:dev:FRONTEND npm:dev:YOLO npm:dev:YOLO_CALIBRATOR"
   },
   "repository": {

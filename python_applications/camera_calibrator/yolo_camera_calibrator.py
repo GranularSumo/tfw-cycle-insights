@@ -1,8 +1,6 @@
 import time
 from itertools import product
 from typing import List
-
-import cv2
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from pydantic import BaseModel
 from ultralytics import YOLO
@@ -14,18 +12,8 @@ IOU = [0.85, 0.9, 0.95]
 SIZE = [640, 960, 1280, 1600]
 
 
-model = YOLO('../yolo11x.pt')
+model = YOLO('../../yolo11x.pt')
 bicycle_id = [i for i, n in model.names.items() if n == 'bicycle'][0]
-
-def apply_clahe(image):
-    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
-    l, a, b = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(4,4))
-    l_eq = clahe.apply(l)
-    lab_eq = cv2.merge((l_eq, a, b))
-    img_clahe = cv2.cvtColor(lab_eq, cv2.COLOR_Lab2LBGR)
-    return img_clahe
-
 
 def calibrate(
         images,
