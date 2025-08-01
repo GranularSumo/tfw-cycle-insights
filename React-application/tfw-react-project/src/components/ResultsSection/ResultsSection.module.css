@@ -1,44 +1,43 @@
 .card {
-    margin: 1.5rem 0;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    overflow: hidden;
-    /*border-left: 4px solid #10b981;*/
-    background-color: #ffffff;
-    border: 1px solid #e4e4e4;
+  margin: 1.5rem 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  /*border-left: 4px solid #10b981;*/
+  background-color: #ffffff;
+  border: 1px solid #e4e4e4;
 }
 
 .header {
-    background-color: #cff4f7;
-    padding: 1rem;
+  background-color: #cff4f7;
+  padding: 1rem;
 }
 
 .header h3 {
-    margin: 0;
-    font-size: 1.25rem;
-    /*color: #065f46;*/
+  margin: 0;
+  font-size: 1.25rem;
+  /*color: #065f46;*/
 }
 
 .body {
-    padding: 1rem 1.5rem;
-    font-size: 1rem;
-    line-height: 1.5;
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .body p {
-    margin: 0 0 0.75rem;
+  margin: 0 0 0.75rem;
 }
 
 .statusMessage {
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    background-color: #fef3c7;
-    border: 1px solid #fcd34d;
-    color: #92400e;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background-color: #fef3c7;
+  border: 1px solid #fcd34d;
+  color: #92400e;
 }
 
 .note {
-    font-style: italic;
-    color: #4b5563;
+  font-style: italic;
+  color: #4b5563;
 }
-

@@ -1,94 +1,95 @@
 .calibrationContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    padding: 24px;
-    background: #ffffff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05), 2px 2px 2px rgba(0, 0, 0, 0.025), 4px 4px 4px rgba(0, 0, 0, 0.025);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  box-shadow:
+    1px 1px 1px rgba(0, 0, 0, 0.05),
+    2px 2px 2px rgba(0, 0, 0, 0.025),
+    4px 4px 4px rgba(0, 0, 0, 0.025);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
 }
 
 .calibrationHeader {
-    margin-bottom: 32px;
-    text-align: center;
+  margin-bottom: 32px;
+  text-align: center;
 }
 
 .calibrationHeader p {
-    font-size: 16px;
-    color: #6b7280;
-    margin: 0;
+  font-size: 16px;
+  color: #6b7280;
+  margin: 0;
 }
 
 .instructionsSection {
-    padding: 20px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
-    width: 100%;
+  padding: 20px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  width: 100%;
 }
 
 .instructionsSection h3 {
-    font-size: 14px;
-    font-weight: 600;
-    color: #1e40af;
-    margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e40af;
+  margin: 0 0 12px 0;
 }
 
 .instructionsSection ol {
-    margin: 0;
-    padding-left: 20px;
-    color: #1e40af;
-    text-align: left;
+  margin: 0;
+  padding-left: 20px;
+  color: #1e40af;
+  text-align: left;
 }
 
 .instructionsSection li {
-    font-size: 14px;
-    margin-bottom: 4px;
+  font-size: 14px;
+  margin-bottom: 4px;
 }
-
 
 .modalOverlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(28, 28, 36, 0.87);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(28, 28, 36, 0.87);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
 }
 
-
 .modalContent {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 24px;
-    max-width: 50%;
-    width: 90%;
-    box-shadow:
-            0 10px 15px -3px rgba(0, 0, 0, 0.1),
-            0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    position: relative;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 50%;
+  width: 90%;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  position: relative;
 }
 
 .closeBtn {
-    margin-top: 16px;
-    padding: 8px 16px;
-    font-size: 14px;
-    border: none;
-    background: #1e40af;
-    color: #fff;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.2s;
+  margin-top: 16px;
+  padding: 8px 16px;
+  font-size: 14px;
+  border: none;
+  background: #1e40af;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
 .closeBtn:hover {
-    background: #374ebf;
+  background: #374ebf;
 }
-

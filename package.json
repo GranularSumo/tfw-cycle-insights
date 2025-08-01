@@ -14,15 +14,18 @@
     "url": "git@git.cardiff.ac.uk:c24023996/tfw-transport-information.git"
   },
   "devDependencies": {
-    "concurrently": "^9.2.0"
+    "concurrently": "^9.2.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react": "^7.37.5",
+    "prettier": "3.6.2"
   },
   "dependencies": {
+    "compressorjs": "^1.2.1",
     "date-fns": "^4.1.0",
     "file-saver": "^2.0.5",
+    "motion": "^12.23.12",
     "papaparse": "^5.5.3",
     "prop-types": "^15.8.1",
-    "compressorjs": "^1.2.1",
-    "motion": "^12.23.12",
     "react-icons": "^5.5.0"
   }
 }

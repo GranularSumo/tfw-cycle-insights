@@ -1,46 +1,47 @@
 .sensor-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 1rem;
-    border-top: 4px solid #E60000;
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  border-top: 4px solid #e60000;
 }
 
 .sensor-table th,
 .sensor-table td {
-    padding: 0.75rem;
-    text-align: left;
-    border: 1px solid #ccc;
-    font-size: 1rem;
+  padding: 0.75rem;
+  text-align: left;
+  border: 1px solid #ccc;
+  font-size: 1rem;
 }
 
 .sensor-table th {
-    padding: 0.75rem;
-    text-align: left;
-    font-weight: 600;
-    color: #333;
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
 }
 
 .sensor-table th {
-    background-color: #f9f9f9;
-    font-weight: bold;
+  background-color: #f9f9f9;
+  font-weight: bold;
 }
 
 .sensor-table thead tr {
-    background-color: #e0e0e0;
+  background-color: #e0e0e0;
 }
 
 .sensor-table-row:nth-child(even) {
-    background-color: #f7f7f7;
+  background-color: #f7f7f7;
 }
 
 .sensor-table-row:nth-child(odd) {
-    background-color: #ffffff;
+  background-color: #ffffff;
 }
 
 /* Optional: Responsive tweaks */
 @media (max-width: 600px) {
-    .sensor-table th, .sensor-table td {
-        font-size: 0.9rem;
-        padding: 0.5rem;
-    }
+  .sensor-table th,
+  .sensor-table td {
+    font-size: 0.9rem;
+    padding: 0.5rem;
+  }
 }

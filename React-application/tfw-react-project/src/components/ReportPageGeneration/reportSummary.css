@@ -1,56 +1,56 @@
 .criteria-summary {
-    border: 1px solid #e0e0e0;
-    background-color: #ffffff;
-    padding: 1rem;
-    border-radius: 6px;
-    max-width: 650px;
-    margin: 1rem 0;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    font-family: Arial, sans-serif;
+  border: 1px solid #e0e0e0;
+  background-color: #ffffff;
+  padding: 1rem;
+  border-radius: 6px;
+  max-width: 650px;
+  margin: 1rem 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  font-family: Arial, sans-serif;
 }
 
 .criteria-summary h3 {
-    margin-top: 0;
-    margin-bottom: 0.75rem;
-    font-size: 1.25rem;
-    color: #333333;
-    border-bottom: 1px solid #ddd;
-    padding-bottom: 0.5rem;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  color: #333333;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.5rem;
 }
 
 /* Station list collection */
 .station-summary-list {
-    max-width: 650px;
-    margin-top: 0.75rem;
-    margin-bottom: 0.75rem;
-    font-size: 0.95rem;
-    word-wrap: break-word;
+  max-width: 650px;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+  word-wrap: break-word;
 }
 
 /*Date summary view*/
 .summary-dates p {
-    margin: 0.2rem 0;
+  margin: 0.2rem 0;
 }
 
 /*Station summary view*/
 .station-names {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-    max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  max-width: 100%;
 }
 
 .station-badge {
-    background-color: #f0f0f0;
-    color: #333;
-    padding: 0.3rem 0.6rem;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    border: 1px solid #ccc;
+  background-color: #f0f0f0;
+  color: #333;
+  padding: 0.3rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  border: 1px solid #ccc;
 }
 
 .station-empty {
-    color: #888;
-    font-style: italic;
+  color: #888;
+  font-style: italic;
 }

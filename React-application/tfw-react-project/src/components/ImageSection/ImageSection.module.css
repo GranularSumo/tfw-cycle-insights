@@ -1,20 +1,20 @@
 .imagesSection {
-    margin-bottom: 32px;
-    padding: 60px;
-    background: #f9fafb;
-    border-radius: 8px;
-    border: 1px solid #e4e4e4;
+  margin-bottom: 32px;
+  padding: 60px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e4e4e4;
 }
 
 .imagesSection h3 {
-    font-size: 18px;
-    font-weight: 600;
-    color: #374151;
-    margin: 0 0 16px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 16px 0;
 }
 
 .imagesGrid {
-    display: grid;
-    gap: 30px;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  display: grid;
+  gap: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
