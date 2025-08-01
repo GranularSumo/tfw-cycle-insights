@@ -37,11 +37,10 @@ const mockContextValue = {
 
 //Mock the dropdown filter used in the manager
 vi.mock('../../components/DropdownFilter/DropdownFilter', () => ({
-    default: ({ options, onSelect, selectedOption }) => (
+    default: ({ options, onSelect }) => (
         <select
             data-testid="station-dropdown"
             onChange={(e) => {
-                const selectedId = e.target.value === 'null' ? null : parseInt(e.target.value);
                 const option = options.find(opt => opt.id?.toString() === e.target.value) || { id: null };
                 onSelect(option);
             }}
@@ -56,7 +55,7 @@ vi.mock('../../components/DropdownFilter/DropdownFilter', () => ({
 }));
 
 beforeEach(() => {
-    global.fetch = vi.fn((url, options) => {
+    global.fetch = vi.fn((url) => {
         if (url === '/api/stations/1/cameras') {
             return Promise.resolve({
                 ok: true,
@@ -272,10 +271,11 @@ describe('CameraManager Component', () => {
                     json: () => Promise.resolve({}),
                 });
             }
+            // Refetch cameras after deleting
             if (url === '/api/stations/1/cameras' && !options) {
                 return Promise.resolve({
                     ok: true,
-                    json: () => Promise.resolve([mockCameras[1]]),
+                    json: () => Promise.resolve([mockCameras[1]]), // Only second camera remains
                 });
             }
         });
@@ -320,6 +320,7 @@ describe('CameraManager Component', () => {
 
         const deleteButton = screen.getByText('Delete Camera');
         expect(deleteButton).toBeDisabled();
+        
     });
 
     test('handleCameraFetchError', async () => {
@@ -422,6 +423,7 @@ describe('CameraManager Component', () => {
 
         const cameraSelect = screen.getByDisplayValue('-- Select Camera to Delete --');
         fireEvent.change(cameraSelect, { target: { value: '1' } });
+
         fireEvent.change(dropdown, { target: { value: '2' } });
 
         await waitFor(() => {

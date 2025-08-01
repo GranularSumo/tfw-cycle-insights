@@ -28,13 +28,12 @@ const mockContextValue = {
     stations: mockStations
 };
 
-//Mock the dropdown filter used in the manager
+// Mock the dropdown filter used in the manager
 vi.mock('../../components/DropdownFilter/DropdownFilter', () => ({
-    default: ({ options, onSelect, selectedOption }) => (
+    default: ({ options, onSelect }) => (
         <select
             data-testid="station-dropdown"
             onChange={(e) => {
-                const selectedId = e.target.value === 'null' ? null : parseInt(e.target.value);
                 const option = options.find(opt => opt.id?.toString() === e.target.value) || { id: null };
                 onSelect(option);
             }}
