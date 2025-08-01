@@ -1,12 +1,12 @@
-import { Route, Routes } from "react-router";
-import CameraManager from "./components/Admin/CameraManager.jsx";
-import StationManager from "./components/Admin/StationManager.jsx";
-import ImageUpload from "./components/ImageUpload/ImageUpload.jsx";
-import StationListView from "./components/StationListView/StationListView.jsx";
-import StationsProvider from "./contexts/StationsProvider.jsx";
-import DashboardLayout from "./layouts/DashboardLayout.jsx";
-import Overview from "./pages/Overview/Overview.jsx";
-import Sensors from "./components/SensorDisplay/SensorDisplay.jsx";
+import { Route, Routes } from 'react-router';
+import CameraManager from './components/Admin/CameraManager.jsx';
+import StationManager from './components/Admin/StationManager.jsx';
+import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
+import StationListView from './components/StationListView/StationListView.jsx';
+import StationsProvider from './contexts/StationsProvider.jsx';
+import DashboardLayout from './layouts/DashboardLayout.jsx';
+import Overview from './pages/Overview/Overview.jsx';
+import Sensors from './components/SensorDisplay/SensorDisplay.jsx'
 import Stations from "./pages/Stations/Stations.jsx";
 import CameraCalibrationUploader from "./components/CameraCalibration/CameraCalibrationUploader.jsx";
 import "./styles/App.css";

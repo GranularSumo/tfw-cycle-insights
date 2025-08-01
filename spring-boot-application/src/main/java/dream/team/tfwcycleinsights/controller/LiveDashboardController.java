@@ -3,6 +3,7 @@ package dream.team.tfwcycleinsights.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.object.BicycleCount;
+import dream.team.tfwcycleinsights.service.BicycleCountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,7 @@ public class LiveDashboardController {
     private final JdbcTemplate jdbcTemplate;
     private int lastCountUpdate = 0;
     private final ObjectMapper mapper;
+    private final BicycleCountService bicycleCountService;
 
     private final Sinks.Many<String> sink =
             Sinks.many().multicast().onBackpressureBuffer();
@@ -35,14 +37,12 @@ public class LiveDashboardController {
     @PostMapping("/upload")
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload)
             throws JsonProcessingException {
-        String json = mapper.writeValueAsString(payload);
+        Map<String, Object> deltaEvent =
+                bicycleCountService.processBicycleCount(payload);
+        String json = mapper.writeValueAsString(deltaEvent);
         sink.tryEmitNext(json);
-        System.out.println("Emitting payload: " + json);
-        lastCountUpdate = payload.getCount();
-        String sql = "INSERT INTO bicycle_count_update (camera_id, bike_count, timestamp) " +
-                "VALUES (?, ?, ?)";
-        jdbcTemplate.update(sql, payload.getCameraId(), payload.getCount(),
-                payload.getTimestamp());
+
+        System.out.println("Emitting delta event" + json);
         return ResponseEntity.ok(Collections.singletonMap("status", "received"));
     }
 
@@ -55,9 +55,14 @@ public class LiveDashboardController {
     }
 
     @GetMapping("/overview/current-count")
-    public Map<String, Integer> getCurrentCount() {
-        Map<String, Integer> response = new HashMap<>();
-        response.put("count", lastCountUpdate);
+    public Map<String, Object> getCurrentTotalCount() {
+        var snapshot = bicycleCountService.getTotalUsageAcrossAllStations();
+        Map<String, Object> response = new HashMap<>();
+        response.put("count", snapshot.total());
+        response.put("lastUpdated", snapshot.lastUpdated());
         return response;
     }
 }
+
+
+
