@@ -14,22 +14,49 @@ export class MockEventSource {
         this.onmessage = null;
         this.onerror = null;
         this.closed = false;
+        this.listeners = new Map(); //map eventType
 
         //register the instance so that it can be used externally
         MockEventSource.instance.push(this);
     }
 
-    //simulate receiving a server-side event
+    addEventListener(type, handler) {
+        if(!this.listeners.has(type)) {
+            this.listeners.set(type, []);
+        }
+        this.listeners.get(type).push(handler);
+    }
+
+    removeEventListener(type, handler) {
+        const index = this.listeners.get(type);
+        if (!index) return;
+        this.listeners.set(type, index.filter(h => h !== handler));
+    }
+
+    //simulate receiving a server-side event (default message)
     send(data) {
         if (this.closed) return;
+        const evt = {data: JSON.stringify(data)};
+
+        //get default message
         if (this.onmessage) {
-            this.onmessage({data: JSON.stringify(data)});
+            this.onmessage(evt);
+        }
+
+        const occupancyListeners = this.listeners.get('occupancy') || [];
+        for (const handler of occupancyListeners) {
+            handler(evt);
         }
     }
 
+
     //simulate receiving and error from the stream
     triggerError(error) {
-        if (this.onerror) this.onerror(error);
+        if (this.onerror) this.onerror(error)
+        const errorListeners = this.listeners.get('error') || [];
+        for (const handler of errorListeners) {
+            handler(error);
+        }
     }
 
     //mimic closing the event

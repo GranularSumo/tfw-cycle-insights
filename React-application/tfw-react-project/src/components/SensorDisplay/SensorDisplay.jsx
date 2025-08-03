@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import {useParams} from 'react-router-dom';
 import SensorList from './SensorList.jsx';
 import {useSensorStationOccupancyStream} from '../../hooks/useSensorStationOccupancyStream.jsx'
 import './SensorDisplay.css';
@@ -7,7 +7,7 @@ export default function SensorDisplay() {
     const {stationId} = useParams();
     const {occupancy, error} = useSensorStationOccupancyStream(stationId);
 
-    if (error)      return <p className="error">Connection error</p>;
+    if (error) return <p className="error">Connection error</p>;
     if (!occupancy) return <p>Loading…</p>;
 
     return (

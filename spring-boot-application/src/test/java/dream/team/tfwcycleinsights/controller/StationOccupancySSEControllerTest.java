@@ -14,7 +14,9 @@ import org.springframework.test.web.reactive.server.FluxExchangeResult;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Sinks;
 import reactor.test.StepVerifier;
+import reactor.test.scheduler.VirtualTimeScheduler;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,6 +34,9 @@ public class StationOccupancySSEControllerTest {
 
     @Autowired
     private Sinks.Many<SensorEventDTO> sensorEventSink;
+
+    @Autowired
+    private SensorOccupancySSEController test;
 
     //Give default stationId
     private final Long stationId = 1L;
@@ -104,6 +109,25 @@ public class StationOccupancySSEControllerTest {
                     assertThat(updatedDto.parkingFreeSpace()).isEqualTo(
                             1);
                 })
+                .thenCancel()
+                .verify();
+    }
+
+    @Test
+    void testPingKeepAliveComment() {
+        VirtualTimeScheduler.getOrSet(); //Create virtual time so the wait time is reduced
+
+        StepVerifier.withVirtualTime(() ->
+                        test.streamOccupancy(
+                                        stationId)
+                                //Only keep the 'ping' comments
+                                .filter(sse -> sse.comment() != null &&
+                                        sse.comment().equals("ping"))
+                                .take(1)
+                )
+                //go to given time where 'ping' message should be displayed
+                .thenAwait(Duration.ofSeconds(15))
+                .expectNextMatches(sse -> "ping".equals(sse.comment()))
                 .thenCancel()
                 .verify();
     }

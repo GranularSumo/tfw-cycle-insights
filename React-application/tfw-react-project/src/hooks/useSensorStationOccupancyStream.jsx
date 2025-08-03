@@ -1,97 +1,92 @@
-import {useState, useEffect, useRef} from 'react';
+import {useState, useEffect} from 'react';
 import { ENDPOINTS } from '../api';
 
 /**
  * hook that subscribes to SSE foe sensor occupancy events,
  * for a given station
- * Uses an initial REST snapshot fallback to get data from the database
+ * It fetches a snapshot via REST first, then subscribes to SSE
  */
 
 export function useSensorStationOccupancyStream(stationId) {
-    const [error, setError] = useState(null);
-    const [occupancy, setOccupancy] = useState(null);
-
-    //Hold eventSource so it can be closed later
-    const esRef = useRef(null);
-    //Check whether an initial SSE value has been received
-    const gotInitialSse = useRef(false);
-    //Timer to trigger how long to wait before using the Fallback
-    const fallbackTime = useRef(null);
-
+    const [snapshotError, setSnapshotError] = useState(null);   //error from initial snapshot fetch
+    const [occupancy, setOccupancy] = useState(null);           //latest occupancy data(either snapshot or SSE)
+    const [streamError, setStreamError] = useState(null);       //error from SSE
+    const [lastUpdate, setLastUpdate] = useState(null);         // timestamp of last successful SSE payload
 
     useEffect(() => {
         if (!stationId) return; //In no stations provided, do nothing
 
-        //Reset for a new stationId
-        gotInitialSse.current = false;
-        setError(null);
+        let es;
 
-        //Helper method to do REST fetch (direct database fetch for initial data)
-        const RESTFetch = () => {
             //Initial REST fetch to get current occupancy from the database backend
             fetch(ENDPOINTS.SENSOR_OCCUPANCY(stationId))
                 .then(res => {
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     return res.json();
                 })
-                .then((data) => {
+                .then(data => {
                     setOccupancy(data);     //Populate occupancy with fetched data
                 })
-                .catch((error) => {
-                    setError(error);        //Capture any errors from initial fetch
+                .catch(err => {
+                    console.error('[Snapshot] fetch error:', err);
+                    setSnapshotError(err);  //Capture any errors from initial fetch
                 });
-            };
 
-        /*
-         * Start a short timer:
-         * If the SSE does not provide an initial snapshot of the data in time
-         * Fallback to the REST call
-         */
-        fallbackTime.current = setTimeout(() => {
-            if(!gotInitialSse.current) {
-                RESTFetch();
-            }
-        },800);
 
         //Open SSE connection to receive live updates, if EventSource is supported
         if(typeof EventSource === 'function') {
             const url = ENDPOINTS.OCCUPANCY_STREAM(stationId);
-            const es = new EventSource(url);
-            esRef.current = es;
+            es = new EventSource(url);
 
-            //When a message arrives over SSE, parse and apply
+            //connection open
+            es.onopen = () => {
+            console.log('[SSE] connected to ', url);
+            setStreamError(null);   //clear previous stream errors
+            };
+
+            //listen for occupancy event
+            es.addEventListener('occupancy', e => {
+                try {
+                    const data = JSON.parse(e.data);
+                    setOccupancy(data);
+                    setLastUpdate(Date.now());
+                } catch (err) {
+                    console.error('[SSE] parse error:', err);
+                }
+            });
+
+            //Generic message handler
             es.onmessage = e => {
                 try {
                     const data = JSON.parse(e.data);
                     setOccupancy(data);
-                    // Mark that SSE delivered something; cancel fallback if pending
-                    if (!gotInitialSse.current) {
-                        gotInitialSse.current = true;
-                        clearTimeout(fallbackTime.current);
-                    }
-
-                } catch (error) {
-                    console.error('Invalid JSON ERROR: ', error);   //log errors
+                    setLastUpdate(Date.now());
+                } catch (err) {
+                    console.error('[SSE] onmessage error:', err);
                 }
             };
 
-            //Handles SSE errors (server closes, network drops etc)
-            es.onerror = error => {
-                console.error('SSE ERROR: ', error);
-                setError(error);
-                es.close();
-                //consider adding reconnect logic (if its worth it)
-            };
+            //handle errors (server/network etc)
+            es.onerror = evt => {
+                console.warn('[SSE] connection error, will try to reconnect:', evt, 'readyState:', es.readyState);
+                setStreamError(true);   //mark that the steam has an error
+                //Keep open so that SSE can reconnect
+            }
         }
 
         //close SSE when the stationId changes
         return () => {
-            if (esRef.current) {}
-                esRef.current.close();
-            };
+            if (es) {
+                es.close();
+                console.log('[SSE] closed for station', stationId);
+            }
+        };
 
     }, [stationId]);    //re-run if stationId changes
 
+    //combine errors
+    const error = snapshotError || streamError;
+
     //Return the occupancy data and any errors
-    return {occupancy, error};
+    return { occupancy, error, snapshotError, streamError, lastUpdate };
 }
