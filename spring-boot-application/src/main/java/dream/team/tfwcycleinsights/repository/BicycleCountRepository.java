@@ -46,4 +46,46 @@ public class BicycleCountRepository {
                     return new LiveSnapshot(total, dt);
                 });
     }
+
+    public LiveSnapshot getSnapshotForAllStations() {
+        String sql = """
+                    SELECT  SUM(latest.bike_count) AS total,
+                            MAX(latest.timestamp) AS last_ts
+                    FROM   (
+                        SELECT bcu.bike_count,
+                               bcu.timestamp,
+                               ROW_NUMBER() OVER (PARTITION BY bcu.camera_id
+                                                  ORDER BY bcu.timestamp DESC) AS rn
+                        FROM  bicycle_count_update bcu
+                    ) AS latest
+                    WHERE  latest.rn = 1
+                """;
+
+        return jdbc.query(sql,
+                resultSet -> {
+                    resultSet.next();
+                    int total = resultSet.getInt("total");
+                    Timestamp ts = resultSet.getTimestamp("last_ts");
+                    LocalDateTime dt = ts != null ? ts.toLocalDateTime() : null;
+                    return new LiveSnapshot(total, dt);
+                });
+    }
+
+    public Integer findLatestCountByCameraId(int cameraId) {
+        String sql = "SELECT bike_count FROM bicycle_count_update " +
+                "WHERE camera_id = ? ORDER BY timestamp DESC LIMIT 1";
+        return jdbc.query(sql, rs -> {
+            if (rs.next()) {
+                return rs.getInt("bike_count");
+            }
+            return null;
+        }, cameraId);
+    }
+
+    public void insertCount(int cameraId, int count, String timestamp) {
+        String sql = "INSERT INTO bicycle_count_update " +
+                "(camera_id, bike_count, timestamp) " +
+                "VALUES (?, ?, ?)";
+        jdbc.update(sql, cameraId, count, timestamp);
+    }
 }
