@@ -1,0 +1,59 @@
+volumes:
+  db_data:
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: comsc
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ../../spring-boot-application/src/main/resources/static/sql_scripts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ../../spring-boot-application/src/main/resources/static/sql_scripts/data.sql:/docker-entrypoint-initdb.d/02-data.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcomsc"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    command: >
+      --innodb-buffer-pool-size=128M
+      --innodb-log-buffer-size=32M
+      --max-connections=200
+
+  backend:
+    build:
+      context: ../../spring-boot-application
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/tfw_cycles"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: "comsc"
+      FASTAPI_URL: "http://yolo:8000/detect"
+
+  frontend:
+    build:
+      context: ../../React-application/tfw-react-project
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  yolo:
+    build:
+      context: ../../python_applications
+      dockerfile: models/Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      - backend
+    environment:
+      - BACKEND_HOST=backend
+
+
