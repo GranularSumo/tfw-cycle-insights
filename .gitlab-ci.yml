@@ -225,9 +225,7 @@ docker-build-spring:
 docker-build-python:
   <<: *build-via-kaniko
   variables:
-    # Context must be the parent folder so it sees both requirements.txt and models/
-    CONTEXT_DIR:    $PY_APP_DIR
-    # Point at the nested Dockerfile
+    CONTEXT_DIR:    $PY_APP_DIR/models
     DOCKERFILE_PATH: $PY_APP_DIR/models/Dockerfile
     IMAGE_NAME:     python
 
