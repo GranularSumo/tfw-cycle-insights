@@ -225,7 +225,7 @@ variables:
 docker-build-python:
   <<: *build-via-kaniko
   variables:
-    CONTEXT_DIR:    $PY_APP_DIR/models
+    CONTEXT_DIR:    $PY_APP_DIR
     DOCKERFILE_PATH: $PY_APP_DIR/models/Dockerfile
     IMAGE_NAME:     python
 
