@@ -1,4 +1,4 @@
-DROP DATABASE tfw_cycles;
+DROP DATABASE IF EXISTS tfw_cycles;
 
 CREATE DATABASE IF NOT EXISTS tfw_cycles
     CHARACTER SET utf8mb4
