@@ -237,10 +237,10 @@ docker-build-python:
 #    IMAGE_NAME:     react
 
 # ──────────────────────────────────────────────────────────
-#container_scanning:
-#  stage: scan
-#  parallel:
-#    matrix:
-#      - CS_IMAGE: ["$CI_REGISTRY_IMAGE/spring:staging",
-#                   "$CI_REGISTRY_IMAGE/python:staging",
-#                   "$CI_REGISTRY_IMAGE/react:staging"]
+container_scanning:
+  stage: scan
+  parallel:
+    matrix:
+      - CS_IMAGE: ["$CI_REGISTRY_IMAGE/spring:staging",
+                   "$CI_REGISTRY_IMAGE/python:staging",
+                   "$CI_REGISTRY_IMAGE/react:staging"]
