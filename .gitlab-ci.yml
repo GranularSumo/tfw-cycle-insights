@@ -1,10 +1,12 @@
-#include:
+include:
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
 #  - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
 #  - lint
 #  - test
   - build
+  - scan
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -191,7 +193,6 @@ variables:
   image:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
-  rules: *dev_rules
   variables:
     DOCKER_CONFIG: /kaniko/.docker
   before_script:
@@ -231,3 +232,22 @@ docker-build-react:
   variables:
     APP_DIR: $REACT_APP_DIR
     IMAGE_NAME: react
+
+
+container_scanning_spring:
+  extends: container_scanning
+  stage: scan
+  variables:
+    CS_IMAGE: $CI_REGISTRY_IMAGE/spring:staging
+
+container_scanning_python:
+  extends: container_scanning
+  stage: scan
+  variables:
+    CS_IMAGE: $CI_REGISTRY_IMAGE/python:staging
+
+container_scanning_react:
+  extends: container_scanning
+  stage: scan
+  variables:
+    CS_IMAGE: $CI_REGISTRY_IMAGE/react:staging
