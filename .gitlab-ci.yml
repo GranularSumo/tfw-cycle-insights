@@ -190,7 +190,7 @@ variables:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
+    entrypoint: [""]         # clear the image’s default entrypoint
   rules: *dev_rules
   variables:
     DOCKER_CONFIG: /kaniko/.docker
@@ -207,14 +207,13 @@ variables:
         }
       }
       EOF
-  script:
-    - |
-      /kaniko/executor \
-        --context ${CI_PROJECT_DIR}/${APP_DIR} \
-        --dockerfile ${CI_PROJECT_DIR}/${APP_DIR}/Dockerfile \
-        --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
-        --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
-      
+  script: |
+    /kaniko/executor \
+      --context ${CI_PROJECT_DIR}/${APP_DIR} \
+      --dockerfile ${CI_PROJECT_DIR}/${APP_DIR}/Dockerfile \
+      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
+      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
+
 docker-build-spring:
   <<: *build-via-kaniko
   variables:
@@ -232,8 +231,3 @@ docker-build-react:
   variables:
     APP_DIR: React-application/tfw-react-project
     IMAGE_NAME: react
-
-
-
-
-
