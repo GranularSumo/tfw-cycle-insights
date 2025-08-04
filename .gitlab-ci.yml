@@ -186,57 +186,38 @@ variables:
 
 # ==================================================================================
 
-.build-template: &build-template
-  image: docker:24
-  services:
-    - name: docker:24-dind
-      command:
-        - --host=tcp://0.0.0.0:2375
-        - --storage-driver=overlay2
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_DRIVER: overlay2
+.build-via-socket: &build-via-socket
   stage: build
+  image: docker:latest
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+  rules: *dev_rules
   before_script:
-    - docker info
-    - docker buildx create --use --name mybuilder
-
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - cd $CI_PROJECT_DIR/$APP_DIR
+    - docker build -t "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$CI_COMMIT_SHA" .
+    - docker tag "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$CI_COMMIT_SHA" "$CI_REGISTRY_IMAGE/$IMAGE_NAME:staging"
+    - docker push "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$CI_COMMIT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/$IMAGE_NAME:staging"
 
 docker-build-spring:
-  <<: *build-template
-  script:
-    - docker buildx build \
-      --builder mybuilder \
-      --platform linux/amd64 \
-      --push \
-      --tag $CI_REGISTRY_IMAGE/spring:$CI_COMMIT_SHA \
-      --tag $CI_REGISTRY_IMAGE/spring:staging \
-      $SPRING_APP_DIR
+  <<: *build-via-socket
+  variables:
+    APP_DIR: $SPRING_APP_DIR
+    IMAGE_NAME: spring
 
-
-docker-build-yolo:
-  <<: *build-template
-  script:
-    - docker buildx build \
-      --builder mybuilder \
-      --platform linux/amd64 \
-      --push \
-      --tag $CI_REGISTRY_IMAGE/yolo:$CI_COMMIT_SHA \
-      --tag $CI_REGISTRY_IMAGE/yolo:staging \
-      $PY_APP_DIR
-
+docker-build-python:
+  <<: *build-via-socket
+  variables:
+    APP_DIR: $PY_APP_DIR
+    IMAGE_NAME: python
 
 docker-build-react:
-  <<: *build-template
-  script:
-    - docker buildx build \
-      --builder mybuilder \
-      --platform linux/amd64 \
-      --push \
-      --tag $CI_REGISTRY_IMAGE/react:$CI_COMMIT_SHA \
-      --tag $CI_REGISTRY_IMAGE/react:staging \
-      $REACT_APP_DIR
+  <<: *build-via-socket
+  variables:
+    APP_DIR: $REACT_APP_DIR
+    IMAGE_NAME: react
 
 
 
