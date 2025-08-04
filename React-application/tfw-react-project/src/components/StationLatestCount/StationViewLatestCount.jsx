@@ -24,7 +24,7 @@ export default function StationLatestCountView() {
 
     useEffect(() => {
         let live = true;
-        const load = async () => {
+        const fetchInitialUsage = async () => {
             try {
                 const res = await fetch(`/api/stations/${stationId}/current-usage`);
                 if (!res.ok) throw new Error(res.statusText);
@@ -34,13 +34,44 @@ export default function StationLatestCountView() {
                 if (live) setErr(e.message);
             }
         };
-        load();
-        const id = setInterval(load, 5000);
+        fetchInitialUsage();
         return () => {
             live = false;
-            clearInterval(id);
         };
     }, [stationId]);
+
+    useEffect(() => {
+        if (!usage) return;
+        let isMounted = true;
+
+        const es = new EventSource(`/api/stations/${stationId}/stream`);
+
+        es.onmessage = (e) => {
+            try {
+                const {delta, timestamp, cameraId} = JSON.parse(e.data);
+                console.log("SSE update from camera: ", cameraId)
+                if (isMounted) {
+                    setUsage(prev => {
+                        const updatedCount = (prev?.currentCount || 0) + delta;
+                        return {
+                            ...prev,
+                            currentCount: updatedCount,
+                            lastUpdated: timestamp,
+                            usageRate: (updatedCount / prev.capacity) * 100,
+                            overCapacity: updatedCount > prev.capacity,
+                        };
+                    });
+                }
+            } catch(err) {
+                console.error("Invalid SSE JSON: " + err);
+            }
+        };
+
+        return () => {
+            isMounted = false;
+            es.close();
+        };
+    }, [stationId, usage]);
 
     if (stationsLoading || !usage) return <p>Loading…</p>;
     if (stationsError || err) return <p className="error">{stationsError || err}</p>;

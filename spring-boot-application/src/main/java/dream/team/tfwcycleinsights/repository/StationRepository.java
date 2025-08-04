@@ -59,7 +59,6 @@ public class StationRepository {
     }
 
     /**
-     *
      * @param id, (only) get all station data based on stationid
      */
     public void getAllStationsById(int id) {
@@ -120,5 +119,13 @@ public class StationRepository {
                 rs.getBoolean("has_cameras"),
                 rs.getBoolean("has_sensors")
         ));
+    }
+
+    public Integer getStationIdByCameraId(int cameraId) {
+        String sql = "SELECT station_id FROM station_cameras WHERE camera_id = ?";
+        return jdbc.query(sql,
+                ps -> ps.setInt(1, cameraId),
+                rs -> rs.next() ? rs.getInt("station_id") : null
+        );
     }
 }
