@@ -48,7 +48,7 @@ services:
   yolo:
     build:
       context: ../../python_applications
-      dockerfile: models/Dockerfile
+      dockerfile: ../../python_applications/Dockerfile.yolo
     ports:
       - "8000:8000"
     depends_on:

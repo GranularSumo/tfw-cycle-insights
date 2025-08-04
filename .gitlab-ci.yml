@@ -219,21 +219,22 @@ variables:
 #  <<: *build-via-kaniko
 #  variables:
 #    CONTEXT_DIR:    $SPRING_APP_DIR
-#    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
+#    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile.yolo
 #    IMAGE_NAME:     spring
 
 docker-build-python:
   <<: *build-via-kaniko
   variables:
-    CONTEXT_DIR:    $PY_APP_DIR
-    DOCKERFILE_PATH: $PY_APP_DIR/models/Dockerfile
-    IMAGE_NAME:     python
+    CONTEXT_DIR:     python_applications
+    DOCKERFILE_PATH: python_applications/Dockerfile.yolo
+    IMAGE_NAME:      python
+
 
 #docker-build-react:
 #  <<: *build-via-kaniko
 #  variables:
 #    CONTEXT_DIR:    $REACT_APP_DIR
-#    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
+#    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile.yolo
 #    IMAGE_NAME:     react
 
 # ──────────────────────────────────────────────────────────
