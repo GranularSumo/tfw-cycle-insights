@@ -208,12 +208,13 @@ variables:
       }
       EOF
   script:
-    - /kaniko/executor \
-      --context ${CI_PROJECT_DIR}/${APP_DIR} \
-      --dockerfile ${CI_PROJECT_DIR}/${APP_DIR}/Dockerfile \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
-
+    - |
+      /kaniko/executor \
+        --context ${CI_PROJECT_DIR}/${APP_DIR} \
+        --dockerfile ${CI_PROJECT_DIR}/${APP_DIR}/Dockerfile \
+        --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
+        --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
+      
 docker-build-spring:
   <<: *build-via-kaniko
   variables:
