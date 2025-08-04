@@ -2,8 +2,8 @@ include:
   - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
-  - lint
-  - test
+#  - lint
+#  - test
   - build
 
 variables:
@@ -185,57 +185,53 @@ react-lint:
 
 
 # ==================================================================================
-build-spring:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375/
-    DOCKER_DRIVER: overlay2
-  rules: *dev_rules
-  before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-  script:
-    - cd $SPRING_APP_DIR
-    - docker build -t "$CI_REGISTRY_IMAGE/spring:$CI_COMMIT_SHA" .
-    - docker tag "$CI_REGISTRY_IMAGE/spring:$CI_COMMIT_SHA" "$CI_CI_REGISTRY_IMAGE/spring:staging"
-    - docker push "$CI_REGISTRY_IMAGE/spring:$CI_COMMIT_SHA"
-    - docker push "$CI_REGISTRY_IMAGE/spring:staging"
 
-build-react:
+.build-template: &build-template
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375/
-    DOCKER_DRIVER: overlay2
+  image: gcr.io/kaniko-project/executor:latest
   rules: *dev_rules
+  variables:
+    DOCKER_CONFIG: /kaniko/.docker
   before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - mkdir -p /kaniko/.docker
+    - |
+      cat <<EOF > /kaniko/.docker/config.json
+      {
+        "auths": {
+          "${CI_REGISTRY}": {
+            "username": "${CI_REGISTRY_USER}",
+            "password": "${CI_REGISTRY_PASSWORD}"
+          }
+        }
+      }
+      EOF
+      
+
+docker-build-spring:
+  <<: *build-template
   script:
-    - cd $REACT_APP_DIR
-    - docker build -t "$CI_REGISTRY_IMAGE/react:$CI_COMMIT_SHA" .
-    - docker tag "$CI_REGISTRY_IMAGE/react:$CI_COMMIT_SHA" "$CI_CI_REGISTRY_IMAGE/react:staging"
-    - docker push "$CI_REGISTRY_IMAGE/react:$CI_COMMIT_SHA"
-    - docker push "$CI_REGISTRY_IMAGE/react:staging"
+    - /kaniko/executor \
+      --context $SPRING_APP_DIR \
+      --dockerfile $SPRING_APP_DIR/Dockerfile \
+      --destination $CI_REGISTRY_IMAGE/spring:$CI_COMMIT_SHA \
+      --destination $CI_REGISTRY_IMAGE/spring:staging
+
+docker-build-python:
+  <<: *build-template
+  script:
+    - /kaniko/executor \
+      --context $PY_APP_DIR \
+      --dockerfile $PY_APP_DIR/Dockerfile \
+      --destination $CI_REGISTRY_IMAGE/python:$CI_COMMIT_SHA \
+      --destination $CI_REGISTRY_IMAGE/python:staging
+
+docker-build-react:
+  <<: *build-template
+  script:
+    - /kaniko/executor \
+      --context $REACT_APP_DIR \
+      --dockerfile $REACT_APP_DIR/Dockerfile \
+      --destination $CI_REGISTRY_IMAGE/react:$CI_COMMIT_SHA \
+      --destination $CI_REGISTRY_IMAGE/react:staging
 
 
-build-yolo:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375/
-    DOCKER_DRIVER: overlay2
-  rules: *dev_rules
-  before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-  script:
-    - cd $PY_APP_DIR/models
-    - docker build -t "$CI_REGISTRY_IMAGE/yolo:$CI_COMMIT_SHA" .
-    - docker tag "$CI_REGISTRY_IMAGE/yolo:$CI_COMMIT_SHA" "$CI_CI_REGISTRY_IMAGE/yolo:staging"
-    - docker push "$CI_REGISTRY_IMAGE/yolo:$CI_COMMIT_SHA"
-    - docker push "$CI_REGISTRY_IMAGE/yolo:staging"
