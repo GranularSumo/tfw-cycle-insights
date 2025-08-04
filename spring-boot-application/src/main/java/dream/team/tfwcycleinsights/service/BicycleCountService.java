@@ -98,7 +98,6 @@ public class BicycleCountService {
         if (stationId != null) {
             emitToStation(payload.getCameraId(), result);
         }
-        
         return result;
     }
 
