@@ -197,7 +197,7 @@ variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
     DOCKER_DRIVER: overlay2
-  rules: *dev_rules
+  stage: build
   before_script:
     - docker info
     - docker buildx create --use --name mybuilder
