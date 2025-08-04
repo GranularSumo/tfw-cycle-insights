@@ -187,52 +187,56 @@ variables:
 # ==================================================================================
 
 .build-template: &build-template
-  stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:latest
-    entrypoint: [""]
+  image: docker:24
+  services:
+    - name: docker:24-dind
+      command:
+        - --host=tcp://0.0.0.0:2375
+        - --storage-driver=overlay2
   variables:
-    DOCKER_CONFIG: /kaniko/.docker
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: overlay2
+  rules: *dev_rules
   before_script:
-    - mkdir -p /kaniko/.docker
-    - |
-      cat <<EOF > /kaniko/.docker/config.json
-      {
-        "auths": {
-          "${CI_REGISTRY}": {
-            "username": "${CI_REGISTRY_USER}",
-            "password": "${CI_REGISTRY_PASSWORD}"
-          }
-        }
-      }
-      EOF
-      
+    - docker info
+    - docker buildx create --use --name mybuilder
+
 
 docker-build-spring:
   <<: *build-template
   script:
-    - /kaniko/executor \
-      --context $SPRING_APP_DIR \
-      --dockerfile $SPRING_APP_DIR/Dockerfile \
-      --destination $CI_REGISTRY_IMAGE/spring:$CI_COMMIT_SHA \
-      --destination $CI_REGISTRY_IMAGE/spring:staging
+    - docker buildx build \
+      --builder mybuilder \
+      --platform linux/amd64 \
+      --push \
+      --tag $CI_REGISTRY_IMAGE/spring:$CI_COMMIT_SHA \
+      --tag $CI_REGISTRY_IMAGE/spring:staging \
+      $SPRING_APP_DIR
 
-docker-build-python:
+
+docker-build-yolo:
   <<: *build-template
   script:
-    - /kaniko/executor \
-      --context $PY_APP_DIR \
-      --dockerfile $PY_APP_DIR/Dockerfile \
-      --destination $CI_REGISTRY_IMAGE/python:$CI_COMMIT_SHA \
-      --destination $CI_REGISTRY_IMAGE/python:staging
+    - docker buildx build \
+      --builder mybuilder \
+      --platform linux/amd64 \
+      --push \
+      --tag $CI_REGISTRY_IMAGE/yolo:$CI_COMMIT_SHA \
+      --tag $CI_REGISTRY_IMAGE/yolo:staging \
+      $PY_APP_DIR
+
 
 docker-build-react:
   <<: *build-template
   script:
-    - /kaniko/executor \
-      --context $REACT_APP_DIR \
-      --dockerfile $REACT_APP_DIR/Dockerfile \
-      --destination $CI_REGISTRY_IMAGE/react:$CI_COMMIT_SHA \
-      --destination $CI_REGISTRY_IMAGE/react:staging
+    - docker buildx build \
+      --builder mybuilder \
+      --platform linux/amd64 \
+      --push \
+      --tag $CI_REGISTRY_IMAGE/react:$CI_COMMIT_SHA \
+      --tag $CI_REGISTRY_IMAGE/react:staging \
+      $REACT_APP_DIR
+
 
 
