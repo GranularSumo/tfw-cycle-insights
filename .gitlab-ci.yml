@@ -239,6 +239,11 @@ docker-build-react:
     IMAGE_NAME:     react
 
 # ──────────────────────────────────────────────────────────
+container_scanning:
+  stage: scan
+  rules:
+    - when: never
+
 container_scanning_spring:
   extends: container_scanning
   stage: scan
