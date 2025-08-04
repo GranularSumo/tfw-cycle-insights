@@ -25,8 +25,7 @@ services:
       --max-connections=200
 
   backend:
-    build:
-      context: ../../spring-boot-application
+    image: "${CI_REGISTRY_IMAGE}/spring:staging"
     ports:
       - "8080:8080"
     depends_on:
@@ -38,17 +37,14 @@ services:
       FASTAPI_URL: "http://yolo:8000/detect"
 
   frontend:
-    build:
-      context: ../../React-application/tfw-react-project
+    image: "${CI_REGISTRY_IMAGE}/react:staging"
     ports:
       - "5173:80"
     depends_on:
       - backend
 
   yolo:
-    build:
-      context: ../../python_applications
-      dockerfile: ../../python_applications/Dockerfile.yolo
+    image: "${CI_REGISTRY_IMAGE}/yolo:staging"
     ports:
       - "8000:8000"
     depends_on:
