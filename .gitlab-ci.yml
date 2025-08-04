@@ -188,7 +188,9 @@ variables:
 
 .build-template: &build-template
   stage: build
-  image: gcr.io/kaniko-project/executor:latest
+  image:
+    name: gcr.io/kaniko-project/executor:latest
+    entrypoint: [""]
   variables:
     DOCKER_CONFIG: /kaniko/.docker
   before_script:
