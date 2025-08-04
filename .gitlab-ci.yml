@@ -233,21 +233,20 @@ docker-build-react:
     APP_DIR: $REACT_APP_DIR
     IMAGE_NAME: react
 
+container_scanning:
+  stage: scan
 
 container_scanning_spring:
   extends: container_scanning
-  stage: scan
   variables:
     CS_IMAGE: $CI_REGISTRY_IMAGE/spring:staging
 
 container_scanning_python:
   extends: container_scanning
-  stage: scan
   variables:
     CS_IMAGE: $CI_REGISTRY_IMAGE/python:staging
 
 container_scanning_react:
   extends: container_scanning
-  stage: scan
   variables:
     CS_IMAGE: $CI_REGISTRY_IMAGE/react:staging
