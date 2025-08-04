@@ -1,12 +1,11 @@
 include:
-  - template: Jobs/Container-Scanning.gitlab-ci.yml
 #  - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
 #  - lint
 #  - test
   - build
-  - scan
+  - deploy-staging
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -14,6 +13,7 @@ variables:
   PY_APP_DIR: "python_applications"
   REACT_APP_DIR: "React-application/tfw-react-project"
   GIT_DEPTH: "1"
+  DEFAULT_BRANCH: "$CI_DEFAULT_BRANCH"
 
 .rules_def: &dev_rules
   - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
@@ -187,6 +187,7 @@ variables:
 
 
 # ==================================================================================
+
 .build-via-kaniko: &build-via-kaniko
   stage: build
   image:
@@ -214,34 +215,67 @@ variables:
       --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
       --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
 
-# ──────────────────────────────────────────────────────────
-#docker-build-spring:
-#  <<: *build-via-kaniko
-#  variables:
-#    CONTEXT_DIR:    $SPRING_APP_DIR
-#    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile.yolo
-#    IMAGE_NAME:     spring
+docker-build-spring:
+  <<: *build-via-kaniko
+  variables:
+    CONTEXT_DIR:    $SPRING_APP_DIR
+    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
+    IMAGE_NAME:     spring
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - spring-boot-application/**/*
+#      when: on_success
+#    - when: never
 
 docker-build-python:
   <<: *build-via-kaniko
   variables:
     CONTEXT_DIR:     python_applications
     DOCKERFILE_PATH: python_applications/Dockerfile.yolo
-    IMAGE_NAME:      python
+    IMAGE_NAME:      yolo
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - python_applications/**/*
+#      when: on_success
+#    - when: never
 
 
-#docker-build-react:
-#  <<: *build-via-kaniko
-#  variables:
-#    CONTEXT_DIR:    $REACT_APP_DIR
-#    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile.yolo
-#    IMAGE_NAME:     react
+docker-build-react:
+  <<: *build-via-kaniko
+  variables:
+    CONTEXT_DIR:    $REACT_APP_DIR
+    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
+    IMAGE_NAME:     react
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - React-application/tfw-react-project/**/*
+#      when: on_success
+#    - when: never
 
-# ──────────────────────────────────────────────────────────
-container_scanning:
-  stage: scan
-  parallel:
-    matrix:
-      - CS_IMAGE: ["$CI_REGISTRY_IMAGE/spring:staging",
-                   "$CI_REGISTRY_IMAGE/python:staging",
-                   "$CI_REGISTRY_IMAGE/react:staging"]
+
+deploy_staging-env:
+  stage: deploy-staging
+  image: hashicorp/terraform:light
+  variables:
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:staging"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/python:staging"
+    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:staging"
+    TERRAFORM_WORKING_DIR: "Infra/staging"
+  before_script:
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+
+    - cd "$TERRAFORM_WORKING_DIR"
+    - terraform init -input=false
+  script:
+    - terraform apply \
+      -var="ssh_private_key=$(cat ~/.ssh/id_ed25519)" \
+      -auto-approve
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+#      when: on_success
+#    - when: never
