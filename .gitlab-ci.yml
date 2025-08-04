@@ -190,7 +190,7 @@ check-docker-socket:
   stage: build
   image: docker:latest
   tags:
-    - general docker
+    - general-docker
   variables:
     DOCKER_HOST: "unix:///var/run/docker.sock"
     DOCKER_TLS_CERTDIR: ""
