@@ -4,7 +4,7 @@ include:
 stages:
 #  - lint
 #  - test
-  - build
+#  - build
   - deploy-staging
 
 variables:
@@ -188,39 +188,39 @@ variables:
 
 # ==================================================================================
 
-.build-via-kaniko: &build-via-kaniko
-  stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  variables:
-    DOCKER_CONFIG: /kaniko/.docker
-  before_script:
-    - mkdir -p /kaniko/.docker
-    - |
-      cat > /kaniko/.docker/config.json <<EOF
-      {
-        "auths": {
-          "${CI_REGISTRY}": {
-            "username": "${CI_REGISTRY_USER}",
-            "password": "${CI_REGISTRY_PASSWORD}"
-          }
-        }
-      }
-      EOF
-  script: |
-    /kaniko/executor \
-      --context ${CI_PROJECT_DIR}/${CONTEXT_DIR} \
-      --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE_PATH} \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
+#.build-via-kaniko: &build-via-kaniko
+#  stage: build
+#  image:
+#    name: gcr.io/kaniko-project/executor:debug
+#    entrypoint: [""]
+#  variables:
+#    DOCKER_CONFIG: /kaniko/.docker
+#  before_script:
+#    - mkdir -p /kaniko/.docker
+#    - |
+#      cat > /kaniko/.docker/config.json <<EOF
+#      {
+#        "auths": {
+#          "${CI_REGISTRY}": {
+#            "username": "${CI_REGISTRY_USER}",
+#            "password": "${CI_REGISTRY_PASSWORD}"
+#          }
+#        }
+#      }
+#      EOF
+#  script: |
+#    /kaniko/executor \
+#      --context ${CI_PROJECT_DIR}/${CONTEXT_DIR} \
+#      --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE_PATH} \
+#      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
+#      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
 
-docker-build-spring:
-  <<: *build-via-kaniko
-  variables:
-    CONTEXT_DIR:    $SPRING_APP_DIR
-    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
-    IMAGE_NAME:     spring
+#docker-build-spring:
+#  <<: *build-via-kaniko
+#  variables:
+#    CONTEXT_DIR:    $SPRING_APP_DIR
+#    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
+#    IMAGE_NAME:     spring
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
 #      changes:
@@ -228,12 +228,12 @@ docker-build-spring:
 #      when: on_success
 #    - when: never
 
-docker-build-python:
-  <<: *build-via-kaniko
-  variables:
-    CONTEXT_DIR:     python_applications
-    DOCKERFILE_PATH: python_applications/Dockerfile.yolo
-    IMAGE_NAME:      yolo
+#docker-build-python:
+#  <<: *build-via-kaniko
+#  variables:
+#    CONTEXT_DIR:     python_applications
+#    DOCKERFILE_PATH: python_applications/Dockerfile.yolo
+#    IMAGE_NAME:      yolo
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
 #      changes:
@@ -242,12 +242,12 @@ docker-build-python:
 #    - when: never
 
 
-docker-build-react:
-  <<: *build-via-kaniko
-  variables:
-    CONTEXT_DIR:    $REACT_APP_DIR
-    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
-    IMAGE_NAME:     react
+#docker-build-react:
+#  <<: *build-via-kaniko
+#  variables:
+#    CONTEXT_DIR:    $REACT_APP_DIR
+#    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
+#    IMAGE_NAME:     react
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
 #      changes:
@@ -258,7 +258,10 @@ docker-build-react:
 
 deploy_staging-env:
   stage: deploy-staging
-  image: hashicorp/terraform:light
+  image:
+    name: hashicorp/terraform:light
+    entrypoint: [""]
+
   variables:
     TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:staging"
     TF_VAR_python_image: "$CI_REGISTRY_IMAGE/python:staging"
