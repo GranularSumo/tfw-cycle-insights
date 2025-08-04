@@ -240,7 +240,6 @@ docker-build-react:
 
 # ──────────────────────────────────────────────────────────
 container_scanning:
-  extends: container_scanning
   stage: scan
   parallel:
     matrix:
