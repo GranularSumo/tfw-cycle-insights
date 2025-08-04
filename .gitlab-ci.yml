@@ -190,7 +190,7 @@ variables:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]         # clear the image’s default entrypoint
+    entrypoint: [""]
   rules: *dev_rules
   variables:
     DOCKER_CONFIG: /kaniko/.docker
@@ -217,17 +217,17 @@ variables:
 docker-build-spring:
   <<: *build-via-kaniko
   variables:
-    APP_DIR: spring-boot-application
+    APP_DIR: $SPRING_APP_DIR
     IMAGE_NAME: spring
 
 docker-build-python:
   <<: *build-via-kaniko
   variables:
-    APP_DIR: python_applications
+    APP_DIR: $PY_APP_DIR/models
     IMAGE_NAME: python
 
 docker-build-react:
   <<: *build-via-kaniko
   variables:
-    APP_DIR: React-application/tfw-react-project
+    APP_DIR: $REACT_APP_DIR
     IMAGE_NAME: react
