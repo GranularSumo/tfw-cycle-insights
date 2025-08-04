@@ -187,7 +187,6 @@ variables:
 
 
 # ==================================================================================
-
 .build-via-kaniko: &build-via-kaniko
   stage: build
   image:
@@ -215,29 +214,31 @@ variables:
       --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
       --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
 
-
+# ──────────────────────────────────────────────────────────
 docker-build-spring:
   <<: *build-via-kaniko
   variables:
-    APP_DIR: $SPRING_APP_DIR
-    DOCKERFILE_PATH: $SPRING_APP_DIR
-    IMAGE_NAME: spring
+    CONTEXT_DIR:    $SPRING_APP_DIR
+    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
+    IMAGE_NAME:     spring
 
 docker-build-python:
   <<: *build-via-kaniko
   variables:
-    APP_DIR: $PY_APP_DIR
-    DOCKERFILE_PATH: $PY_APP_DIR/models
-    IMAGE_NAME: python
+    # Context must be the parent folder so it sees both requirements.txt and models/
+    CONTEXT_DIR:    $PY_APP_DIR
+    # Point at the nested Dockerfile
+    DOCKERFILE_PATH: $PY_APP_DIR/models/Dockerfile
+    IMAGE_NAME:     python
 
 docker-build-react:
   <<: *build-via-kaniko
   variables:
-    APP_DIR: $REACT_APP_DIR
-    DOCKERFILE_PATH: $REACT_APP_DIR
-    IMAGE_NAME: react
+    CONTEXT_DIR:    $REACT_APP_DIR
+    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
+    IMAGE_NAME:     react
 
-
+# ──────────────────────────────────────────────────────────
 container_scanning_spring:
   extends: container_scanning
   stage: scan
