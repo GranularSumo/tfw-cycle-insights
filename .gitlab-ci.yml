@@ -210,43 +210,48 @@ variables:
       EOF
   script: |
     /kaniko/executor \
-      --context ${CI_PROJECT_DIR}/${APP_DIR} \
-      --dockerfile ${CI_PROJECT_DIR}/${APP_DIR}/Dockerfile \
+      --context ${CI_PROJECT_DIR}/${CONTEXT_DIR} \
+      --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE_PATH} \
       --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_COMMIT_SHA} \
       --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
+
 
 docker-build-spring:
   <<: *build-via-kaniko
   variables:
     APP_DIR: $SPRING_APP_DIR
+    DOCKERFILE_PATH: $SPRING_APP_DIR
     IMAGE_NAME: spring
 
 docker-build-python:
   <<: *build-via-kaniko
   variables:
-    APP_DIR: $PY_APP_DIR/models
+    APP_DIR: $PY_APP_DIR
+    DOCKERFILE_PATH: $PY_APP_DIR/models
     IMAGE_NAME: python
 
 docker-build-react:
   <<: *build-via-kaniko
   variables:
     APP_DIR: $REACT_APP_DIR
+    DOCKERFILE_PATH: $REACT_APP_DIR
     IMAGE_NAME: react
 
-container_scanning:
-  stage: scan
 
 container_scanning_spring:
   extends: container_scanning
+  stage: scan
   variables:
     CS_IMAGE: $CI_REGISTRY_IMAGE/spring:staging
 
 container_scanning_python:
   extends: container_scanning
+  stage: scan
   variables:
     CS_IMAGE: $CI_REGISTRY_IMAGE/python:staging
 
 container_scanning_react:
   extends: container_scanning
+  stage: scan
   variables:
     CS_IMAGE: $CI_REGISTRY_IMAGE/react:staging
