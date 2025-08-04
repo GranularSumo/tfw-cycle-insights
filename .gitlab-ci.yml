@@ -240,24 +240,10 @@ docker-build-react:
 
 # ──────────────────────────────────────────────────────────
 container_scanning:
-  stage: scan
-  rules:
-    - when: never
-
-container_scanning_spring:
   extends: container_scanning
   stage: scan
-  variables:
-    CS_IMAGE: $CI_REGISTRY_IMAGE/spring:staging
-
-container_scanning_python:
-  extends: container_scanning
-  stage: scan
-  variables:
-    CS_IMAGE: $CI_REGISTRY_IMAGE/python:staging
-
-container_scanning_react:
-  extends: container_scanning
-  stage: scan
-  variables:
-    CS_IMAGE: $CI_REGISTRY_IMAGE/react:staging
+  parallel:
+    matrix:
+      - CS_IMAGE: ["$CI_REGISTRY_IMAGE/spring:staging",
+                   "$CI_REGISTRY_IMAGE/python:staging",
+                   "$CI_REGISTRY_IMAGE/react:staging"]
