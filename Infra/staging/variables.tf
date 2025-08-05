@@ -93,10 +93,6 @@ variable "openstack_project_id" {
   default = "eb8368cd465a4db6ae67dedcd7d3b9cc"
 }
 
-variable "openstack_domain_id" {
-  type = string
-  default = "3693afdd0603423a9e8984fd32df7a0c"
-}
 
 variable "openstack_domain_name" {
   type = string
