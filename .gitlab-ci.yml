@@ -19,7 +19,7 @@ variables:
     when: on_success
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     when: on_success
-  - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+  - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
     when: on_success
   - when: never
 
@@ -33,6 +33,7 @@ python-lint:
   rules: *dev_rules
   before_script:
     - python -m pip install --no-cache-dir ruff black mypy
+    - python -m pip install types-requests
   script:
     - echo "Linting python files..."
     - cd $PY_APP_DIR
@@ -41,12 +42,12 @@ python-lint:
     - ruff check . --fix
     - ruff check . --output-format=gitlab > reports/ruff-gitlab.json || true
     - ruff check . --output-format=junit > reports/ruff-junit.xml || true
-    - black --check models/ --diff > reports/black-report.txt || true
+    - black --check model/ --diff > reports/black-report.txt || true
     - mypy --config-file ../pyproject.toml . --junit-xml reports/mypy-junit.xml || true
   artifacts:
     when: always
     reports:
-      junit: 
+      junit:
         - $PY_APP_DIR/reports/ruff-junit.xml
         - $PY_APP_DIR/reports/mypy-junit.xml
       codequality: $PY_APP_DIR/reports/ruff-gitlab.json
@@ -58,7 +59,7 @@ python-test:
   stage: test
   image: python:3.12-slim
   rules: *dev_rules
-  coverage: '/TOTAL.*\s+(\d+\.\d+)%/'
+  coverage: '/TOTAL.*\s+(\d+\.?\d*)%/'
   cache:
     key: "$CI_PROJECT_ID-pip"
     paths:
@@ -69,9 +70,9 @@ python-test:
     - pip install -r $PY_APP_DIR/requirements.txt
     - pip uninstall -y opencv-python opencv-python-headless
     - pip install opencv-python-headless==4.11.0.86
-  script: 
+  script:
     - echo "Running python tests..."
-        - cd $PY_APP_DIR
+    - cd $PY_APP_DIR
     - pytest -q --cov=models --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
   artifacts:
     when: always
@@ -120,11 +121,12 @@ java-lint:
 java-test:
   extends: .gradle-base
   stage: test
-  coverage: '/instructionCoverage:\s+(\d+)%/'
+  coverage: "/Total.*?([0-9]{1,3})%/"
   script:
     - cd $SPRING_APP_DIR
     - echo "Running tests and code coverage reports…"
     - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
+    - cat build/reports/jacoco/test/html/index.html | grep -o '<tfoot>.*</tfoot>'
   artifacts:
     reports:
       junit:
@@ -136,7 +138,6 @@ java-test:
       - $SPRING_APP_DIR/build/reports/checkstyle/
       - $SPRING_APP_DIR/build/reports/jacoco/
     expire_in: 30 days
-
 
 # ==================================================================================
 

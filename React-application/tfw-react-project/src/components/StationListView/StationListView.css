@@ -1,50 +1,50 @@
 #station-list-view {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .station-table {
-    margin-top: 1rem;
-    border-spacing: 0;
-    padding: 10px;
-    align-self: center;
+  margin-top: 1rem;
+  border-spacing: 0;
+  padding: 10px;
+  align-self: center;
 }
 
-.station-table table{
-    border-collapse: collapse;
+.station-table table {
+  border-collapse: collapse;
 }
 
 .station-table th,
 .station-table td {
-    padding: 0.75rem;
-    text-align: left;
-    border: 1px solid #ddd;
-    font-size: 1rem;
+  padding: 0.75rem;
+  text-align: left;
+  border: 1px solid #ddd;
+  font-size: 1rem;
 }
 
 .station-table th {
-    padding: 0.75rem;
-    text-align: left;
-    font-weight: 600;
-    color: #333;
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
 }
 
 .station-table th {
-    background-color: #f9f9f9;
-    font-weight: bold;
+  background-color: #f9f9f9;
+  font-weight: bold;
 }
 
 .station-table thead tr {
-    border-top: 4px solid #E60000;
-    background-color: #e0e0e0;
+  border-top: 4px solid #e60000;
+  background-color: #e0e0e0;
 }
 
 .station-table-row:nth-child(even) {
-    background-color: #f7f7f7;
+  background-color: #f7f7f7;
 }
 
 .station-table-row:nth-child(odd) {
-    background-color: #ffffff;
+  background-color: #ffffff;
 }
 
 /*Station name format and interactions*/
@@ -56,25 +56,26 @@
 /*    text-decoration: underline;*/
 /*}*/
 
-.station-table td a{
-    display: block;
-    position: relative;
+.station-table td a {
+  display: block;
+  position: relative;
 }
 .station-table a {
-    color: #666;
-    text-decoration: none;
+  color: #666;
+  text-decoration: none;
 
-    padding-right: 2rem;
-    border-bottom: 1px solid transparent;
-    font-weight: normal;
-    transition: color 0.3s ease, border-color 0.3s ease;
+  padding-right: 2rem;
+  border-bottom: 1px solid transparent;
+  font-weight: normal;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .station-table td a::after {
-    content: ">";
-    text-align: right;
-    position: absolute;
-    right: 0;
-    color: #E60000;
-
+  content: ">";
+  text-align: right;
+  position: absolute;
+  right: 0;
+  color: #e60000;
 }
