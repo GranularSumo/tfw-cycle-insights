@@ -99,10 +99,6 @@ const LiveLeaderboard = () => {
       }
     });
 
-        return () => {
-            chart.dispose();
-        };
-    }, [topStations, navigate]);
     return () => {
       chart.dispose();
     };
