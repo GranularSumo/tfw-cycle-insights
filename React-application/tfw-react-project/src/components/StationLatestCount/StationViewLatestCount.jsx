@@ -12,8 +12,8 @@ export default function StationLatestCountView() {
         loading: stationsLoading,
         error: stationsError
     } = useContext(StationsContext);
-    const station = stations.find(s => s.id === stationId);
 
+    const station = stations.find(s => s.id === stationId);
     const [usage, setUsage] = useState(null);
     const [err, setErr] = useState(null);
 
@@ -48,16 +48,17 @@ export default function StationLatestCountView() {
 
         es.onmessage = (e) => {
             try {
-                const {delta, timestamp, cameraId} = JSON.parse(e.data);
-                console.log("SSE update from camera: ", cameraId)
+                const {delta, timestamp, stationId} = JSON.parse(e.data);
+                console.log("SSE update from Station: ", stationId)
                 if (isMounted) {
                     setUsage(prev => {
                         const updatedCount = (prev?.currentCount || 0) + delta;
+                        const usageRate = (updatedCount / prev.capacity) ;
                         return {
                             ...prev,
                             currentCount: updatedCount,
                             lastUpdated: timestamp,
-                            usageRate: (updatedCount / prev.capacity) * 100,
+                            usageRate,
                             overCapacity: updatedCount > prev.capacity,
                         };
                     });

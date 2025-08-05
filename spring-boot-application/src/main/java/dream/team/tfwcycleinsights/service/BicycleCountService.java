@@ -90,14 +90,13 @@ public class BicycleCountService {
         int delta = (prevCount != null) ? payload.getCount() - prevCount : payload.getCount();
 
         Integer stationId = stationRepository.getStationIdByCameraId(payload.getCameraId());
+
         Map<String, Object> result = new HashMap<>();
-        result.put("cameraId", payload.getCameraId());
+        result.put("stationId", stationId);
         result.put("delta", delta);
         result.put("timestamp", payload.getTimestamp());
 
-        if (stationId != null) {
-            emitToStation(payload.getCameraId(), result);
-        }
+        emitToStation(stationId, result);
         return result;
     }
 
