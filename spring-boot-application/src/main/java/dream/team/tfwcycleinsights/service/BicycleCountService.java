@@ -1,5 +1,7 @@
 package dream.team.tfwcycleinsights.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.dto.StationUsageDTO;
 import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.object.Station;
@@ -8,6 +10,8 @@ import dream.team.tfwcycleinsights.repository.OverflowRepository;
 import dream.team.tfwcycleinsights.repository.StationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -26,6 +30,7 @@ public class BicycleCountService {
     private final List<Integer> counts = new ArrayList<>();
     private final OverflowRepository overflowRepository;
     private final Map<Integer, Boolean> lastState = new ConcurrentHashMap<>();
+    private final Map<Integer, Sinks.Many<String>> stationSinks = new ConcurrentHashMap<>();
 
     public void save(int count) {
         counts.add(count);
@@ -84,11 +89,34 @@ public class BicycleCountService {
                 payload.getCount(), String.valueOf(payload.getTimestamp()));
         int delta = (prevCount != null) ? payload.getCount() - prevCount : payload.getCount();
 
+        Integer stationId = stationRepository.getStationIdByCameraId(payload.getCameraId());
+
         Map<String, Object> result = new HashMap<>();
-        result.put("cameraId", payload.getCameraId());
+        result.put("stationId", stationId);
         result.put("delta", delta);
         result.put("timestamp", payload.getTimestamp());
 
+        emitToStation(stationId, result);
         return result;
+    }
+
+    public Flux<String> getStationStream(int stationId) {
+        Sinks.Many<String> sink = stationSinks.computeIfAbsent(
+                stationId,
+                k -> Sinks.many().multicast().onBackpressureBuffer()
+        );
+        return sink.asFlux();
+    }
+
+    private void emitToStation(int stationId, Map<String, Object> event) {
+        try {
+            String json = new ObjectMapper().writeValueAsString(event);
+            Sinks.Many<String> sink = stationSinks.get(stationId);
+            if (sink != null) {
+                sink.tryEmitNext(json);
+            }
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
     }
 }

@@ -16,6 +16,7 @@ export default function Sidebar() {
       </div>
 
       <div className={styles.separator} />
+        <div className="separator"></div>
 
       <div id={styles.topNav}>
         <NavLink

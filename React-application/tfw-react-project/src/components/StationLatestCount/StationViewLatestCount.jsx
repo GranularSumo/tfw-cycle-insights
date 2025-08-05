@@ -12,8 +12,8 @@ export default function StationLatestCountView() {
     loading: stationsLoading,
     error: stationsError,
   } = useContext(StationsContext);
-  const station = stations.find((s) => s.id === stationId);
 
+  const station = stations.find((s) => s.id === stationId);
   const [usage, setUsage] = useState(null);
   const [err, setErr] = useState(null);
 
@@ -23,7 +23,7 @@ export default function StationLatestCountView() {
 
   useEffect(() => {
     let live = true;
-    const load = async () => {
+    const fetchInitialUsage = async () => {
       try {
         const res = await fetch(`/api/stations/${stationId}/current-usage`);
         if (!res.ok) throw new Error(res.statusText);
@@ -33,15 +33,46 @@ export default function StationLatestCountView() {
         if (live) setErr(e.message);
       }
     };
-    load();
-    const id = setInterval(load, 5000);
+    fetchInitialUsage();
     return () => {
       live = false;
-      clearInterval(id);
+
     };
   }, [stationId]);
 
-  if (stationsLoading || !usage) return <p>Loading…</p>;
+  useEffect(() => {
+    if (!usage) return;
+    let isMounted = true;
+
+    const es = new EventSource(`/api/stations/${stationId}/stream`);
+
+    es.onmessage = (e) => {
+      try {
+        const { delta, timestamp, stationId } = JSON.parse(e.data);
+        console.log("SSE update from Station: ", stationId);
+        if (isMounted) {
+          setUsage((prev) => {
+            const updatedCount = (prev?.currentCount || 0) + delta;
+            const usageRate = updatedCount / prev.capacity;
+            return {
+              ...prev,
+              currentCount: updatedCount,
+              lastUpdated: timestamp,
+              usageRate,
+              overCapacity: updatedCount > prev.capacity,
+            };
+          });
+        }
+      } catch (err) {
+        console.error("Invalid SSE JSON: " + err);
+      }
+    };
+
+    return () => {
+      isMounted = false;
+      es.close();
+    };
+  }, [stationId, usage]);if (stationsLoading || !usage) return <p>Loading…</p>;
   if (stationsError || err)
     return <p className="error">{stationsError || err}</p>;
   if (!station) return <p className="error">Station not found</p>;
