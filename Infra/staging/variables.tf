@@ -60,3 +60,30 @@ variable "registry_password" {
   type        = string
   sensitive   = true
 }
+
+variable "openstack_auth_url" {
+  description = "OpenStack authentication URL"
+  type        = string
+}
+
+variable "openstack_project_name" {
+  description = "OpenStack project name"
+  type        = string
+}
+
+variable "openstack_user_name" {
+  description = "OpenStack username"
+  type        = string
+}
+
+variable "openstack_password" {
+  description = "OpenStack password"
+  type        = string
+  sensitive   = true
+}
+
+variable "openstack_region" {
+  description = "OpenStack region"
+  type        = string
+  default     = "RegionOne"
+}

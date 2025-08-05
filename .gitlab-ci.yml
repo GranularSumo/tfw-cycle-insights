@@ -269,6 +269,11 @@ deploy_staging-env:
     TF_VAR_registry_user: "$CI_REGISTRY_USER"
     TF_VAR_registry_password: "$CI_REGISTRY_PASSWORD"
     TERRAFORM_WORKING_DIR: "Infra/staging"
+    TF_VAR_openstack_auth_url: "$OS_AUTH_URL"
+    TF_VAR_openstack_project_name: "$OS_PROJECT_NAME"
+    TF_VAR_openstack_user_name: "$OS_USERNAME"
+    TF_VAR_openstack_password: "$OS_PASSWORD"
+    TF_VAR_openstack_region: "$OS_REGION_NAME"
   before_script:
     - cd "$TERRAFORM_WORKING_DIR"
     - terraform init -input=false
@@ -280,6 +285,11 @@ deploy_staging-env:
       registry_url = "$TF_VAR_registry_url"
       registry_user = "$TF_VAR_registry_user"
       registry_password = "$TF_VAR_registry_password"
+      openstack_auth_url = "$TF_VAR_openstack_auth_url"
+      openstack_project_name = "$TF_VAR_openstack_tenant_name"
+      openstack_user_name = "$TF_VAR_openstack_user_name"
+      openstack_password = "$TF_VAR_openstack_password"
+      openstack_region = "$TF_VAR_openstack_region"
       EOF
   script:
     - terraform apply -auto-approve
