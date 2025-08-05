@@ -269,18 +269,20 @@ deploy_staging-env:
     TF_VAR_registry_user: "$CI_REGISTRY_USER"
     TF_VAR_registry_password: "$CI_REGISTRY_PASSWORD"
     TERRAFORM_WORKING_DIR: "Infra/staging"
-  before_script:
-    - cd "$TERRAFORM_WORKING_DIR"
-    - terraform init -input=false
-  script:
-    - terraform apply \
-      -var="spring_image=$TF_VAR_spring_image" \
-      -var="python_image=$TF_VAR_python_image" \
-      -var="react_image=$TF_VAR_react_image" \
-      -var="registry_url=$TF_VAR_registry_url" \
-      -var="registry_user=$TF_VAR_registry_user" \
-      -var="registry_password=$TF_VAR_registry_password" \
-      -auto-approve
+before_script:
+  - cd "$TERRAFORM_WORKING_DIR"
+  - terraform init -input=false
+  - |
+    cat > terraform.tfvars <<EOF
+    spring_image = "$TF_VAR_spring_image"
+    python_image = "$TF_VAR_python_image"
+    react_image = "$TF_VAR_react_image"
+    registry_url = "$TF_VAR_registry_url"
+    registry_user = "$TF_VAR_registry_user"
+    registry_password = "$TF_VAR_registry_password"
+    EOF
+script:
+  - terraform apply -auto-approve
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 #      when: on_success
