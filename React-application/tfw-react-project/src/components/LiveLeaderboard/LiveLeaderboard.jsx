@@ -102,7 +102,7 @@ const LiveLeaderboard = () => {
     return () => {
       chart.dispose();
     };
-  }, [topStations]);
+  }, [navigate, topStations]);
 
   return (
     <div className="leaderboard">
