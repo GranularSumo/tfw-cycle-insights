@@ -16,7 +16,7 @@ import './styles/App.css';
 function App() {
   return (
     <>
-      <div id='dashboard-container'>
+      <div id="dashboard-container">
         <StationsProvider>
         <DashboardLayout>
           <Routes>
@@ -36,7 +36,7 @@ function App() {
         </StationsProvider>
       </div>
     </>
-  )
+  );
 }
 
 export default App;

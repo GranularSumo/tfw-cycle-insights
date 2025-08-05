@@ -1,111 +1,114 @@
-import React, {useContext, useEffect, useRef, useState} from 'react';
-import { StationsContext } from '../../contexts/StationsContext';
-import * as echarts from 'echarts';
-import { useNavigate } from 'react-router-dom';
-import './LiveLeaderboard.css'
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { StationsContext } from "../../contexts/StationsContext";
+import * as echarts from "echarts";
+import { useNavigate } from "react-router-dom";
+import "./LiveLeaderboard.css";
 
 const LiveLeaderboard = () => {
-    const { stations } = useContext(StationsContext);
-    const [topStations, setTopStations] = useState([]);
-    const chartRef = useRef(null);
-    const navigate = useNavigate();
+  const { stations } = useContext(StationsContext);
+  const [topStations, setTopStations] = useState([]);
+  const chartRef = useRef(null);
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        if (!stations.length) return;
+  useEffect(() => {
+    if (!stations.length) return;
 
-        async function fetchUsageRates() {
+    async function fetchUsageRates() {
+      try {
+        const enrichedStations = await Promise.all(
+          stations.map(async (station) => {
             try {
-                const enrichedStations = await Promise.all(
-                    stations.map(async (station) => {
-                        try {
-                            const res = await fetch(`/api/stations/${station.id}/current-usage`);
-                            const usage = await res.json();
-                            return { ...station, usageRate: usage.usageRate };
-                        } catch (err) {
-                            console.error(`Error fetching usage for ${station.name}:`, err);
-                            return { ...station, usageRate: 0 };
-                        }
-                    })
-                );
-
-                const topFive = enrichedStations
-                    .filter(s => typeof s.usageRate === 'number')
-                    .sort((a, b) => b.usageRate - a.usageRate)
-                    .slice(0, 5);
-
-                setTopStations(topFive);
+              const res = await fetch(
+                `/api/stations/${station.id}/current-usage`,
+              );
+              const usage = await res.json();
+              return { ...station, usageRate: usage.usageRate };
             } catch (err) {
-                console.error("Error fetching station usage rates:", err);
+              console.error(`Error fetching usage for ${station.name}:`, err);
+              return { ...station, usageRate: 0 };
             }
-        }
+          }),
+        );
 
-        fetchUsageRates();
-    }, [stations]);
+        const topFive = enrichedStations
+          .filter((s) => typeof s.usageRate === "number")
+          .sort((a, b) => b.usageRate - a.usageRate)
+          .slice(0, 5);
 
-    useEffect(() => {
-        if (!topStations.length) return;
+        setTopStations(topFive);
+      } catch (err) {
+        console.error("Error fetching station usage rates:", err);
+      }
+    }
 
-        const chart = echarts.init(chartRef.current);
-        const data = [...topStations]
+    fetchUsageRates();
+  }, [stations]);
 
-        chart.setOption({
-            title: {
-                text: 'Top 5 Stations by Usage',
-                left: 'center',
-            },
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'shadow',
-                },
-                formatter: '{b}: {c}%',
-            },
-            xAxis: {
-                type: 'value',
-                axisLabel: {
-                    formatter: '{value}%',
-                },
-                max: 120
-            },
-            yAxis: {
-                type: 'category',
-                data: data.map(station => station.name),
-                inverse: true,
-                axisLabel: {
-                    fontsize: 10,
-                    formatter: function(value) {
-                        return value.replace(/ /g, '\n');
-                    }
-                }
-            },
-            series: [
-                {data: data.map(s => Math.round(s.usageRate * 100)),
-                    type: 'bar',
-                    itemStyle: {
-                        color: '#ff5722'
-                    },
-                    barWidth: '50%',
-                }
-            ]
-        });
+  useEffect(() => {
+    if (!topStations.length) return;
 
-        chart.on('click', (params) => {
-            const station = data.find(s => s.name === params.name);
-            if (station?.id) {
-                navigate(`/stations/${station.id}`);
-            }
-        });
+    const chart = echarts.init(chartRef.current);
+    const data = [...topStations];
 
-        return () => {
-            chart.dispose();
-        };
-    }, [topStations]);
+    chart.setOption({
+      title: {
+        text: "Top 5 Stations by Usage",
+        left: "center",
+      },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: {
+          type: "shadow",
+        },
+        formatter: "{b}: {c}%",
+      },
+      xAxis: {
+        type: "value",
+        axisLabel: {
+          formatter: "{value}%",
+        },
+        max: 120,
+      },
+      yAxis: {
+        type: "category",
+        data: data.map((station) => station.name),
+        inverse: true,
+        axisLabel: {
+          fontsize: 10,
+          formatter: function (value) {
+            return value.replace(/ /g, "\n");
+          },
+        },
+      },
+      series: [
+        {
+          data: data.map((s) => Math.round(s.usageRate * 100)),
+          type: "bar",
+          itemStyle: {
+            color: "#ff5722",
+          },
+          barWidth: "50%",
+        },
+      ],
+    });
 
-    return (
-        <div className="leaderboard">
-            <div className="bar-chart" ref={chartRef} />
-        </div>
-    );
+    chart.on("click", (params) => {
+      const station = data.find((s) => s.name === params.name);
+      if (station?.id) {
+        navigate(`/stations/${station.id}`);
+      }
+    });
+
+    return () => {
+      chart.dispose();
+    };
+  }, [navigate, topStations]);
+
+  return (
+    <div className="leaderboard">
+      <div className="bar-chart" ref={chartRef} />
+    </div>
+  );
 };
 
 export default LiveLeaderboard;

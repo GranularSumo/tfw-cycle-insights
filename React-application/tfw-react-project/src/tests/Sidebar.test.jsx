@@ -1,56 +1,60 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import userEvent from '@testing-library/user-event'
-import Sidebar from '../components/Sidebar/Sidebar'
-import { describe, it, expect } from 'vitest'
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import userEvent from "@testing-library/user-event";
+import Sidebar from "../components/Sidebar/Sidebar";
+import { describe, it, expect } from "vitest";
 
-describe('<Sidebar />', () => {
+describe("<Sidebar />", () => {
   const linkTexts = [
-    'Overview', 'Stations', 'Reports',
-    'Upload', 'Help', 'Logout'
-  ]
+    "Overview",
+    "Stations",
+    "Reports",
+    "Upload",
+    "Help",
+    "Logout",
+  ];
 
-  it('renders all navigation links', () => {
+  it("renders all navigation links", () => {
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={["/"]}>
         <Sidebar />
-      </MemoryRouter>
-    )
+      </MemoryRouter>,
+    );
 
     // check branding
-    expect(screen.getByText(/Transport\s*for\s*Wales/i)).toBeInTheDocument()
+    expect(screen.getByText(/Transport\s*for\s*Wales/i)).toBeInTheDocument();
 
     // check each link text is present
-    linkTexts.forEach(text => {
-      const link = screen.getByText(text)
-      expect(link).toBeInTheDocument()
-      expect(link).toHaveAttribute('href')
-    })
-  })
-
-  // check that the active-view is working correctly 
-  it('applies active-view to the correct NavLink', async () => {
-    render(
-      <MemoryRouter initialEntries={['/stations']}>
-        <Sidebar />
-      </MemoryRouter>
-    )
-    const stationsLink = screen.getByText('Stations')
-    expect(stationsLink).toHaveClass('active-view')
-
-    const overviewLink = screen.getByText('Overview')
-    expect(overviewLink).not.toHaveClass('active-view')
-  })
-
-  it('updates active class when user clicks a link', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <Sidebar />
-      </MemoryRouter>
-    )
-    const helpLink = screen.getByText('Help')
-    await userEvent.click(helpLink)
-
-    expect(helpLink).toHaveClass('active-view')
+    linkTexts.forEach((text) => {
+      const link = screen.getByText(text);
+      expect(link).toBeInTheDocument();
+      expect(link).toHaveAttribute("href");
+    });
   });
-})
+
+  // check that the active-view is working correctly
+  it("applies active-view to the correct NavLink", async () => {
+    render(
+      <MemoryRouter initialEntries={["/stations"]}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    const stationsLink = screen.getByText("Stations");
+    expect(stationsLink).toHaveClass("active-view");
+
+    const overviewLink = screen.getByText("Overview");
+    expect(overviewLink).not.toHaveClass("active-view");
+  });
+
+  it("updates active class when user clicks a link", async () => {
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    const helpLink = screen.getByText("Help");
+    await userEvent.click(helpLink);
+
+    expect(helpLink).toHaveClass("active-view");
+  });
+});
