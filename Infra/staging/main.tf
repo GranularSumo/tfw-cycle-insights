@@ -1,13 +1,6 @@
 terraform {
   required_version = ">= 1.1.0"
-  backend "http" {
-    address        = "https://git.cardiff.ac.uk/api/v4/projects/24210/terraform/state/staging"
-    lock_address   = "https://git.cardiff.ac.uk/api/v4/projects/24210/terraform/state/staging/lock"
-    unlock_address = "https://git.cardiff.ac.uk/api/v4/projects/24210/terraform/state/staging/lock"
-    lock_method    = "PUT"
-    unlock_method  = "DELETE"
-
-  }
+  backend "http" {}
   required_providers {
     openstack = {
       source  = "terraform-provider-openstack/openstack"
