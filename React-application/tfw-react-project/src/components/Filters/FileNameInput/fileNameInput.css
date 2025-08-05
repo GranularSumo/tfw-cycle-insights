@@ -1,29 +1,29 @@
 .filename-wrapper {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid #ccc;
-    padding: 4px 12px;
-    border-radius: 4px;
-    background: white;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: white;
 }
 
 .filename-wrapper input {
-    border: none;
-    outline: none;
-    padding: 4px;
-    font-size: 1rem;
-    width: 300px;
+  border: none;
+  outline: none;
+  padding: 4px;
+  font-size: 1rem;
+  width: 300px;
 }
 
 .filename-input {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin: 20px 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
 }
 
 .file-extension {
-    margin-left: 4px;
-    color: #555;
-    font-size: 1rem;
+  margin-left: 4px;
+  color: #555;
+  font-size: 1rem;
 }

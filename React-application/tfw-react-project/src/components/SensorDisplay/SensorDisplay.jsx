@@ -1,7 +1,7 @@
-import {useParams} from 'react-router-dom';
-import SensorList from './SensorList.jsx';
-import {useSensorStationOccupancyStream} from '../../hooks/useSensorStationOccupancyStream.jsx'
-import './SensorDisplay.css';
+import { useParams } from "react-router-dom";
+import SensorList from "./SensorList.jsx";
+import { useSensorStationOccupancyStream } from "../../hooks/useSensorStationOccupancyStream.jsx";
+import "./SensorDisplay.css";
 
 export default function SensorDisplay() {
     const {stationId} = useParams();
@@ -28,7 +28,9 @@ export default function SensorDisplay() {
                 </div>
                 <div className="summary-item">
                     <span>Last update:</span>
-                    <strong>{new Date(occupancy.parkingLastOccupancyDate).toLocaleTimeString()}</strong>
+                    <strong>
+                      {new Date(occupancy.parkingLastOccupancyDate).toLocaleTimeString()}
+                    </strong>
                 </div>
             </div>
             <SensorList sensors={occupancy.sensorStatuses}/>
