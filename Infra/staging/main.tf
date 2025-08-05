@@ -7,8 +7,6 @@ terraform {
     lock_method    = "PUT"
     unlock_method  = "DELETE"
 
-    username = var.gitlab_username
-    password = var.gitlab_password
   }
   required_providers {
     openstack = {
