@@ -16,19 +16,87 @@ data "openstack_networking_floatingip_v2" "assign_ip" {
 resource "openstack_compute_secgroup_v2" "security_group" {
   name        = var.security_name
   description = var.security_description
+
+  # SSH
   rule {
     from_port   = 22
     to_port     = 22
     ip_protocol = "tcp"
     cidr        = "0.0.0.0/0"
   }
+
+  # Frontend (React)
+  rule {
+    from_port   = 5173
+    to_port     = 5173
+    ip_protocol = "tcp"
+    cidr        = "0.0.0.0/0"
+  }
+
+  # Backend (Spring Boot)
+  rule {
+    from_port   = 8080
+    to_port     = 8080
+    ip_protocol = "tcp"
+    cidr        = "0.0.0.0/0"
+  }
+
+  # Python/YOLO service
+  rule {
+    from_port   = 8000
+    to_port     = 8000
+    ip_protocol = "tcp"
+    cidr        = "0.0.0.0/0"
+  }
+
+  # MariaDB
+  rule {
+    from_port   = 3306
+    to_port     = 3306
+    ip_protocol = "tcp"
+    cidr        = "0.0.0.0/0"
+  }
 }
 
-variable "ssh_private_key" {
-  description = "SSH private key text, injected from CI"
-  type        = string
+locals {
+  docker_compose_content = templatefile("docker-compose.yml.tftpl", {
+    spring_image = var.spring_image
+    react_image  = var.react_image
+    python_image = var.python_image
+  })
 }
 
+
+data "cloudinit_config" "staging_config" {
+  gzip          = false
+  base64_encode = false
+
+  part {
+    content_type = "text/cloud-config"
+    content = yamlencode({
+      write_files = [
+        {
+          path    = "/home/debian/docker-compose.yml.tftpl"
+          content = local.docker_compose_content
+          owner   = "debian:debian"
+          permissions = "0644"
+        }
+      ]
+    })
+  }
+
+  part {
+    content_type = "text/x-shellscript"
+    content = templatefile("setup.sh.tftpl", {
+      registry_url      = var.registry_url
+      registry_user     = var.registry_user
+      registry_password = var.registry_password
+      spring_image      = var.spring_image
+      react_image       = var.react_image
+      python_image      = var.python_image
+    })
+  }
+}
 
 resource "openstack_compute_instance_v2" "instance_1" {
   name            = var.name
@@ -36,29 +104,10 @@ resource "openstack_compute_instance_v2" "instance_1" {
   flavor_name     = var.flavor
   security_groups = [openstack_compute_secgroup_v2.security_group.name]
   key_pair        = var.keypair
+  user_data       = data.cloudinit_config.staging_config.rendered
+
   network {
     name = var.network
-  }
-
-  provisioner "file" {
-    source      = path.module
-    destination = "/home/debian/staging"
-  }
-
-  provisioner "remote-exec" {
-    inline = [
-      "sudo apt-get update -y",
-      "sudo apt-get install -y docker.io docker-compose",
-      "cd /home/ubuntu/staging",
-      "docker-compose up -d"
-    ]
-
-    connection {
-      type        = "ssh"
-      user        = "debian"
-      private_key = var.ssh_private_key
-      host        = self.access_ip_v4
-    }
   }
 }
 
@@ -72,4 +121,16 @@ output "public_ip" {
   value       = data.openstack_networking_floatingip_v2.assign_ip.address
 }
 
+output "service_urls" {
+  description = "URLs for accessing services"
+  value = {
+    frontend = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:5173"
+    backend  = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8080"
+    yolo     = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8000"
+  }
+}
 
+output "cloud_init_status_check" {
+  description = "Command to check cloud-init status on the instance"
+  value       = "ssh -i ~/.ssh/id_ed25519 debian@${data.openstack_networking_floatingip_v2.assign_ip.address} 'sudo cloud-init status'"
+}

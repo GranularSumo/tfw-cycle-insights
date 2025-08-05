@@ -261,22 +261,25 @@ deploy_staging-env:
   image:
     name: hashicorp/terraform:light
     entrypoint: [""]
-
   variables:
     TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:staging"
-    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/python:staging"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:staging"
     TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:staging"
+    TF_VAR_registry_url: "$CI_REGISTRY"
+    TF_VAR_registry_user: "$CI_REGISTRY_USER"
+    TF_VAR_registry_password: "$CI_REGISTRY_PASSWORD"
     TERRAFORM_WORKING_DIR: "Infra/staging"
   before_script:
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-
     - cd "$TERRAFORM_WORKING_DIR"
     - terraform init -input=false
   script:
     - terraform apply \
-      -var="ssh_private_key=$(cat ~/.ssh/id_ed25519)" \
+      -var="spring_image=$TF_VAR_spring_image" \
+      -var="python_image=$TF_VAR_python_image" \
+      -var="react_image=$TF_VAR_react_image" \
+      -var="registry_url=$TF_VAR_registry_url" \
+      -var="registry_user=$TF_VAR_registry_user" \
+      -var="registry_password=$TF_VAR_registry_password" \
       -auto-approve
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

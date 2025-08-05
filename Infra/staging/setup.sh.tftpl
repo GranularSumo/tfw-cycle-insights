@@ -1,0 +1,79 @@
+#!/bin/bash
+
+set -e
+
+exec > >(tee -a /var/log/cloud-init-setup.log) 2>&1
+echo "Starting application setup at $(date)"
+
+apt-get update -y
+
+apt-get install -y docker.io docker-compose-plugin curl
+
+systemctl start docker
+systemctl enable docker
+
+usermod -aG docker debian
+
+sleep 10
+
+echo "Logging into GitLab registry..."
+echo '${registry_password}' | docker login ${registry_url} -u '${registry_user}' --password-stdin
+
+echo "Pulling Docker images..."
+docker pull ${spring_image}
+docker pull ${react_image}
+docker pull ${python_image}
+
+docker pull mariadb:10.11
+
+cd /home/debian
+
+chown debian:debian docker-compose.yml
+
+echo "Starting services with Docker Compose..."
+docker compose up -d
+
+sleep 30
+
+echo "Running containers:"
+docker ps
+
+echo "Service status:"
+docker compose ps
+
+echo "Checking service health..."
+for i in {1..12}; do
+    if docker compose ps | grep -q "healthy\|running"; then
+        echo "Services are starting up..."
+        break
+    fi
+    echo "Waiting for services to start (attempt $i/12)..."
+    sleep 10
+done
+
+echo "Final container status:"
+docker compose ps
+
+cat > /home/debian/health-check.sh << 'EOL'
+#!/bin/bash
+echo "=== Docker Compose Status ==="
+docker compose ps
+
+echo "=== Container Logs (last 20 lines) ==="
+for container in $(docker compose ps --services); do
+    echo "--- Logs for $container ---"
+    docker compose logs --tail=20 $container
+    echo ""
+done
+
+echo "=== Service URLs ==="
+echo "Frontend: http://$(curl -s ifconfig.me):5173"
+echo "Backend: http://$(curl -s ifconfig.me):8080"
+echo "YOLO API: http://$(curl -s ifconfig.me):8000"
+EOL
+
+chmod +x /home/debian/health-check.sh
+chown debian:debian /home/debian/health-check.sh
+
+echo "Setup completed at $(date)"
+echo "Run '/home/debian/health-check.sh' to check service status"
