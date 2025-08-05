@@ -280,7 +280,7 @@ deploy_staging-env:
 
   before_script:
     - cd "$TERRAFORM_WORKING_DIR"
-    - terraform init -input=false -reconfigure -backend-config="username=$TF_HTTP_USERNAME" -backend-config="password=$TF_HTTP_PASSWORD"
+    - terraform init -input=false -reconfigure -backend-config="address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging" -backend-config="lock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" -backend-config="unlock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" -backend-config="username=${TF_HTTP_USERNAME}" -backend-config="password=${TF_HTTP_PASSWORD}" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
     - |
       cat > terraform.tfvars <<EOF
       spring_image = "$TF_VAR_spring_image"
