@@ -41,14 +41,61 @@ export default function StationLatestCountView() {
     };
   }, [stationId]);
 
-  if (stationsLoading || !usage) return <p>Loading…</p>;
-  if (stationsError || err)
-    return <p className="error">{stationsError || err}</p>;
-  if (!station) return <p className="error">Station not found</p>;
+    useEffect(() => {
+        let live = true;
+        const fetchInitialUsage = async () => {
+            try {
+                const res = await fetch(`/api/stations/${stationId}/current-usage`);
+                if (!res.ok) throw new Error(res.statusText);
+                const body = await res.json();
+                if (live) setUsage(body);
+            } catch (e) {
+                if (live) setErr(e.message);
+            }
+        };
+        fetchInitialUsage();
+        return () => {
+            live = false;
+        };
+    }, [stationId]);
 
-  return (
-    <div id="station-latest-count">
-      <h2>{station.name}</h2>
+    useEffect(() => {
+        if (!usage) return;
+        let isMounted = true;
+
+        const es = new EventSource(`/api/stations/${stationId}/stream`);
+
+        es.onmessage = (e) => {
+            try {
+                const {delta, timestamp, stationId} = JSON.parse(e.data);
+                console.log("SSE update from Station: ", stationId)
+                if (isMounted) {
+                    setUsage(prev => {
+                        const updatedCount = (prev?.currentCount || 0) + delta;
+                        const usageRate = (updatedCount / prev.capacity) ;
+                        return {
+                            ...prev,
+                            currentCount: updatedCount,
+                            lastUpdated: timestamp,
+                            usageRate,
+                            overCapacity: updatedCount > prev.capacity,
+                        };
+                    });
+                }
+            } catch(err) {
+                console.error("Invalid SSE JSON: " + err);
+            }
+        };
+
+        return () => {
+            isMounted = false;
+            es.close();
+        };
+    }, [stationId, usage]);
+
+    if (stationsLoading || !usage) return <p>Loading…</p>;
+    if (stationsError || err) return <p className="error">{stationsError || err}</p>;
+    if (!station) return <p className="error">Station not found</p>;
 
       <div className="circular-gauge">
         <h3> Live Usage</h3>
