@@ -262,37 +262,44 @@ deploy_staging-env:
     name: hashicorp/terraform:light
     entrypoint: [""]
   variables:
-    TF_VAR_spring_image:      "$CI_REGISTRY_IMAGE/spring:staging"
-    TF_VAR_python_image:      "$CI_REGISTRY_IMAGE/yolo:staging"
-    TF_VAR_react_image:       "$CI_REGISTRY_IMAGE/react:staging"
-    TF_VAR_registry_url:      "$CI_REGISTRY"
-    TF_VAR_registry_user:     "$CI_REGISTRY_USER"
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:staging"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:staging"
+    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:staging"
+    TF_VAR_registry_url: "$CI_REGISTRY"
+    TF_VAR_registry_user: "$CI_REGISTRY_USER"
     TF_VAR_registry_password: "$CI_REGISTRY_PASSWORD"
-    TF_VAR_openstack_auth_url:  "$OS_AUTH_URL"
+    TERRAFORM_WORKING_DIR: "Infra/staging"
+    TF_VAR_openstack_auth_url: "$OS_AUTH_URL"
     TF_VAR_openstack_project_name: "$OS_PROJECT_NAME"
-    TF_VAR_openstack_user_name:    "$OS_USERNAME"
-    TF_VAR_openstack_password:     "$OS_PASSWORD"
-    TF_VAR_openstack_region:       "$OS_REGION_NAME"
+    TF_VAR_openstack_user_name: "$OS_USERNAME"
+    TF_VAR_openstack_password: "$OS_PASSWORD"
+    TF_VAR_openstack_region: "$OS_REGION_NAME"
 
-    TF_HTTP_ADDRESS:        "https://git.cardiff.ac.uk/api/v4/projects/24210/terraform/state/staging"
-    TF_HTTP_LOCK_ADDRESS:   "https://git.cardiff.ac.uk/api/v4/projects/24210/terraform/state/staging/lock"
-    TF_HTTP_UNLOCK_ADDRESS: "https://git.cardiff.ac.uk/api/v4/projects/24210/terraform/state/staging/lock"
-    TF_HTTP_USERNAME:       "gitlab-ci-token"
-    TF_HTTP_PASSWORD:       "$CI_JOB_TOKEN"
-
-    TF_PLUGIN_CACHE_DIR:    "$CI_PROJECT_DIR/.terraform-plugin-cache"
-  cache:
-    key: "$CI_PROJECT_ID-terraform-plugins"
-    paths:
-      - .terraform-plugin-cache/
+    TF_HTTP_USERNAME: "gitlab-ci-token"
+    TF_HTTP_PASSWORD: "$CI_JOB_TOKEN"
 
   before_script:
     - cd "$TERRAFORM_WORKING_DIR"
-    - terraform init -input=false -reconfigure
-
+    - terraform init -input=false -reconfigure -backend-config="address="
+    - |
+      cat > terraform.tfvars <<EOF
+      spring_image = "$TF_VAR_spring_image"
+      python_image = "$TF_VAR_python_image"
+      react_image = "$TF_VAR_react_image"
+      registry_url = "$TF_VAR_registry_url"
+      registry_user = "$TF_VAR_registry_user"
+      registry_password = "$TF_VAR_registry_password"
+      openstack_auth_url = "$TF_VAR_openstack_auth_url"
+      openstack_project_name = "$TF_VAR_openstack_tenant_name"
+      openstack_user_name = "$TF_VAR_openstack_user_name"
+      openstack_password = "$TF_VAR_openstack_password"
+      openstack_region = "$TF_VAR_openstack_region"
+      gitlab_username = "$TF_HTTP_USERNAME"
+      gitlab_password = "$TF_HTTP_PASSWORD"
+      
+      EOF
   script:
     - terraform apply -auto-approve
-
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 #      when: on_success
