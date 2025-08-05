@@ -14,11 +14,14 @@ terraform {
 }
 
 provider "openstack" {
-  auth_url    = var.openstack_auth_url
-  tenant_name = var.openstack_project_name
-  user_name   = var.openstack_user_name
-  password    = var.openstack_password
-  region      = var.openstack_region
+  auth_url                = var.openstack_auth_url
+  tenant_id               = var.openstack_project_id
+  tenant_name             = var.openstack_project_name
+  domain_name             = var.openstack_domain_name
+  domain_id               = var.openstack_domain_id
+  user_name               = var.openstack_user_name
+  password                = var.openstack_password
+  region                  = var.openstack_region
 }
 
 data "openstack_networking_floatingip_v2" "assign_ip" {

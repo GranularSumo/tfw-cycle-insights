@@ -292,10 +292,6 @@ deploy_staging-env:
       openstack_region = "$TF_VAR_openstack_region"
       EOF
   script:
-    - echo "$TF_VAR_openstack_auth_url"
-    - echo "$TF_VAR_openstack_project_name"
-    - echo "$TF_VAR_openstack_user_name"
-    - echo "$TF_VAR_openstack_region"
     - terraform apply -auto-approve
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
