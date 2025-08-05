@@ -98,3 +98,13 @@ variable "openstack_domain_name" {
   type = string
   default = "cardiff.ac.uk"
 }
+
+variable "gitlab_username" {
+  description = "gitlab username"
+  type = string
+}
+
+variable "gitlab_password" {
+  description = "gitlab access token."
+  type = string
+}
