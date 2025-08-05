@@ -6,6 +6,10 @@ terraform {
       source  = "terraform-provider-openstack/openstack"
       version = "~> 1.35.0"
     }
+    cloudinit = {
+      source  = "hashicorp/cloudinit"
+      version = "~> 2.3.0"
+    }
   }
 }
 
@@ -59,13 +63,12 @@ resource "openstack_compute_secgroup_v2" "security_group" {
 }
 
 locals {
-  docker_compose_content = templatefile("docker-compose.yml.tftpl", {
+  docker_compose_content = templatefile("${path.module}/docker-compose.yml.tpl", {
     spring_image = var.spring_image
     react_image  = var.react_image
     python_image = var.python_image
   })
 }
-
 
 data "cloudinit_config" "staging_config" {
   gzip          = false
@@ -76,8 +79,20 @@ data "cloudinit_config" "staging_config" {
     content = yamlencode({
       write_files = [
         {
-          path    = "/home/debian/docker-compose.yml.tftpl"
+          path    = "/home/debian/docker-compose.yml"
           content = local.docker_compose_content
+          owner   = "debian:debian"
+          permissions = "0644"
+        },
+        {
+          path    = "/home/debian/sql/schema.sql"
+          content = file("${path.module}/../../spring-boot-application/src/main/resources/static/sql_scripts/schema.sql")
+          owner   = "debian:debian"
+          permissions = "0644"
+        },
+        {
+          path    = "/home/debian/sql/data.sql"
+          content = file("${path.module}/../../spring-boot-application/src/main/resources/static/sql_scripts/data.sql")
           owner   = "debian:debian"
           permissions = "0644"
         }
@@ -87,7 +102,7 @@ data "cloudinit_config" "staging_config" {
 
   part {
     content_type = "text/x-shellscript"
-    content = templatefile("setup.sh.tftpl", {
+    content = templatefile("${path.module}/setup.sh.tpl", {
       registry_url      = var.registry_url
       registry_user     = var.registry_user
       registry_password = var.registry_password

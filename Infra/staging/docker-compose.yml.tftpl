@@ -7,12 +7,13 @@ services:
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: comsc
+      MYSQL_DATABASE: tfw_cycles
     ports:
       - "3306:3306"
     volumes:
       - db_data:/var/lib/mysql
-      - ../../spring-boot-application/src/main/resources/static/sql_scripts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
-      - ../../spring-boot-application/src/main/resources/static/sql_scripts/data.sql:/docker-entrypoint-initdb.d/02-data.sql
+      - /home/debian/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - /home/debian/sql/data.sql:/docker-entrypoint-initdb.d/02-data.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcomsc"]
       interval: 10s
@@ -25,7 +26,7 @@ services:
       --max-connections=200
 
   backend:
-    image: "${CI_REGISTRY_IMAGE}/spring:staging"
+    image: ${spring_image}
     ports:
       - "8080:8080"
     depends_on:
@@ -35,21 +36,22 @@ services:
       SPRING_DATASOURCE_USERNAME: "root"
       SPRING_DATASOURCE_PASSWORD: "comsc"
       FASTAPI_URL: "http://yolo:8000/detect"
+    restart: unless-stopped
 
   frontend:
-    image: "${CI_REGISTRY_IMAGE}/react:staging"
+    image: ${react_image}
     ports:
       - "5173:80"
     depends_on:
       - backend
+    restart: unless-stopped
 
   yolo:
-    image: "${CI_REGISTRY_IMAGE}/yolo:staging"
+    image: ${python_image}
     ports:
       - "8000:8000"
     depends_on:
       - backend
     environment:
       - BACKEND_HOST=backend
-
-
+    restart: unless-stopped
