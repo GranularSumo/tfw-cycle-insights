@@ -88,7 +88,10 @@ variable "openstack_region" {
   default     = "RegionOne"
 }
 
-variable "openstack_project_id" {default = eb8368cd465a4db6ae67dedcd7d3b9cc}
+variable "openstack_project_id" {
+  type = string
+  default = "eb8368cd465a4db6ae67dedcd7d3b9cc"
+}
 
 variable "openstack_domain_id" {
   type = string
