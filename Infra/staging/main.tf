@@ -63,7 +63,7 @@ resource "openstack_compute_secgroup_v2" "security_group" {
 }
 
 locals {
-  docker_compose_content = templatefile("${path.module}/docker-compose.yml.tpl", {
+  docker_compose_content = templatefile("${path.module}/docker-compose.yml.tftpl", {
     spring_image = var.spring_image
     react_image  = var.react_image
     python_image = var.python_image
@@ -102,7 +102,7 @@ data "cloudinit_config" "staging_config" {
 
   part {
     content_type = "text/x-shellscript"
-    content = templatefile("${path.module}/setup.sh.tpl", {
+    content = templatefile("${path.module}/setup.sh.tftpl", {
       registry_url      = var.registry_url
       registry_user     = var.registry_user
       registry_password = var.registry_password
