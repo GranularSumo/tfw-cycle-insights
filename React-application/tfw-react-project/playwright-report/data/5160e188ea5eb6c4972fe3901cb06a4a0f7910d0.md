@@ -1,0 +1,45 @@
+# Page snapshot
+
+```yaml
+- heading "Transport for Wales" [level=1]
+- link "Overview":
+  - /url: /
+- link "Stations":
+  - /url: /stations
+- link "Reports":
+  - /url: /reports
+- link "Upload":
+  - /url: /upload
+- link "Help":
+  - /url: /help
+- link "Logout":
+  - /url: /logout
+- text: 46% Good Software
+- main:
+  - button "Station Management"
+  - button "Camera Management"
+  - heading "Station Manager" [level=2]
+  - button "Select Station"
+  - paragraph:
+    - text: Select a station to populate the data, or 'Add New' to create a station.
+    - emphasis: (Please note that duplicate names are disallowed.)
+  - textbox "Station Name"
+  - spinbutton
+  - combobox:
+    - option "Select Local Authority" [selected]
+    - option "Cardiff"
+    - option "Carmathenshire"
+    - option "Cheshire"
+    - option "Conwy"
+    - option "Monmouthshire"
+    - option "Newport"
+    - option "Pembrokeshire"
+    - option "Powys"
+    - option "Rhondda Cynon Taf"
+    - option "Shropshire"
+    - option "Swansea"
+    - option "Wrexham"
+  - button "Add" [disabled]
+  - button "Update" [disabled]
+  - button "Delete" [disabled]
+```
