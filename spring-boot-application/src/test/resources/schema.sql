@@ -53,4 +53,12 @@ CREATE TABLE bicycle_count_update
     camera_id  INT,
     timestamp  datetime,
     bike_count INT
-)
+);
+
+CREATE TABLE station_overflow
+(
+    station_id INT,
+    timestamp  TIMESTAMP,
+    bike_count INT,
+    PRIMARY KEY (station_id, timestamp)
+);
