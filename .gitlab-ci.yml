@@ -268,7 +268,7 @@ deploy_staging-env:
     TF_VAR_registry_url: "$CI_REGISTRY"
     TF_VAR_deploy_user: "$CI_DEPLOY_USER"
     TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
-#    TERRAFORM_WORKING_DIR: "Infra/staging"
+    TERRAFORM_WORKING_DIR: "Infra/staging"
     TF_VAR_openstack_auth_url: "$OS_AUTH_URL"
     TF_VAR_openstack_project_name: "$OS_PROJECT_NAME"
     TF_VAR_openstack_user_name: "$OS_USERNAME"
