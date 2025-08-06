@@ -23,9 +23,7 @@ provider "openstack" {
   region                  = var.openstack_region
 }
 
-data "openstack_networking_floatingip_v2" "assign_ip" {
-  address = var.predefined_floating_ip
-}
+
 
 resource "openstack_compute_secgroup_v2" "security_group" {
   name        = var.security_name
@@ -41,8 +39,8 @@ resource "openstack_compute_secgroup_v2" "security_group" {
 
   # Frontend (React via nginx)
   rule {
-    from_port   = 80
-    to_port     = 80
+    from_port   = 5173
+    to_port     = 5173
     ip_protocol = "tcp"
     cidr        = "0.0.0.0/0"
   }
@@ -135,6 +133,10 @@ resource "openstack_compute_instance_v2" "instance_1" {
   network {
     name = var.network
   }
+}
+
+data "openstack_networking_floatingip_v2" "assign_ip" {
+  address = var.predefined_floating_ip
 }
 
 resource "openstack_compute_floatingip_associate_v2" "floating_ip_1" {
