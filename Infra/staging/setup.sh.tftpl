@@ -54,15 +54,15 @@ docker pull "${python_image}"
 cd /home/debian
 chown debian:debian docker-compose.yml
 
-docker compose up -d
+# docker compose up -d
 
-for i in {1..12}; do
-  if docker compose ps | grep -qE "(healthy|Up)"; then
-    echo "Containers are up"
-    break
-  fi
-  echo "Waiting for containers (attempt $i/12)..."
-  sleep 10
-done
+# for i in {1..12}; do
+#   if docker compose ps | grep -qE "(healthy|Up)"; then
+#     echo "Containers are up"
+#     break
+#   fi
+#   echo "Waiting for containers (attempt $i/12)..."
+#   sleep 10
+# done
 
 echo "Setup completed at $(date)"
