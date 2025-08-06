@@ -26,9 +26,9 @@ sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin 
 echo "Pulling docker images from gitlab..."
 
 
-echo "${registry_password}" | docker login \
+echo "${deploy_password}" | docker login \
   "${registry_url}" \
-  -u "${registry_user}" \
+  -u "${deploy_user}" \
   --password-stdin
 
 docker pull "${spring_image}"

@@ -50,12 +50,12 @@ variable "registry_url" {
   type        = string
 }
 
-variable "registry_user" {
+variable "deploy_user" {
   description = "Docker registry username"
   type        = string
 }
 
-variable "registry_password" {
+variable "deploy_password" {
   description = "Docker registry password"
   type        = string
   sensitive   = true

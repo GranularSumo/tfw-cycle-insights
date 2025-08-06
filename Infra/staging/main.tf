@@ -114,8 +114,8 @@ data "cloudinit_config" "staging_config" {
     content_type = "text/x-shellscript"
     content = templatefile("${path.module}/setup.sh.tftpl", {
       registry_url      = var.registry_url
-      registry_user     = var.registry_user
-      registry_password = var.registry_password
+      registry_user     = var.deploy_user
+      registry_password = var.deploy_password
       spring_image      = var.spring_image
       react_image       = var.react_image
       python_image      = var.python_image
