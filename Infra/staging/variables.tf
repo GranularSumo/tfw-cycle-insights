@@ -99,18 +99,4 @@ variable "openstack_domain_name" {
   default = "cardiff.ac.uk"
 }
 
-variable "gitlab_username" {
-  description = "gitlab username"
-  type = string
-}
 
-variable "gitlab_password" {
-  description = "gitlab access token."
-  type = string
-}
-
-variable "compose_version" {
-  description = "Docker compose version to install"
-  type = string
-  default = 2.33.0
-}
