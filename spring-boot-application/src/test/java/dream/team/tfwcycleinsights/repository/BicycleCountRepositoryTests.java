@@ -60,5 +60,40 @@ class BicycleCountRepositoryTests {
         assertThat(snap.lastUpdated()).isNull();
     }
 
-}
+    @Test
+    void snapshotForAllStationsReturnsSumAcrossAllCameras() {
+        // initially the same as station 1, since no other cameras exist
+        var allSnap = bicycleCountRepository.getSnapshotForAllStations();
+        assertThat(allSnap.total()).isEqualTo(9);
+        assertThat(allSnap.lastUpdated())
+                .isEqualTo(LocalDateTime.parse("2025-07-01T11:05:00"));
+    }
 
+    @Test
+    void findLatestCountByCameraIdReturnsLatestOrNull() {
+        // existing camera
+        Integer latest10 = bicycleCountRepository.findLatestCountByCameraId(10);
+        assertThat(latest10).isEqualTo(5);
+
+        // unknown camera which is null
+        Integer missing = bicycleCountRepository.findLatestCountByCameraId(999);
+        assertThat(missing).isNull();
+    }
+
+    @Test
+    void insertCountAddsNewRowAndAffectsSnapshots() {
+        // inserts a new camera 20
+        bicycleCountRepository.insertCount(20, 7, "2025-07-01 12:00:00");
+
+        // verifies findLatestCountByCameraId
+        Integer latest20 = bicycleCountRepository.findLatestCountByCameraId(20);
+        assertThat(latest20).isEqualTo(7);
+
+        // now getSnapshotForAllStations should include it: 9 + 7 = 16
+        var allSnap = bicycleCountRepository.getSnapshotForAllStations();
+        assertThat(allSnap.total()).isEqualTo(16);
+        // lastUpdated should be max of '2025-07-01T12:00:00' and previous 11:05
+        assertThat(allSnap.lastUpdated())
+                .isEqualTo(LocalDateTime.parse("2025-07-01T12:00:00"));
+    }
+}
