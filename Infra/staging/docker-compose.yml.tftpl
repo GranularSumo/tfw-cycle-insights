@@ -8,7 +8,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: comsc
       MYSQL_DATABASE: tfw_cycles
-    network_mode: host
+    ports:
+      - "3306:3306"
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -17,14 +18,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    command: >
-      --innodb-buffer-pool-size=128M
-      --innodb-log-buffer-size=32M
-      --max-connections=200
 
   backend:
     image: ${spring_image}
-    network_mode: host
+    ports:
+      - "8080:8080"
     depends_on:
       - db
     environment:
@@ -34,14 +32,16 @@ services:
 
   frontend:
     image: ${react_image}
-    network_mode: host
+    ports:
+      - "80:80"
     depends_on:
       - backend
     restart: unless-stopped
 
   yolo:
     image: ${python_image}
-    network_mode: host
+    ports:
+      - "8000:8000"
     depends_on:
       - backend
     restart: unless-stopped
