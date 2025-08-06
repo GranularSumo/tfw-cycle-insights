@@ -41,8 +41,15 @@ cat > /etc/docker/daemon.json <<EOF
 }
 EOF
 
-sudo systemctl daemon-reload
-sudo systemctl restart docker
+if ! python3 -m json.tool /etc/docker/daemon.json >/dev/null 2>&1; then
+  echo "‼ /etc/docker/daemon.json is INVALID JSON ‼"
+  cat /etc/docker/daemon.json
+  exit 1
+fi
+
+systemctl daemon-reload
+systemctl restart docker
+
 
 echo "Pulling docker images from gitlab..."
 
