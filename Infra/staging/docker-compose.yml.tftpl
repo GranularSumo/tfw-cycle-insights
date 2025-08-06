@@ -5,35 +5,43 @@ services:
   db:
     image: mariadb:10.11
     restart: always
-    network_mode: "host"
     environment:
       MYSQL_ROOT_PASSWORD: comsc
+      MYSQL_DATABASE: tfw_cycles
     ports:
       - "3306:3306"
     volumes:
       - db_data:/var/lib/mysql
+      - /home/debian/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - /home/debian/sql/data.sql:/docker-entrypoint-initdb.d/02-data.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcomsc"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
+    command: >
+      --innodb-buffer-pool-size=128M
+      --innodb-log-buffer-size=32M
+      --max-connections=200
 
   backend:
     image: ${spring_image}
     ports:
       - "8080:8080"
-    network_mode: "host"
     depends_on:
       - db
     environment:
+      SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/tfw_cycles"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: "comsc"
+      FASTAPI_URL: "http://yolo:8000/detect"
     restart: unless-stopped
 
   frontend:
     image: ${react_image}
     ports:
       - "5173:80"
-    network_mode: "host"
     depends_on:
       - backend
     restart: unless-stopped
@@ -42,7 +50,8 @@ services:
     image: ${python_image}
     ports:
       - "8000:8000"
-    network_mode: "host"
     depends_on:
       - backend
+    environment:
+      - BACKEND_HOST=backend
     restart: unless-stopped
