@@ -13,5 +13,9 @@ export default defineConfig({
   },
   clearScreen: false,
   plugins: [react()],
+  test: {
+    // explicitly ignore everything under src/e2e
+    exclude: ['src/e2e/**'],
+  },
   
 });
