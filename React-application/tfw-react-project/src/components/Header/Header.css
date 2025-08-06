@@ -1,14 +1,14 @@
 header {
-    width: 100%;
-    background-image: linear-gradient(to right, #222766, #12164e);
-    color: white;
-    text-align: center;
-    padding: 1rem 0;
+  width: 100%;
+  background-image: linear-gradient(to right, #222766, #12164e);
+  color: white;
+  text-align: center;
+  padding: 1rem 0;
 }
 
 header h1 {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: 1px;
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 1px;
 }
