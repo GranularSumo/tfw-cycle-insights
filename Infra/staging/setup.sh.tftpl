@@ -31,7 +31,7 @@ HOST_MTU=$(cat /sys/class/net/$HOST_IF/mtu)
 mkdir -p /etc/docker
 cat > /etc/docker/daemon.json <<EOF
 {
-  "mtu": $HOST_MTU
+  "mtu": $HOST_MTU,
   "default-address-pools": [
     {
       "base": "200.0.0.0/8",
