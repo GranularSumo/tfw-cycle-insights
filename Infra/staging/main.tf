@@ -39,8 +39,8 @@ resource "openstack_compute_secgroup_v2" "security_group" {
 
   # Frontend (React via nginx)
   rule {
-    from_port   = 5173
-    to_port     = 5173
+    from_port   = 80
+    to_port     = 80
     ip_protocol = "tcp"
     cidr        = "0.0.0.0/0"
   }
@@ -152,7 +152,7 @@ output "public_ip" {
 output "service_urls" {
   description = "URLs for accessing services"
   value = {
-    frontend = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:5173"
+    frontend = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:80"
     backend  = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8080"
     yolo     = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8000"
   }
