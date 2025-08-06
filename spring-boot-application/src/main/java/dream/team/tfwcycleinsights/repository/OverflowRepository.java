@@ -13,13 +13,16 @@ import java.util.Map;
 @Repository
 @RequiredArgsConstructor
 public class OverflowRepository {
+
     private final JdbcTemplate jdbc;
+
+    // The following inserts one row and ignores duplicates on the same second
 
     public void save(int stationId, int bikeCount, Timestamp ts) {
         String sql = """
-                INSERT INTO station_overflow (station_id, bike_count, timestamp)
-                VALUES (?,?,?)
-                ON DUPLICATE KEY UPDATE bike_count = bike_count
+                    INSERT INTO station_overflow (station_id, bike_count, timestamp)
+                    VALUES (?,?,?)
+                    ON DUPLICATE KEY UPDATE bike_count = bike_count
                 """;
         jdbc.update(sql, stationId, bikeCount, ts);
     }
@@ -27,13 +30,14 @@ public class OverflowRepository {
     public Map<String, Integer> frequency(int stationId,
                                           LocalDate start,
                                           LocalDate end) {
+
         String sql = """
-                SELECT CAST(timestamp AS DATE),
-                       COUNT(*) FROM station_overflow
-                                WHERE station_id = ?
-                                AND timestamp BETWEEN ? AND ?
-                             GROUP BY CAST(timestamp AS DATE)
-                             ORDER BY CAST(timestamp AS DATE)
+                    SELECT DATE(timestamp) AS day, COUNT(*) AS hits
+                    FROM   station_overflow
+                    WHERE  station_id = ?
+                      AND  DATE(timestamp) BETWEEN ? AND ?
+                    GROUP  BY DATE(timestamp)
+                    ORDER  BY DATE(timestamp)
                 """;
 
         return jdbc.query(sql,
@@ -45,10 +49,7 @@ public class OverflowRepository {
                 rs -> {
                     Map<String, Integer> map = new LinkedHashMap<>();
                     while (rs.next()) {
-                        // 1st column is the DATE, 2nd column is the count
-                        String day = rs.getDate(1).toString();
-                        int hits = rs.getInt(2);
-                        map.put(day, hits);
+                        map.put(rs.getString("day"), rs.getInt("hits"));
                     }
                     return map;
                 });
