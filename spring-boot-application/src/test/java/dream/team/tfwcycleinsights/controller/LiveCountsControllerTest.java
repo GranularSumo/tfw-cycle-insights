@@ -31,7 +31,8 @@ class LiveCountsControllerTest {
         jdbcTemplate = mock(JdbcTemplate.class);
         objectMapper = new ObjectMapper();
 
-        LiveCountsController controller = new LiveCountsController(jdbcTemplate, objectMapper, bicycleCountService);
+        LiveCountsController controller =
+                new LiveCountsController(jdbcTemplate, objectMapper, bicycleCountService);
         webTestClient = WebTestClient.bindToController(controller).build();
     }
 
@@ -77,7 +78,8 @@ class LiveCountsControllerTest {
 
     @Test
     void testGetCurrentTotalCount() {
-        var snapshot = new BicycleCountRepository.LiveSnapshot(42, LocalDateTime.of(2025, 8, 6, 12, 0));
+        var snapshot = new BicycleCountRepository
+                .LiveSnapshot(42, LocalDateTime.of(2025, 8, 6, 12, 0));
         when(bicycleCountService.getTotalUsageAcrossAllStations()).thenReturn(snapshot);
 
         webTestClient.get()
