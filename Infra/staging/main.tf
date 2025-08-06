@@ -39,10 +39,10 @@ resource "openstack_compute_secgroup_v2" "security_group" {
     cidr        = "0.0.0.0/0"
   }
 
-  # Frontend (React)
+  # Frontend (React via nginx)
   rule {
-    from_port   = 5173
-    to_port     = 5173
+    from_port   = 80
+    to_port     = 80
     ip_protocol = "tcp"
     cidr        = "0.0.0.0/0"
   }
