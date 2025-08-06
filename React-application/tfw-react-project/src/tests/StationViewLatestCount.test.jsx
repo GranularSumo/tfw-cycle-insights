@@ -1,8 +1,9 @@
 import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest';
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import {MemoryRouter, Routes, Route} from 'react-router';
 import StationLatestCountView from '../components/StationLatestCount/StationViewLatestCount.jsx';
 import {StationsContext} from '../contexts/StationsContext';
+import {act} from "react";
 
 // helpers
 function renderWithProviders(id, ctxValue) {
@@ -13,7 +14,7 @@ function renderWithProviders(id, ctxValue) {
                     <Route path="/stations/:id" element={<StationLatestCountView/>}/>
                 </Routes>
             </StationsContext.Provider>
-        </MemoryRouter>,
+        </MemoryRouter>
     );
 }
 
@@ -24,28 +25,45 @@ vi.mock('../components/StationGauge/CircularGauge.jsx', () => ({
     default: () => <div data-testid="gauge"/>,
 }));
 
-// minimal global mocks
-let fetchMock;
-
+// Fake EventSource so we can fire synthetic messages
 class FakeEventSource {
-    close() {
+    static instances = []
+    constructor(url) {
+        this.url = url;
+        this.onmessage = null;
+        FakeEventSource.instances.push(this)
     }
+
+    send(payload) {
+        // mimics a MessageEvent
+        this.onmessage?.({ data: JSON.stringify(payload) })
+    }
+    close() {}
 }
+
 
 global.EventSource = FakeEventSource;
 
+// Mocking fetch
+let fetchMock;
 beforeEach(() => {
-    fetchMock = vi.fn();
-    global.fetch = fetchMock;
+    // reset our fake’s instance list before each test
+    FakeEventSource.instances = []
+    global.EventSource = FakeEventSource
+
+    fetchMock = vi.fn()
+    global.fetch = fetchMock
+})
+afterEach(() => {
+    vi.clearAllMocks();
 });
-afterEach(() => vi.clearAllMocks());
 
 // tests
 describe('StationLatestCountView', () => {
     it('shows “Loading…” while the usage request is in flight', () => {
-        fetchMock.mockImplementation(() => new Promise(() => {
-        }));
-        renderWithProviders(1, {stations: [station(1)], loading: false, error: null});
+        // never resolves → stays loading
+        fetchMock.mockImplementation(() => new Promise(() => {}));
+        renderWithProviders(1, { stations: [station(1)], loading: false, error: null });
         expect(screen.getByText(/loading…/i)).toBeInTheDocument();
     });
 
@@ -111,5 +129,36 @@ describe('StationLatestCountView', () => {
 
         renderWithProviders(42, {stations: [], loading: false, error: null});
         expect(await screen.findByText(/station not found/i)).toBeInTheDocument();
+    });
+    it('applies SSE updates to usage after initial load', async () => {
+        // first call returns initial usage
+        fetchMock.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                capacity: 10,
+                currentCount: 2,
+                usageRate: 0.2,
+                overCapacity: false,
+                lastUpdated: '2025-07-07T12:00:00',
+            }),
+        });
+
+        const root = renderWithProviders(7, { stations: [station(7, 'Hub', 10)], loading: false, error: null });
+
+        // waits for the initial load
+        expect(await screen.findByRole('heading', { name: 'Hub' })).toBeInTheDocument();
+
+        // grab our FakeEventSource instance
+        const es = root.container.ownerDocument.defaultView.EventSource.instances.pop();
+        // send a +3 delta update
+        act(() => {
+            es.send({ delta: 3, timestamp: '2025-07-07T12:05:00', stationId: 7 });
+        });
+
+        // after SSE: currentCount = 5, so text should update
+        await waitFor(() => {
+            const curLine = screen.getByText(/current/i).closest('p');
+            expect(curLine).toHaveTextContent('5');
+        });
     });
 });
