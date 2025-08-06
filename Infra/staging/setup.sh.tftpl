@@ -24,9 +24,14 @@ sudo apt-get update
 sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y
 
 echo "Setting dockers default address pool so networking works... hopefully..."
+HOST_IF=ens3
+HOST_MTU=$(cat /sys/class/net/$HOST_IF/mtu)
+
+
 mkdir -p /etc/docker
 cat > /etc/docker/daemon.json <<EOF
 {
+  "mtu": $HOST_MTU
   "default-address-pools": [
     {
       "base": "200.0.0.0/8",
@@ -36,11 +41,10 @@ cat > /etc/docker/daemon.json <<EOF
 }
 EOF
 
-systemctl daemon-reload
-systemctl enable --now docker
+sudo systemctl daemon-reload
+sudo systemctl restart docker
 
 echo "Pulling docker images from gitlab..."
-
 
 echo "${deploy_password}" | docker login \
   "${registry_url}" \
@@ -54,15 +58,6 @@ docker pull "${python_image}"
 cd /home/debian
 chown debian:debian docker-compose.yml
 
-# docker compose up -d
-
-# for i in {1..12}; do
-#   if docker compose ps | grep -qE "(healthy|Up)"; then
-#     echo "Containers are up"
-#     break
-#   fi
-#   echo "Waiting for containers (attempt $i/12)..."
-#   sleep 10
-# done
+docker compose up -d
 
 echo "Setup completed at $(date)"
