@@ -34,7 +34,6 @@ echo "${deploy_password}" | docker login \
 docker pull "${spring_image}"
 docker pull "${react_image}"
 docker pull "${python_image}"
-docker pull mariadb:10.11
 
 cd /home/debian
 chown debian:debian docker-compose.yml

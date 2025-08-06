@@ -1,5 +1,5 @@
 variable "flavor" {
-  default = "m1.large"
+  default = "forensicslab"
 }
 
 variable "image" {

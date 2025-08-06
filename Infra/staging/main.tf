@@ -123,6 +123,7 @@ data "cloudinit_config" "staging_config" {
   }
 }
 
+
 resource "openstack_compute_instance_v2" "instance_1" {
   name            = var.name
   image_name      = var.image
