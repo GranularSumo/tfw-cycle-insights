@@ -108,3 +108,9 @@ variable "gitlab_password" {
   description = "gitlab access token."
   type = string
 }
+
+variable "compose_version" {
+  description = "Docker compose version to install"
+  type = string
+  default = 2.33.0
+}

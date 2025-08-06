@@ -119,6 +119,7 @@ data "cloudinit_config" "staging_config" {
       spring_image      = var.spring_image
       react_image       = var.react_image
       python_image      = var.python_image
+      compose_version = var.compose_version
     })
   }
 }
