@@ -48,4 +48,6 @@ services:
       - "8000:8000"
     depends_on:
       - backend
+     environment:
+      - BACKEND_HOST=backend
     restart: unless-stopped
