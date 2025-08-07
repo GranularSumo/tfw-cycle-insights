@@ -61,6 +61,9 @@ echo "${deploy_password}" | docker login \
 cd /home/debian
 chown debian:debian docker-compose.yml
 
+mkdir -p yolo_config_dir
+chown debian:debian yolo_config_dir
+
 docker compose up -d
 
 echo "Setup completed at $(date)"

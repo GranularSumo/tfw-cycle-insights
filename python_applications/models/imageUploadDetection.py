@@ -23,9 +23,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-model = YOLO("yolov8x.pt")
+model = None
 
 SPRING_UPLOAD_URL = f"http://{BACKEND_HOST}:8080/api/upload"
+
 
 @app.post("/detect")
 async def detect_bicycles(

@@ -51,4 +51,7 @@ services:
       - backend
     environment:
       - BACKEND_HOST=backend
+      - YOLO_CONFIG_DIR=/yolo_config_dir
+    volumes:
+      - ./yolo_config_dir:/yolo_config_dir
     restart: unless-stopped
