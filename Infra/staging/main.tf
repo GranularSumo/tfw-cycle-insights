@@ -29,7 +29,7 @@ resource "openstack_compute_secgroup_v2" "security_group" {
   name        = var.security_name
   description = var.security_description
 
-  # SSH
+  # ssh
   rule {
     from_port   = 22
     to_port     = 22
@@ -37,7 +37,7 @@ resource "openstack_compute_secgroup_v2" "security_group" {
     cidr        = "0.0.0.0/0"
   }
 
-  # Frontend (React via nginx)
+  # frontend (react via nginx)
   rule {
     from_port   = 80
     to_port     = 80
@@ -45,7 +45,7 @@ resource "openstack_compute_secgroup_v2" "security_group" {
     cidr        = "0.0.0.0/0"
   }
 
-  # Backend (Spring Boot)
+  # backend (spring boot)
   rule {
     from_port   = 8080
     to_port     = 8080
@@ -53,7 +53,7 @@ resource "openstack_compute_secgroup_v2" "security_group" {
     cidr        = "0.0.0.0/0"
   }
 
-  # Python/YOLO service
+  # python/yolo service
   rule {
     from_port   = 8000
     to_port     = 8000
@@ -61,7 +61,7 @@ resource "openstack_compute_secgroup_v2" "security_group" {
     cidr        = "0.0.0.0/0"
   }
 
-  # MariaDB
+  # mariadb
   rule {
     from_port   = 3306
     to_port     = 3306
@@ -145,12 +145,12 @@ resource "openstack_compute_floatingip_associate_v2" "floating_ip_1" {
 }
 
 output "public_ip" {
-  description = "Public IP address of the server"
+  description = "public ip address of the server"
   value       = data.openstack_networking_floatingip_v2.assign_ip.address
 }
 
 output "service_urls" {
-  description = "URLs for accessing services"
+  description = "urls for accessing services"
   value = {
     frontend = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:80"
     backend  = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8080"
@@ -159,6 +159,6 @@ output "service_urls" {
 }
 
 output "cloud_init_status_check" {
-  description = "Command to check cloud-init status on the instance"
+  description = "command to check cloud-init status on the instance"
   value       = "ssh -i ~/.ssh/id_ed25519 debian@${data.openstack_networking_floatingip_v2.assign_ip.address} 'sudo cloud-init status'"
 }
