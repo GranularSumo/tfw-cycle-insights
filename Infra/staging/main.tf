@@ -93,13 +93,13 @@ data "cloudinit_config" "staging_config" {
           permissions = "0644"
         },
         {
-          path    = "/home/debian/sql/schema.sql"
+          path    = "/home/debian/sql/01-schema.sql"
           content = file("${path.module}/../../spring-boot-application/src/main/resources/static/sql_scripts/schema.sql")
 #           owner   = "debian:debian"
           permissions = "0644"
         },
         {
-          path    = "/home/debian/sql/data.sql"
+          path    = "/home/debian/sql/02-data.sql"
           content = file("${path.module}/../../spring-boot-application/src/main/resources/static/sql_scripts/data.sql")
 #           owner   = "debian:debian"
           permissions = "0644"

@@ -61,6 +61,6 @@ echo "${deploy_password}" | docker login \
 cd /home/debian
 chown debian:debian docker-compose.yml
 
-#docker compose up -d
+docker compose up -d
 
 echo "Setup completed at $(date)"
