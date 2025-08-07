@@ -29,7 +29,7 @@ function App() {
             {/*Keeping all admin paths for now to avoid conflicts until dashboard story is started*/}
             <Route path='/admin-stations' element={<StationManager />} />
             <Route path='/admin-cameras' element={<CameraManager />} />
-            <Route path='admin' element={<AdminDashboard />} />
+            <Route path='/admin' element={<AdminDashboard />} />
             <Route path='/map' element={<StationMap />} />
           </Routes>
         </DashboardLayout>
