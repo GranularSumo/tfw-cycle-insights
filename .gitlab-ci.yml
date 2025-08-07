@@ -327,7 +327,6 @@ deploy-staging-env:
     TF_VAR_openstack_region: "$OS_REGION_NAME"
     TF_HTTP_USERNAME: "gitlab-ci-token"
     TF_HTTP_PASSWORD: "$CI_JOB_TOKEN"
-    TF_VAR_pipeline_id: "$CI_PIPELINE_IID"
 
   before_script:
     - cd "$TERRAFORM_WORKING_DIR"
@@ -345,7 +344,6 @@ deploy-staging-env:
       openstack_user_name = "$TF_VAR_openstack_user_name"
       openstack_password = "$TF_VAR_openstack_password"
       openstack_region = "$TF_VAR_openstack_region"
-      pipeline_id = "$TF_VAR_pipeline_id"
       
       EOF
   script:

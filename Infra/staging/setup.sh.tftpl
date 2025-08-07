@@ -1,8 +1,6 @@
 #!/bin/bash
 set -eux
 
-echo "Deploying from pipeline ${pipeline_id}"
-
 exec > >(tee -a /var/log/cloud-init-setup.log) 2>&1
 echo "Starting application setup at $(date)"
 
