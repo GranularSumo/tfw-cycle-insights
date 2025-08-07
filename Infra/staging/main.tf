@@ -117,6 +117,7 @@ data "cloudinit_config" "staging_config" {
       spring_image      = var.spring_image
       react_image       = var.react_image
       python_image      = var.python_image
+      pipeline_id = var.pipeline_id
     })
   }
 }
@@ -129,6 +130,10 @@ resource "openstack_compute_instance_v2" "instance_1" {
   security_groups = [openstack_compute_secgroup_v2.security_group.name]
   key_pair        = var.keypair
   user_data       = data.cloudinit_config.staging_config.rendered
+
+  lifecycle {
+      replace_triggered_by = [var.pipeline_id]
+  }
 
   network {
     name = var.network

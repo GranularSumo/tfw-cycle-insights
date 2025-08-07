@@ -15,6 +15,7 @@ variables:
   REACT_APP_DIR: "React-application/tfw-react-project"
   GIT_DEPTH: "1"
   DEFAULT_BRANCH: "$CI_DEFAULT_BRANCH"
+  PROD_FRONTEND_IP: "10.72.99.61"
 
 # ==================================================================================
 
@@ -256,8 +257,7 @@ react-lint:
     /kaniko/executor \
       --context ${CI_PROJECT_DIR}/${CONTEXT_DIR} \
       --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE_PATH} \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_PIPELINE_ID} \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:staging
+      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_PIPELINE_IID} \
 
 docker-build-spring:
   <<: *build-via-kaniko
@@ -268,12 +268,12 @@ docker-build-spring:
   needs:
     - java-lint
     - java-test
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-      when: on_success
-    - when: never
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - spring-boot-application/**/*
+#      when: on_success
+#    - when: never
 
 docker-build-python:
   <<: *build-via-kaniko
@@ -284,12 +284,12 @@ docker-build-python:
   needs:
     - python-lint
     - python-test
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - python_applications/**/*
-      when: on_success
-    - when: never
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - python_applications/**/*
+#      when: on_success
+#    - when: never
 
 
 docker-build-react:
@@ -301,12 +301,12 @@ docker-build-react:
   needs:
     - react-lint
     - react-test
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - React-application/tfw-react-project/**/*
-      when: on_success
-    - when: never
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - React-application/tfw-react-project/**/*
+#      when: on_success
+#    - when: never
 
 
 deploy-staging-env:
@@ -322,9 +322,9 @@ deploy-staging-env:
     name: hashicorp/terraform:light
     entrypoint: [""]
   variables:
-    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:staging"
-    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:staging"
-    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:staging"
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${CI_PIPELINE_IID}"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${CI_PIPELINE_IID}"
+    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:${CI_PIPELINE_IID}"
     TF_VAR_registry_url: "$CI_REGISTRY"
     TF_VAR_deploy_user: "$CI_DEPLOY_USER"
     TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
@@ -334,9 +334,9 @@ deploy-staging-env:
     TF_VAR_openstack_user_name: "$OS_USERNAME"
     TF_VAR_openstack_password: "$OS_PASSWORD"
     TF_VAR_openstack_region: "$OS_REGION_NAME"
-
     TF_HTTP_USERNAME: "gitlab-ci-token"
     TF_HTTP_PASSWORD: "$CI_JOB_TOKEN"
+    TF_VAR_pipeline_id: "$CI_PIPELINE_IID"
 
   before_script:
     - cd "$TERRAFORM_WORKING_DIR"
@@ -354,19 +354,20 @@ deploy-staging-env:
       openstack_user_name = "$TF_VAR_openstack_user_name"
       openstack_password = "$TF_VAR_openstack_password"
       openstack_region = "$TF_VAR_openstack_region"
+      pipeline_id = "$TF_VAR_pipeline_id"
       
       EOF
   script:
     - terraform destroy -auto-approve
     - terraform apply -auto-approve
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
-      when: on_success
-    - when: never
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - spring-boot-application/**/*
+#        - python_applications/**/*
+#        - React-application/tfw-react-project/**/*
+#      when: on_success
+#    - when: never
 
 deployed-env-returned-200:
   stage: deploy-staging
@@ -383,15 +384,15 @@ deployed-env-returned-200:
         sleep 30
       done
       exit 1
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
-      when: on_success
-    - when: never
-  allow_failure: false
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+#      changes:
+#        - spring-boot-application/**/*
+#        - python_applications/**/*
+#        - React-application/tfw-react-project/**/*
+#      when: on_success
+#    - when: never
+#  allow_failure: false
 
 rollback-staging:
   extends: deploy-staging-env
@@ -406,11 +407,11 @@ rollback-staging:
     - echo "Rolling back to pipeline $ROLLBACK_PIPELINE_ID"
     - terraform destroy -auto-approve
     - terraform apply -auto-approve
-  when: manual
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-      when: manual
-    - when: never
+#  when: manual
+#  rules:
+#    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+#      when: manual
+#    - when: never
 
 e2e-tests:
   stage: staging
@@ -418,10 +419,10 @@ e2e-tests:
     - deployed-env-returned-200
   script:
     - echo "Still need to set up end to end test schedule."
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
-    - when: never
+#  rules:
+#    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+#      changes:
+#        - spring-boot-application/**/*
+#        - python_applications/**/*
+#        - React-application/tfw-react-project/**/*
+#    - when: never

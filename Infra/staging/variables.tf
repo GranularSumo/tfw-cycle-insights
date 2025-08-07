@@ -99,4 +99,9 @@ variable "openstack_domain_name" {
   default = "cardiff.ac.uk"
 }
 
+variable "pipeline_id" {
+    type = string
+    description = "The currently running pipeline's id, to make sure that terraform applies the changes."
+}
+
 
