@@ -1,35 +1,28 @@
 FROM python:3.12-slim AS builder
 WORKDIR /app
-
 RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential libgl1 libglib2.0-0 wget \
  && rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
 RUN pip install --upgrade pip \
  && pip wheel --no-cache-dir --no-deps --wheel-dir=/wheels -r requirements.txt
 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
-
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
  && rm -rf /var/lib/apt/lists/*
-
 COPY --from=builder /wheels /wheels
 RUN pip install --no-cache-dir /wheels/* \
  && rm -rf /wheels
 
-COPY --from=builder /app/models/yolov8x.pt /app/models/yolov8x.pt
-
+# Copy your application code
 COPY ./models/imageUploadDetection.py ./imageUploadDetection.py
 
-# Add this line before CMD to pre-download the model
+# Pre-download the YOLO model (this creates the model file)
 RUN python -c "from ultralytics import YOLO; YOLO('yolov8x.pt')"
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
-
 EXPOSE 8000
-
 CMD ["uvicorn", "imageUploadDetection:app", "--host", "0.0.0.0", "--port", "8000"]
