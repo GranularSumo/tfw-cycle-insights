@@ -4,7 +4,7 @@ include:
 stages:
 #  - lint
 #  - test
-#  - build
+  - build
   - deploy-staging
 
 variables:
