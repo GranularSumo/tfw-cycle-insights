@@ -24,46 +24,46 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class StationRepositoryTests {
 
     @Autowired
-    JdbcTemplate jdbc;
+    JdbcTemplate jdbcTemplate;
 
     @Autowired
-    StationRepository repo;
+    StationRepository stationRepository;
 
     @BeforeEach
     void setUp() {
         // local authorities
-        jdbc.update("INSERT INTO local_authority(id,name) VALUES(?,?)", 1,
+        jdbcTemplate.update("INSERT INTO local_authority(id,name) VALUES(?,?)", 1,
                 "Auth1");
-        jdbc.update("INSERT INTO local_authority(id,name) VALUES(?,?)", 2,
+        jdbcTemplate.update("INSERT INTO local_authority(id,name) VALUES(?,?)", 2,
                 "Auth2");
 
         // stations
-        jdbc.update(
+        jdbcTemplate.update(
                 "INSERT INTO station(id,name,local_authority_id,capacity) VALUES(?,?,?,?)",
                 1, "A Station", 1, 10
         );
-        jdbc.update(
+        jdbcTemplate.update(
                 "INSERT INTO station(id,name,local_authority_id,capacity) VALUES(?,?,?,?)",
                 2, "B Station", 2, 0
         );
 
         // cameras & sensors for station 1
-        jdbc.update("INSERT INTO camera(id) VALUES(?)", 101);
-        jdbc.update("INSERT INTO camera(id) VALUES(?)", 102);
-        jdbc.update(
+        jdbcTemplate.update("INSERT INTO camera(id) VALUES(?)", 101);
+        jdbcTemplate.update("INSERT INTO camera(id) VALUES(?)", 102);
+        jdbcTemplate.update(
                 "INSERT INTO station_cameras(station_id,camera_id) VALUES(?,?)",
                 1, 101);
-        jdbc.update(
+        jdbcTemplate.update(
                 "INSERT INTO station_cameras(station_id,camera_id) VALUES(?,?)",
                 1, 102);
-        jdbc.update(
+        jdbcTemplate.update(
                 "INSERT INTO station_sensors(station_id,sensor_id) VALUES(?,?)",
                 1, 201);
     }
 
     @Test
     void getAllStationsLoadsCameras() {
-        List<Station> all = repo.getAllStations();
+        List<Station> all = stationRepository.getAllStations();
         assertThat(all).hasSize(2);
 
         Station a = all.stream().filter(s -> s.getId() == 1).findFirst().get();
@@ -77,15 +77,14 @@ class StationRepositoryTests {
 
     @Test
     void getStationByIdFetchesCameras() {
-        Station s = repo.getStationById(1);
+        Station s = stationRepository.getStationById(1);
         assertThat(s.getName()).isEqualTo("A Station");
         assertThat(s.getCameraIds()).containsExactlyInAnyOrder(101, 102);
     }
 
-
     @Test
     void findAllStationDetailsAggregates() {
-        List<StationDetailsDTO> details = repo.findAllStationDetails();
+        List<StationDetailsDTO> details = stationRepository.findAllStationDetails();
         assertThat(details).hasSize(2);
 
         StationDetailsDTO a = details.get(0);
@@ -312,17 +311,19 @@ class StationRepositoryTests {
 
         assertThat(station1Details.cameraCount()).isEqualTo(4);
         assertThat(station1Details.sensorCount()).isEqualTo(3);
+    }
 
+    @Test
     void getStationIdByCameraId() {
-        Integer id = repo.getStationIdByCameraId(101);
+        Integer id = stationRepository.getStationIdByCameraId(101);
         assertThat(id).isEqualTo(1);
-        assertThat(repo.getStationIdByCameraId(999)).isNull();
+        assertThat(stationRepository.getStationIdByCameraId(999)).isNull();
     }
 
     @Test
     void getAllStationsByIdDoesNotThrowForExistingId() {
         // station id=1 was declared in @BeforeEach
-        assertDoesNotThrow(() -> repo.getAllStationsById(1));
+        assertDoesNotThrow(() -> stationRepository.getAllStationsById(1));
     }
 
     @Test
@@ -331,24 +332,24 @@ class StationRepositoryTests {
         // adding will violate NOT NULL on id results in DataIntegrityViolationException
         Station newStation = new Station(0, "Foo Station", 1, 42);
         assertThrows(DataIntegrityViolationException.class,
-                () -> repo.addStation(newStation),
+                () -> stationRepository.addStation(newStation),
                 "Without an AUTO_INCREMENT id column, INSERT should fail");
     }
 
     @Test
     void updateStationChangesOnlyTheNameAndCapacity() {
         // health check for the initial name
-        String before = jdbc.queryForObject(
+        String before = jdbcTemplate.queryForObject(
                 "SELECT name FROM station WHERE id = 1", String.class);
         assertThat(before).isEqualTo("A Station");
 
         // swap name & capacity
-        Station s = repo.getStationById(1);
+        Station s = stationRepository.getStationById(1);
         s.setName("A-Updated");
         s.setCapacity(999);
-        repo.updateStation(s);
+        stationRepository.updateStation(s);
 
-        var row = jdbc.queryForMap(
+        var row = jdbcTemplate.queryForMap(
                 "SELECT name, capacity FROM station WHERE id = 1");
         assertThat(row.get("name")).isEqualTo("A-Updated");
         assertThat(row.get("capacity")).isEqualTo(999);
@@ -357,22 +358,22 @@ class StationRepositoryTests {
     @Test
     void removeStationAlsoDropsStationAndItsCameraLinks() {
         // station 1 has two camera‐links in station_cameras
-        Integer camsBefore = jdbc.queryForObject(
+        Integer camsBefore = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM station_cameras WHERE station_id = 1",
                 Integer.class);
         assertThat(camsBefore).isEqualTo(2);
 
         // now remove
-        repo.removeStation(1);
+        stationRepository.removeStation(1);
 
         // station_cameras rows should be gone
-        Integer camsAfter = jdbc.queryForObject(
+        Integer camsAfter = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM station_cameras WHERE station_id = 1",
                 Integer.class);
         assertThat(camsAfter).isZero();
 
         // station itself should be gone
-        Integer stationsLeft = jdbc.queryForObject(
+        Integer stationsLeft = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM station WHERE id = 1", Integer.class);
         assertThat(stationsLeft).isZero();
     }
