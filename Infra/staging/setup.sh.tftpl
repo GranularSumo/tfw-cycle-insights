@@ -61,6 +61,11 @@ echo "${deploy_password}" | docker login \
 cd /home/debian
 chown debian:debian docker-compose.yml
 
+echo "Waiting for SQL files…"
+while [ ! -f /home/debian/sql/schema.sql ] || [ ! -f /home/debian/sql/data.sql ]; do
+  sleep 1
+done
+echo "Found schema.sql & data.sql; proceeding."
 docker compose up -d
 
 echo "Setup completed at $(date)"
