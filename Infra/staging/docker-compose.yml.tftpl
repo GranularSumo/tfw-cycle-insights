@@ -32,6 +32,7 @@ services:
       SPRING_DATASOURCE_USERNAME: "root"
       SPRING_DATASOURCE_PASSWORD: "comsc"
       SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/tfw_cycles"
+      FASTAPI_URL: "http://yolo:8000/detect"
     restart: unless-stopped
 
   frontend:
