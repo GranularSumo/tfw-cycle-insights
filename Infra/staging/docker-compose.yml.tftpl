@@ -7,6 +7,7 @@ services:
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: comsc
+      MYSQL_DATABASE:tfw_cycles
     ports:
       - "3306:3306"
     volumes:
@@ -28,7 +29,7 @@ services:
     environment:
       SPRING_DATASOURCE_USERNAME: "root"
       SPRING_DATASOURCE_PASSWORD: "comsc"
-      SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/"
+      SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/tfw_cycles"
     restart: unless-stopped
 
   frontend:
