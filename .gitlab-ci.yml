@@ -265,9 +265,6 @@ docker-build-spring:
     CONTEXT_DIR:    $SPRING_APP_DIR
     DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
     IMAGE_NAME:     spring
-  needs:
-    - java-lint
-    - java-test
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
 #      changes:
@@ -281,9 +278,6 @@ docker-build-python:
     CONTEXT_DIR:     python_applications
     DOCKERFILE_PATH: python_applications/Dockerfile.yolo
     IMAGE_NAME:      yolo
-  needs:
-    - python-lint
-    - python-test
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
 #      changes:
@@ -298,9 +292,6 @@ docker-build-react:
     CONTEXT_DIR:    $REACT_APP_DIR
     DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
     IMAGE_NAME:     react
-  needs:
-    - react-lint
-    - react-test
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
 #      changes:
