@@ -1,9 +1,9 @@
 include:
-#  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
-#  - lint
-#  - test
+  - lint
+  - test
   - build
   - deploy-staging
   - staging
@@ -16,175 +16,218 @@ variables:
   GIT_DEPTH: "1"
   DEFAULT_BRANCH: "$CI_DEFAULT_BRANCH"
 
-.rules_def: &dev_rules
+# ==================================================================================
+
+# Python jobs
+
+.python_rules: &python_rules
   - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
     when: never
   - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
+    changes:
+      - python_applications/**/*
     when: on_success
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - python_applications/**/*
     when: on_success
   - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+    changes:
+      - python_applications/**/*
     when: on_success
   - when: never
-#
-## ==================================================================================
-#
-## Python jobs
-#
-#python-lint:
-#  stage: lint
-#  image: python:3.12-slim
-#  rules: *dev_rules
-#  before_script:
-#    - python -m pip install --no-cache-dir ruff black mypy
-#    - python -m pip install types-requests
-#  script:
-#    - echo "Linting python files..."
-#    - cd $PY_APP_DIR
-#    - mkdir -p reports
-#    - ruff format .
-#    - ruff check . --fix
-#    - ruff check . --output-format=gitlab > reports/ruff-gitlab.json || true
-#    - ruff check . --output-format=junit > reports/ruff-junit.xml || true
-#    - black --check model/ --diff > reports/black-report.txt || true
-#    - mypy --config-file ../pyproject.toml . --junit-xml reports/mypy-junit.xml || true
-#  artifacts:
-#    when: always
-#    reports:
-#      junit:
-#        - $PY_APP_DIR/reports/ruff-junit.xml
-#        - $PY_APP_DIR/reports/mypy-junit.xml
-#      codequality: $PY_APP_DIR/reports/ruff-gitlab.json
-#    paths:
-#      - $PY_APP_DIR/reports/
-#    expire_in: 30 days
-#
-#python-test:
-#  stage: test
-#  image: python:3.12-slim
-#  rules: *dev_rules
-#  coverage: '/TOTAL.*\s+(\d+\.?\d*)%/'
-#  cache:
-#    key: "$CI_PROJECT_ID-pip"
-#    paths:
-#      - ~/.cache/pip/
-#  before_script:
-#    - python -m venv .venv && . .venv/bin/activate
-#    - pip install -r $PY_APP_DIR/requirements-dev.txt
-#    - pip install -r $PY_APP_DIR/requirements.txt
-#    - pip uninstall -y opencv-python opencv-python-headless
-#    - pip install opencv-python-headless==4.11.0.86
-#  script:
-#    - echo "Running python tests..."
-#    - cd $PY_APP_DIR
-#    - pytest -q --cov=model --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
-#  artifacts:
-#    when: always
-#    reports:
-#      junit: $PY_APP_DIR/reports/junit.xml
-#      coverage_report:
-#        coverage_format: cobertura
-#        path: $PY_APP_DIR/coverage.xml
-#    paths:
-#      - $PY_APP_DIR/.coverage
-#      - $PY_APP_DIR/coverage.xml
-#    expire_in: 30 days
-#
-## ==================================================================================
-#
-## Java jobs
-#
-#.cache_def: &gradle_cache
-#  key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
-#  paths:
-#    - $SPRING_APP_DIR/.gradle/wrapper/
-#    - $SPRING_APP_DIR/.gradle/caches/
-#
-#.gradle-base:
-#  image: gradle:8.14.2-jdk21
-#  cache: *gradle_cache
-#  rules: *dev_rules
-#
-#java-lint:
-#  extends: .gradle-base
-#  stage: lint
-#  script:
-#    - cd $SPRING_APP_DIR
-#    - echo "Linting Java..."
-#    - ./gradlew checkstyleMain checkstyleTest
-#  artifacts:
-#    when: always
-#    reports:
-#      junit:
-#        - $SPRING_APP_DIR/build/reports/checkstyle/core.xml
-#        - $SPRING_APP_DIR/build/reports/checkstyle/test.xml
-#    paths:
-#      - $SPRING_APP_DIR/build/reports/checkstyle/
-#    expire_in: 30 days
-#
-#java-test:
-#  extends: .gradle-base
-#  stage: test
-#  coverage: "/Total.*?([0-9]{1,3})%/"
-#  script:
-#    - cd $SPRING_APP_DIR
-#    - echo "Running tests and code coverage reports…"
-#    - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
-#    - cat build/reports/jacoco/test/html/index.html | grep -o '<tfoot>.*</tfoot>'
-#  artifacts:
-#    reports:
-#      junit:
-#        - $SPRING_APP_DIR/build/test-results/test/*.xml
-#      coverage_report:
-#        coverage_format: jacoco
-#        path: $SPRING_APP_DIR/build/reports/jacoco/test/jacocoTestReport.xml
-#    paths:
-#      - $SPRING_APP_DIR/build/reports/checkstyle/
-#      - $SPRING_APP_DIR/build/reports/jacoco/
-#    expire_in: 30 days
-#
-## ==================================================================================
-#
-## React jobs
-#react-test:
-#  stage: test
-#  image: node:24
-#  rules: *dev_rules
-#  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
-#  cache:
-#    key: "$CI_PROJECT_ID-node-modules"
-#    paths:
-#      - $REACT_APP_DIR/node_modules/
-#  before_script:
-#    - cd $REACT_APP_DIR
-#    - npm ci --include=dev
-#  script:
-#    - mkdir -p reports
-#    - npx vitest run --coverage --reporter=junit --outputFile=reports/junit.xml
-#  artifacts:
-#    reports:
-#      junit: $REACT_APP_DIR/reports/junit.xml
-#    expire_in: 30 days
-#
-#react-lint:
-#  stage: lint
-#  image: node:24
-#  rules: *dev_rules
-#  cache:
-#    key: "$CI_PROJECT_ID-node-modules"
-#    paths:
-#      - $REACT_APP_DIR/node_modules/
-#  before_script:
-#    - cd $REACT_APP_DIR
-#    - npm ci --include=dev
-#  script:
-#    - npx eslint "src/**/*.{js,jsx}" -f junit -o eslint-report.xml
-#  artifacts:
-#    reports:
-#      junit: $REACT_APP_DIR/eslint-report.xml
-#    paths:
-#      - $REACT_APP_DIR/eslint-report.xml
-#    expire_in: 30 days
+
+
+python-lint:
+  stage: lint
+  image: python:3.12-slim
+  rules: *python_rules
+  before_script:
+    - python -m pip install --no-cache-dir ruff black mypy
+    - python -m pip install types-requests
+  script:
+    - echo "Linting python files..."
+    - cd $PY_APP_DIR
+    - mkdir -p reports
+    - ruff format .
+    - ruff check . --fix
+    - ruff check . --output-format=gitlab > reports/ruff-gitlab.json || true
+    - ruff check . --output-format=junit > reports/ruff-junit.xml || true
+    - black --check model/ --diff > reports/black-report.txt || true
+    - mypy --config-file ../pyproject.toml . --junit-xml reports/mypy-junit.xml || true
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - $PY_APP_DIR/reports/ruff-junit.xml
+        - $PY_APP_DIR/reports/mypy-junit.xml
+      codequality: $PY_APP_DIR/reports/ruff-gitlab.json
+    paths:
+      - $PY_APP_DIR/reports/
+    expire_in: 30 days
+
+python-test:
+  stage: test
+  image: python:3.12-slim
+  rules: *python_rules
+  coverage: '/TOTAL.*\s+(\d+\.?\d*)%/'
+  cache:
+    key: "$CI_PROJECT_ID-pip"
+    paths:
+      - ~/.cache/pip/
+  before_script:
+    - python -m venv .venv && . .venv/bin/activate
+    - pip install -r $PY_APP_DIR/requirements-dev.txt
+    - pip install -r $PY_APP_DIR/requirements.txt
+    - pip uninstall -y opencv-python opencv-python-headless
+    - pip install opencv-python-headless==4.11.0.86
+  script:
+    - echo "Running python tests..."
+    - cd $PY_APP_DIR
+    - pytest -q --cov=model --cov=tests --cov-report=xml --cov-report=term-missing --junit-xml=reports/junit.xml --tb=short
+  artifacts:
+    when: always
+    reports:
+      junit: $PY_APP_DIR/reports/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: $PY_APP_DIR/coverage.xml
+    paths:
+      - $PY_APP_DIR/.coverage
+      - $PY_APP_DIR/coverage.xml
+    expire_in: 30 days
+
+# ==================================================================================
+
+# Java jobs
+
+.java_rules: &java_rules
+  - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
+    when: never
+  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
+    changes:
+      - spring-boot-application/**/*
+    when: on_success
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - spring-boot-application/**/*
+    when: on_success
+  - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+    changes:
+      - spring-boot-application/**/*
+    when: on_success
+  - when: never
+
+.cache_def: &gradle_cache
+  key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
+  paths:
+    - $SPRING_APP_DIR/.gradle/wrapper/
+    - $SPRING_APP_DIR/.gradle/caches/
+
+.gradle-base:
+  image: gradle:8.14.2-jdk21
+  cache: *gradle_cache
+  rules: *java_rules
+
+java-lint:
+  extends: .gradle-base
+  stage: lint
+  script:
+    - cd $SPRING_APP_DIR
+    - echo "Linting Java..."
+    - ./gradlew checkstyleMain checkstyleTest
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - $SPRING_APP_DIR/build/reports/checkstyle/core.xml
+        - $SPRING_APP_DIR/build/reports/checkstyle/test.xml
+    paths:
+      - $SPRING_APP_DIR/build/reports/checkstyle/
+    expire_in: 30 days
+
+java-test:
+  extends: .gradle-base
+  stage: test
+  coverage: "/Total.*?([0-9]{1,3})%/"
+  script:
+    - cd $SPRING_APP_DIR
+    - echo "Running tests and code coverage reports…"
+    - ./gradlew build --no-daemon --stacktrace -x checkstyleMain -x checkstyleTest
+    - cat build/reports/jacoco/test/html/index.html | grep -o '<tfoot>.*</tfoot>'
+  artifacts:
+    reports:
+      junit:
+        - $SPRING_APP_DIR/build/test-results/test/*.xml
+      coverage_report:
+        coverage_format: jacoco
+        path: $SPRING_APP_DIR/build/reports/jacoco/test/jacocoTestReport.xml
+    paths:
+      - $SPRING_APP_DIR/build/reports/checkstyle/
+      - $SPRING_APP_DIR/build/reports/jacoco/
+    expire_in: 30 days
+
+# ==================================================================================
+
+# React jobs
+
+.react_rules: &react_rules
+  - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
+    when: never
+  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
+    changes:
+      - React-application/tfw-react-project/**/*
+    when: on_success
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - React-application/tfw-react-project/**/*
+    when: on_success
+  - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+    changes:
+      - React-application/tfw-react-project/**/*
+    when: on_success
+  - when: never
+
+
+react-test:
+  stage: test
+  image: node:24
+  rules: *react_rules
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  cache:
+    key: "$CI_PROJECT_ID-node-modules"
+    paths:
+      - $REACT_APP_DIR/node_modules/
+  before_script:
+    - cd $REACT_APP_DIR
+    - npm ci --include=dev
+  script:
+    - mkdir -p reports
+    - npx vitest run --coverage --reporter=junit --outputFile=reports/junit.xml
+  artifacts:
+    reports:
+      junit: $REACT_APP_DIR/reports/junit.xml
+    expire_in: 30 days
+
+react-lint:
+  stage: lint
+  image: node:24
+  rules: *react_rules
+  cache:
+    key: "$CI_PROJECT_ID-node-modules"
+    paths:
+      - $REACT_APP_DIR/node_modules/
+  before_script:
+    - cd $REACT_APP_DIR
+    - npm ci --include=dev
+  script:
+    - npx eslint "src/**/*.{js,jsx}" -f junit -o eslint-report.xml
+  artifacts:
+    reports:
+      junit: $REACT_APP_DIR/eslint-report.xml
+    paths:
+      - $REACT_APP_DIR/eslint-report.xml
+    expire_in: 30 days
 
 
 # ==================================================================================
@@ -222,15 +265,15 @@ docker-build-spring:
     CONTEXT_DIR:    $SPRING_APP_DIR
     DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
     IMAGE_NAME:     spring
-#  needs:
-#    - java-lint
-#    - java-test
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - spring-boot-application/**/*
-#      when: on_success
-#    - when: never
+  needs:
+    - java-lint
+    - java-test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+      when: on_success
+    - when: never
 
 docker-build-python:
   <<: *build-via-kaniko
@@ -238,15 +281,15 @@ docker-build-python:
     CONTEXT_DIR:     python_applications
     DOCKERFILE_PATH: python_applications/Dockerfile.yolo
     IMAGE_NAME:      yolo
-#  needs:
-#    - python-lint
-#    - python-test
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - python_applications/**/*
-#      when: on_success
-#    - when: never
+  needs:
+    - python-lint
+    - python-test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - python_applications/**/*
+      when: on_success
+    - when: never
 
 
 docker-build-react:
@@ -255,19 +298,26 @@ docker-build-react:
     CONTEXT_DIR:    $REACT_APP_DIR
     DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
     IMAGE_NAME:     react
-#  needs:
-#    - react-lint
-#    - react-test
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - React-application/tfw-react-project/**/*
-#      when: on_success
-#    - when: never
+  needs:
+    - react-lint
+    - react-test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
 
 
 deploy-staging-env:
   stage: deploy-staging
+  needs:
+    - job: docker-build-react
+      optional: true
+    - job: docker-build-python
+      optional: true
+    - job: docker-build-spring
+      optional: true
   image:
     name: hashicorp/terraform:light
     entrypoint: [""]
@@ -309,10 +359,14 @@ deploy-staging-env:
   script:
     - terraform destroy -auto-approve
     - terraform apply -auto-approve
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-#      when: on_success
-#    - when: never
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
 
 deployed-env-returned-200:
   stage: deploy-staging
@@ -329,11 +383,15 @@ deployed-env-returned-200:
         sleep 30
       done
       exit 1
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-#      when: on_success
-#    - when: never
-#  allow_failure: false
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
+  allow_failure: false
 
 rollback-staging:
   extends: deploy-staging-env
@@ -349,6 +407,10 @@ rollback-staging:
     - terraform destroy -auto-approve
     - terraform apply -auto-approve
   when: manual
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+      when: manual
+    - when: never
 
 e2e-tests:
   stage: staging
@@ -356,3 +418,10 @@ e2e-tests:
     - deployed-env-returned-200
   script:
     - echo "Still need to set up end to end test schedule."
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+    - when: never
