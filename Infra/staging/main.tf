@@ -89,19 +89,19 @@ data "cloudinit_config" "staging_config" {
         {
           path    = "/home/debian/docker-compose.yml"
           content = local.docker_compose_content
-          owner   = "debian:debian"
+#           owner   = "debian:debian"
           permissions = "0644"
         },
         {
           path    = "/home/debian/sql/schema.sql"
           content = file("${path.module}/../../spring-boot-application/src/main/resources/static/sql_scripts/schema.sql")
-          owner   = "debian:debian"
+#           owner   = "debian:debian"
           permissions = "0644"
         },
         {
           path    = "/home/debian/sql/data.sql"
           content = file("${path.module}/../../spring-boot-application/src/main/resources/static/sql_scripts/data.sql")
-          owner   = "debian:debian"
+#           owner   = "debian:debian"
           permissions = "0644"
         }
       ]
