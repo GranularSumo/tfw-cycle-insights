@@ -265,12 +265,12 @@ docker-build-spring:
     CONTEXT_DIR:    $SPRING_APP_DIR
     DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
     IMAGE_NAME:     spring
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - spring-boot-application/**/*
-#      when: on_success
-#    - when: never
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+      when: on_success
+    - when: never
 
 docker-build-python:
   <<: *build-via-kaniko
@@ -278,12 +278,12 @@ docker-build-python:
     CONTEXT_DIR:     python_applications
     DOCKERFILE_PATH: python_applications/Dockerfile.yolo
     IMAGE_NAME:      yolo
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - python_applications/**/*
-#      when: on_success
-#    - when: never
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - python_applications/**/*
+      when: on_success
+    - when: never
 
 
 docker-build-react:
@@ -292,12 +292,12 @@ docker-build-react:
     CONTEXT_DIR:    $REACT_APP_DIR
     DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
     IMAGE_NAME:     react
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - React-application/tfw-react-project/**/*
-#      when: on_success
-#    - when: never
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
 
 
 deploy-staging-env:
@@ -349,14 +349,14 @@ deploy-staging-env:
   script:
     - terraform destroy -auto-approve
     - terraform apply -auto-approve
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - spring-boot-application/**/*
-#        - python_applications/**/*
-#        - React-application/tfw-react-project/**/*
-#      when: on_success
-#    - when: never
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
 
 deployed-env-returned-200:
   stage: deploy-staging
@@ -373,15 +373,15 @@ deployed-env-returned-200:
         sleep 30
       done
       exit 1
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-#      changes:
-#        - spring-boot-application/**/*
-#        - python_applications/**/*
-#        - React-application/tfw-react-project/**/*
-#      when: on_success
-#    - when: never
-#  allow_failure: false
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
+  allow_failure: false
 
 rollback-staging:
   extends: deploy-staging-env
@@ -397,10 +397,10 @@ rollback-staging:
     - terraform destroy -auto-approve
     - terraform apply -auto-approve
   when: manual
-#  rules:
-#    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-#      when: manual
-#    - when: never
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+      when: manual
+    - when: never
 
 e2e-tests:
   stage: staging
@@ -408,10 +408,10 @@ e2e-tests:
     - deployed-env-returned-200
   script:
     - echo "Still need to set up end to end test schedule."
-#  rules:
-#    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-#      changes:
-#        - spring-boot-application/**/*
-#        - python_applications/**/*
-#        - React-application/tfw-react-project/**/*
-#    - when: never
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+    - when: never
