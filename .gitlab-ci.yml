@@ -329,30 +329,16 @@ docker-build-react:
     TF_VAR_openstack_password:     "$OS_PASSWORD"
     TF_VAR_openstack_region:       "$OS_REGION_NAME"
   before_script:
-    - cd "$TERRAFORM_WORKING_DIR"
-    - terraform init -input=false -reconfigure \
-      -backend-config="address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging" \
-      -backend-config="lock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" \
-      -backend-config="unlock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" \
-      -backend-config="username=${TF_HTTP_USERNAME}" \
-      -backend-config="password=${TF_HTTP_PASSWORD}" \
-      -backend-config="lock_method=POST" \
-      -backend-config="unlock_method=DELETE" \
-      -backend-config="retry_wait_min=5"
     - |
-      cat > terraform.tfvars <<'EOF'
-      spring_image           = "${TF_VAR_spring_image}"
-      python_image           = "${TF_VAR_python_image}"
-      react_image            = "${TF_VAR_react_image}"
-      registry_url           = "${TF_VAR_registry_url}"
-      deploy_user            = "${TF_VAR_deploy_user}"
-      deploy_password        = "${TF_VAR_deploy_password}"
-      openstack_auth_url     = "${TF_VAR_openstack_auth_url}"
-      openstack_project_name = "${TF_VAR_openstack_project_name}"
-      openstack_user_name    = "${TF_VAR_openstack_user_name}"
-      openstack_password     = "${TF_VAR_openstack_password}"
-      openstack_region       = "${TF_VAR_openstack_region}"
-      EOF
+      terraform -chdir="$TERRAFORM_WORKING_DIR" init -input=false -reconfigure \
+        -backend-config="address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging" \
+        -backend-config="lock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" \
+        -backend-config="unlock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" \
+        -backend-config="username=${TF_HTTP_USERNAME}" \
+        -backend-config="password=${TF_HTTP_PASSWORD}" \
+        -backend-config="lock_method=POST" \
+        -backend-config="unlock_method=DELETE" \
+        -backend-config="retry_wait_min=5"
 
 staging_plan:
   stage: deploy-staging
@@ -365,13 +351,11 @@ staging_plan:
     - job: docker-build-spring
       optional: true
   script:
-    - terraform plan -out=plan.tfplan -lock-timeout=5m
-    - terraform show -json plan.tfplan > plan.json
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" plan -out=plan.tfplan -lock-timeout=5m
   artifacts:
     when: always
     paths:
       - Infra/staging/plan.tfplan
-      - Infra/staging/plan.json
   rules:
     - if: '$FORCE_STAGING == "true"'
       when: on_success
@@ -384,15 +368,16 @@ staging_plan:
     - when: never
   retry:
     max: 1
+  timeout: 10m
 
 staging_apply:
   stage: deploy-staging
   <<: *staging_tf_common
   needs: [ "staging_plan" ]
   script:
-    - terraform apply -auto-approve plan.tfplan -lock-timeout=5m
-    - echo "PUBLIC_IP=$(terraform output -raw public_ip)" > deploy.env
-    - echo "FRONTEND_URL=http://$(terraform output -raw public_ip):80" >> deploy.env
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve plan.tfplan -lock-timeout=5m
+    - echo "PUBLIC_IP=$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip)" > Infra/staging/deploy.env
+    - echo "FRONTEND_URL=http://$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip):80" >> Infra/staging/deploy.env
   artifacts:
     reports:
       dotenv: "Infra/staging/deploy.env"
@@ -404,6 +389,7 @@ staging_apply:
     - when: never
   retry:
     max: 1
+  timeout: 15m
 
 staging_smoke:
   stage: deploy-staging
@@ -434,6 +420,7 @@ staging_smoke:
   retry:
     max: 1
   interruptible: true
+  timeout: 15m
 
 staging_teardown:
   stage: staging
@@ -443,10 +430,11 @@ staging_teardown:
     name: staging
     action: stop
   script:
-    - terraform destroy -auto-approve -lock-timeout=5m
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" destroy -auto-approve -lock-timeout=5m
   rules:
     - if: '$FORCE_STAGING == "true"'
-      when: on_success
+      when: manual
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
     - when: never
+  timeout: 10m
