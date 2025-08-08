@@ -15,11 +15,13 @@ variables:
   REACT_APP_DIR: "React-application/tfw-react-project"
   GIT_DEPTH: "1"
   DEFAULT_BRANCH: "$CI_DEFAULT_BRANCH"
-  PROD_FRONTEND_IP: "10.72.99.61"
+
+  # flags to bypass rules for testing.
+  FORCE_BUILD: "false"   # set to "true" to build images on a branch that isn't main
+  FORCE_STAGING: "true" # set to "true" to run staging plan/apply/smoke on a branch that isn't main
 
 # ==================================================================================
-
-# Python jobs
+# Python
 
 .python_rules: &python_rules
   - if: '$CI_MERGE_REQUEST_TITLE =~ /^Draft:/'
@@ -37,7 +39,6 @@ variables:
       - python_applications/**/*
     when: on_success
   - when: never
-
 
 python-lint:
   stage: lint
@@ -99,8 +100,7 @@ python-test:
     expire_in: 30 days
 
 # ==================================================================================
-
-# Java jobs
+# Java
 
 .java_rules: &java_rules
   - if: '$CI_MERGE_REQUEST_TITLE =~ /^Draft:/'
@@ -169,8 +169,7 @@ java-test:
     expire_in: 30 days
 
 # ==================================================================================
-
-# React jobs
+# React
 
 .react_rules: &react_rules
   - if: '$CI_MERGE_REQUEST_TITLE =~ /^Draft:/'
@@ -188,7 +187,6 @@ java-test:
       - React-application/tfw-react-project/**/*
     when: on_success
   - when: never
-
 
 react-test:
   stage: test
@@ -230,8 +228,8 @@ react-lint:
       - $REACT_APP_DIR/eslint-report.xml
     expire_in: 30 days
 
-
 # ==================================================================================
+# Build
 
 .build-via-kaniko: &build-via-kaniko
   stage: build
@@ -257,15 +255,17 @@ react-lint:
     /kaniko/executor \
       --context ${CI_PROJECT_DIR}/${CONTEXT_DIR} \
       --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE_PATH} \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_PIPELINE_IID} \
+      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_PIPELINE_IID}
 
 docker-build-spring:
   <<: *build-via-kaniko
   variables:
-    CONTEXT_DIR:    $SPRING_APP_DIR
+    CONTEXT_DIR:     $SPRING_APP_DIR
     DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
-    IMAGE_NAME:     spring
+    IMAGE_NAME:      spring
   rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
     - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
       changes:
         - spring-boot-application/**/*
@@ -279,29 +279,84 @@ docker-build-python:
     DOCKERFILE_PATH: python_applications/Dockerfile.yolo
     IMAGE_NAME:      yolo
   rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
     - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
       changes:
         - python_applications/**/*
       when: on_success
     - when: never
 
-
 docker-build-react:
   <<: *build-via-kaniko
   variables:
-    CONTEXT_DIR:    $REACT_APP_DIR
+    CONTEXT_DIR:     $REACT_APP_DIR
     DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
-    IMAGE_NAME:     react
+    IMAGE_NAME:      react
   rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
     - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
       changes:
         - React-application/tfw-react-project/**/*
       when: on_success
     - when: never
 
+# ==================================================================================
+# Staging deploy
 
-deploy-staging-env:
+.staging_tf_common: &staging_tf_common
+  image:
+    name: hashicorp/terraform:light
+    entrypoint: [""]
+  resource_group: staging
+  interruptible: true
+  variables:
+    TF_HTTP_USERNAME: "gitlab-ci-token"
+    TF_HTTP_PASSWORD: "$CI_JOB_TOKEN"
+    TERRAFORM_WORKING_DIR: "Infra/staging"
+
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${CI_PIPELINE_IID}"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${CI_PIPELINE_IID}"
+    TF_VAR_react_image:  "$CI_REGISTRY_IMAGE/react:${CI_PIPELINE_IID}"
+    TF_VAR_registry_url: "$CI_REGISTRY"
+    TF_VAR_deploy_user: "$CI_DEPLOY_USER"
+    TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
+
+    TF_VAR_openstack_auth_url:     "$OS_AUTH_URL"
+    TF_VAR_openstack_project_name: "$OS_PROJECT_NAME"
+    TF_VAR_openstack_user_name:    "$OS_USERNAME"
+    TF_VAR_openstack_password:     "$OS_PASSWORD"
+    TF_VAR_openstack_region:       "$OS_REGION_NAME"
+  before_script:
+    - cd "$TERRAFORM_WORKING_DIR"
+    - terraform init -input=false -reconfigure \
+      -backend-config="address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging" \
+      -backend-config="lock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" \
+      -backend-config="unlock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" \
+      -backend-config="username=${TF_HTTP_USERNAME}" \
+      -backend-config="password=${TF_HTTP_PASSWORD}" \
+      -backend-config="lock_method=POST" \
+      -backend-config="unlock_method=DELETE" \
+      -backend-config="retry_wait_min=5"
+    - |
+      cat > terraform.tfvars <<'EOF'
+      spring_image           = "${TF_VAR_spring_image}"
+      python_image           = "${TF_VAR_python_image}"
+      react_image            = "${TF_VAR_react_image}"
+      registry_url           = "${TF_VAR_registry_url}"
+      deploy_user            = "${TF_VAR_deploy_user}"
+      deploy_password        = "${TF_VAR_deploy_password}"
+      openstack_auth_url     = "${TF_VAR_openstack_auth_url}"
+      openstack_project_name = "${TF_VAR_openstack_project_name}"
+      openstack_user_name    = "${TF_VAR_openstack_user_name}"
+      openstack_password     = "${TF_VAR_openstack_password}"
+      openstack_region       = "${TF_VAR_openstack_region}"
+      EOF
+
+staging_plan:
   stage: deploy-staging
+  <<: *staging_tf_common
   needs:
     - job: docker-build-react
       optional: true
@@ -309,109 +364,89 @@ deploy-staging-env:
       optional: true
     - job: docker-build-spring
       optional: true
-  image:
-    name: hashicorp/terraform:light
-    entrypoint: [""]
-  variables:
-    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${CI_PIPELINE_IID}"
-    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${CI_PIPELINE_IID}"
-    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:${CI_PIPELINE_IID}"
-    TF_VAR_registry_url: "$CI_REGISTRY"
-    TF_VAR_deploy_user: "$CI_DEPLOY_USER"
-    TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
-    TERRAFORM_WORKING_DIR: "Infra/staging"
-    TF_VAR_openstack_auth_url: "$OS_AUTH_URL"
-    TF_VAR_openstack_project_name: "$OS_PROJECT_NAME"
-    TF_VAR_openstack_user_name: "$OS_USERNAME"
-    TF_VAR_openstack_password: "$OS_PASSWORD"
-    TF_VAR_openstack_region: "$OS_REGION_NAME"
-    TF_HTTP_USERNAME: "gitlab-ci-token"
-    TF_HTTP_PASSWORD: "$CI_JOB_TOKEN"
-
-  before_script:
-    - cd "$TERRAFORM_WORKING_DIR"
-    - terraform init -input=false -reconfigure -backend-config="address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging" -backend-config="lock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" -backend-config="unlock_address=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock" -backend-config="username=${TF_HTTP_USERNAME}" -backend-config="password=${TF_HTTP_PASSWORD}" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
-    - |
-      cat > terraform.tfvars <<EOF
-      spring_image = "$TF_VAR_spring_image"
-      python_image = "$TF_VAR_python_image"
-      react_image = "$TF_VAR_react_image"
-      registry_url = "$TF_VAR_registry_url"
-      deploy_user = "$TF_VAR_deploy_user"
-      deploy_password = "$TF_VAR_deploy_password"
-      openstack_auth_url = "$TF_VAR_openstack_auth_url"
-      openstack_project_name = "$TF_VAR_openstack_tenant_name"
-      openstack_user_name = "$TF_VAR_openstack_user_name"
-      openstack_password = "$TF_VAR_openstack_password"
-      openstack_region = "$TF_VAR_openstack_region"
-      
-      EOF
   script:
-    - terraform destroy -auto-approve
-    - terraform apply -auto-approve
+    - terraform plan -out=plan.tfplan -lock-timeout=5m
+    - terraform show -json plan.tfplan > plan.json
+  artifacts:
+    when: always
+    paths:
+      - Infra/staging/plan.tfplan
+      - Infra/staging/plan.json
   rules:
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes:
         - spring-boot-application/**/*
         - python_applications/**/*
         - React-application/tfw-react-project/**/*
       when: on_success
     - when: never
+  retry:
+    max: 1
 
-deployed-env-returned-200:
+staging_apply:
+  stage: deploy-staging
+  <<: *staging_tf_common
+  needs: [ "staging_plan" ]
+  script:
+    - terraform apply -auto-approve plan.tfplan -lock-timeout=5m
+    - echo "PUBLIC_IP=$(terraform output -raw public_ip)" > deploy.env
+    - echo "FRONTEND_URL=http://$(terraform output -raw public_ip):80" >> deploy.env
+  artifacts:
+    reports:
+      dotenv: "Infra/staging/deploy.env"
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+    - when: never
+  retry:
+    max: 1
+
+staging_smoke:
   stage: deploy-staging
   image: curlimages/curl:latest
-  needs:
-    - deploy-staging-env
-  script:
-    - |
-      for i in $(seq 1 30); do
-        if curl -I -s http://10.72.97.238:80 | head -n1 | grep -q "200"; then
-          echo "Staging environment has been successfully deployed."
-          exit 0
-        fi
-        sleep 30
-      done
-      exit 1
+  resource_group: staging
+  needs: [ "staging_apply" ]
+  environment:
+    name: staging
+    url: $FRONTEND_URL
+    on_stop: staging_teardown
+  script: |
+    for i in $(seq 1 30); do
+      CODE=$(curl -s -o /dev/null -I -w "%{http_code}" "$FRONTEND_URL")
+      if [ "$CODE" = "200" ]; then
+        echo "Staging healthy at $FRONTEND_URL"
+        exit 0
+      fi
+      sleep 10
+    done
+    echo "Staging did not become healthy"; exit 1
   rules:
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
     - when: never
   allow_failure: false
+  retry:
+    max: 1
+  interruptible: true
 
-rollback-staging:
-  extends: deploy-staging-env
+staging_teardown:
   stage: staging
-  needs:
-    - deploy-staging-env
-  variables:
-    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:$ROLLBACK_PIPELINE_ID"
-    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:$ROLLBACK_PIPELINE_ID"
-    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:$ROLLBACK_PIPELINE_ID"
-  script:
-    - echo "Rolling back to pipeline $ROLLBACK_PIPELINE_ID"
-    - terraform destroy -auto-approve
-    - terraform apply -auto-approve
+  <<: *staging_tf_common
   when: manual
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-      when: manual
-    - when: never
-
-e2e-tests:
-  stage: staging
-  needs:
-    - deployed-env-returned-200
+  environment:
+    name: staging
+    action: stop
   script:
-    - echo "Still need to set up end to end test schedule."
+    - terraform destroy -auto-approve -lock-timeout=5m
   rules:
-    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
     - when: never
