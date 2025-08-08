@@ -375,7 +375,7 @@ staging_apply:
   <<: *staging_tf_common
   needs: [ "staging_plan" ]
   script:
-    - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve plan.tfplan -lock-timeout=5m
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve -lock-timeout=5m plan.tfplan
     - echo "PUBLIC_IP=$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip)" > Infra/staging/deploy.env
     - echo "FRONTEND_URL=http://$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip):80" >> Infra/staging/deploy.env
   artifacts:
