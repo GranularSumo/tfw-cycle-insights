@@ -4,6 +4,9 @@ include:
 stages:
   - lint
   - test
+  - build
+  - deploy-staging
+  - staging
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -11,26 +14,36 @@ variables:
   PY_APP_DIR: "python_applications"
   REACT_APP_DIR: "React-application/tfw-react-project"
   GIT_DEPTH: "1"
+  DEFAULT_BRANCH: "$CI_DEFAULT_BRANCH"
 
-.rules_def: &dev_rules
-  - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
-    when: never
-  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
-    when: on_success
-  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    when: on_success
-  - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
-    when: on_success
-  - when: never
+  # flags to bypass rules for testing.
+  FORCE_BUILD: "false"   # set to "true" to build images on a branch that isn't main
+  FORCE_STAGING: "false" # set to "true" to run staging plan/apply/smoke on a branch that isn't main
 
 # ==================================================================================
+# Python
 
-# Python jobs
+.python_rules: &python_rules
+  - if: '$CI_MERGE_REQUEST_TITLE =~ /^Draft:/'
+    when: never
+  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
+    changes:
+      - python_applications/**/*
+    when: on_success
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - python_applications/**/*
+    when: on_success
+  - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+    changes:
+      - python_applications/**/*
+    when: on_success
+  - when: never
 
 python-lint:
   stage: lint
   image: python:3.12-slim
-  rules: *dev_rules
+  rules: *python_rules
   before_script:
     - python -m pip install --no-cache-dir ruff black mypy
     - python -m pip install types-requests
@@ -58,7 +71,7 @@ python-lint:
 python-test:
   stage: test
   image: python:3.12-slim
-  rules: *dev_rules
+  rules: *python_rules
   coverage: '/TOTAL.*\s+(\d+\.?\d*)%/'
   cache:
     key: "$CI_PROJECT_ID-pip"
@@ -87,8 +100,24 @@ python-test:
     expire_in: 30 days
 
 # ==================================================================================
+# Java
 
-# Java jobs
+.java_rules: &java_rules
+  - if: '$CI_MERGE_REQUEST_TITLE =~ /^Draft:/'
+    when: never
+  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
+    changes:
+      - spring-boot-application/**/*
+    when: on_success
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - spring-boot-application/**/*
+    when: on_success
+  - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+    changes:
+      - spring-boot-application/**/*
+    when: on_success
+  - when: never
 
 .cache_def: &gradle_cache
   key: "$CI_PROJECT_ID-$CI_COMMIT_REF_SLUG"
@@ -99,7 +128,7 @@ python-test:
 .gradle-base:
   image: gradle:8.14.2-jdk21
   cache: *gradle_cache
-  rules: *dev_rules
+  rules: *java_rules
 
 java-lint:
   extends: .gradle-base
@@ -140,12 +169,29 @@ java-test:
     expire_in: 30 days
 
 # ==================================================================================
+# React
 
-# React jobs
+.react_rules: &react_rules
+  - if: '$CI_MERGE_REQUEST_TITLE =~ /^Draft:/'
+    when: never
+  - if: '$CI_COMMIT_REF_NAME =~ /^(feature|bugfix|hotfix|docs|chore)\/.+$/'
+    changes:
+      - React-application/tfw-react-project/**/*
+    when: on_success
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+      - React-application/tfw-react-project/**/*
+    when: on_success
+  - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+    changes:
+      - React-application/tfw-react-project/**/*
+    when: on_success
+  - when: never
+
 react-test:
   stage: test
   image: node:24
-  rules: *dev_rules
+  rules: *react_rules
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   cache:
     key: "$CI_PROJECT_ID-node-modules"
@@ -165,7 +211,7 @@ react-test:
 react-lint:
   stage: lint
   image: node:24
-  rules: *dev_rules
+  rules: *react_rules
   cache:
     key: "$CI_PROJECT_ID-node-modules"
     paths:
@@ -181,3 +227,246 @@ react-lint:
     paths:
       - $REACT_APP_DIR/eslint-report.xml
     expire_in: 30 days
+
+# ==================================================================================
+# Build
+
+.build-via-kaniko: &build-via-kaniko
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  variables:
+    DOCKER_CONFIG: /kaniko/.docker
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - |
+      cat > /kaniko/.docker/config.json <<EOF
+      {
+        "auths": {
+          "${CI_REGISTRY}": {
+            "username": "${CI_REGISTRY_USER}",
+            "password": "${CI_REGISTRY_PASSWORD}"
+          }
+        }
+      }
+      EOF
+  script: |
+    DEST_BASE="${CI_REGISTRY_IMAGE}/${IMAGE_NAME}"
+    /kaniko/executor \
+      --context "${CI_PROJECT_DIR}/${CONTEXT_DIR}" \
+      --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}" \
+      --destination "${DEST_BASE}:${CI_PIPELINE_IID}" \
+      --destination "${DEST_BASE}:staging-latest"
+
+
+docker-build-spring:
+  <<: *build-via-kaniko
+  variables:
+    CONTEXT_DIR:     $SPRING_APP_DIR
+    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
+    IMAGE_NAME:      spring
+  rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+      when: on_success
+    - when: never
+
+
+docker-build-python:
+  <<: *build-via-kaniko
+  variables:
+    CONTEXT_DIR:     python_applications
+    DOCKERFILE_PATH: python_applications/Dockerfile.yolo
+    IMAGE_NAME:      yolo
+  rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - python_applications/**/*
+      when: on_success
+    - when: never
+
+
+docker-build-react:
+  <<: *build-via-kaniko
+  variables:
+    CONTEXT_DIR:     $REACT_APP_DIR
+    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
+    IMAGE_NAME:      react
+  rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
+
+
+freeze-staging-images:
+  stage: build
+  image:
+    name: quay.io/skopeo/stable:latest
+    entrypoint: [""]
+  needs:
+    - job: docker-build-react
+      optional: true
+    - job: docker-build-python
+      optional: true
+    - job: docker-build-spring
+      optional: true
+  script: |
+    set -e
+    CREDS="${CI_REGISTRY_USER}:${CI_REGISTRY_PASSWORD}"
+
+    backfill() {
+      local name="$1"
+      local repo="docker://${CI_REGISTRY_IMAGE}/${name}"
+      if skopeo inspect --creds "$CREDS" "${repo}:${CI_PIPELINE_IID}" >/dev/null 2>&1; then
+        echo "${name}:${CI_PIPELINE_IID} already exists"
+        return
+      fi
+      echo "Backfilling ${name}:${CI_PIPELINE_IID} from ${name}:staging-latest"
+      skopeo copy --all \
+        --src-creds "$CREDS" --dest-creds "$CREDS" \
+        "${repo}:staging-latest" "${repo}:${CI_PIPELINE_IID}"
+    }
+
+    for img in spring yolo react; do
+      backfill "$img"
+    done
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+    - when: never
+
+
+
+# ==================================================================================
+# Staging deploy
+
+.staging_tf_common: &staging_tf_common
+  image:
+    name: hashicorp/terraform:light
+    entrypoint: [""]
+  resource_group: staging
+  interruptible: true
+  variables:
+    TERRAFORM_WORKING_DIR: "Infra/staging"
+    STAGING_IMAGE_TAG: "${CI_PIPELINE_IID}"
+
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${STAGING_IMAGE_TAG}"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${STAGING_IMAGE_TAG}"
+    TF_VAR_react_image:  "$CI_REGISTRY_IMAGE/react:${STAGING_IMAGE_TAG}"
+    TF_VAR_registry_url: "$CI_REGISTRY"
+    TF_VAR_deploy_user: "$CI_DEPLOY_USER"
+    TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
+
+    TF_VAR_openstack_auth_url:     "$OS_AUTH_URL"
+    TF_VAR_openstack_project_name: "$OS_PROJECT_NAME"
+    TF_VAR_openstack_user_name:    "$OS_USERNAME"
+    TF_VAR_openstack_password:     "$OS_PASSWORD"
+    TF_VAR_openstack_region:       "$OS_REGION_NAME"
+
+    TF_HTTP_ADDRESS: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging"
+    TF_HTTP_LOCK_ADDRESS: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock"
+    TF_HTTP_UNLOCK_ADDRESS: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/staging/lock"
+    TF_HTTP_LOCK_METHOD: "POST"
+    TF_HTTP_UNLOCK_METHOD: "DELETE"
+    TF_HTTP_RETRY_WAIT_MIN: "5"
+    TF_HTTP_USERNAME: "gitlab-ci-token"
+    TF_HTTP_PASSWORD: "$CI_JOB_TOKEN"
+
+  before_script:
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" init -input=false -reconfigure
+
+
+staging_deploy:
+  stage: deploy-staging
+  <<: *staging_tf_common
+  needs:
+    - job: docker-build-react
+      optional: true
+    - job: docker-build-python
+      optional: true
+    - job: docker-build-spring
+      optional: true
+  script:
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" plan -out=plan.tfplan -lock-timeout=5m
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve -lock-timeout=5m plan.tfplan
+    - echo "PUBLIC_IP=$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip)" > Infra/staging/deploy.env
+    - echo "FRONTEND_URL=http://$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip):80" >> Infra/staging/deploy.env
+  artifacts:
+    reports:
+      dotenv: "Infra/staging/deploy.env"
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
+  retry:
+    max: 1
+  timeout: 15m
+
+
+staging_smoke_test:
+  stage: staging
+  image: curlimages/curl:latest
+  resource_group: staging
+  needs:
+    - job: staging_deploy
+      artifacts: true
+  environment:
+    name: staging
+    url: $FRONTEND_URL
+    on_stop: staging_teardown
+  script: |
+    echo "FRONTEND_URL=${FRONTEND_URL:-<empty>}"
+    [ -z "$FRONTEND_URL" ] && { echo "Dotenv missing"; exit 1; }
+    i=1; while [ $i -le 30 ]; do
+      CODE=$(curl -sS -o /dev/null -I -w "%{http_code}" --max-time 5 "$FRONTEND_URL" || true)
+      echo "Attempt $i: HTTP $CODE"
+      [ "$CODE" = "200" ] && { echo "Staging healthy"; exit 0; }
+      i=$((i+1)); sleep 10
+    done
+    echo "Staging did not become healthy"; curl -v --max-time 10 "$FRONTEND_URL" || true; exit 1
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+    - when: never
+  allow_failure: false
+  retry:
+    max: 1
+  interruptible: true
+  timeout: 15m
+
+staging_teardown:
+  stage: staging
+  <<: *staging_tf_common
+  when: manual
+  environment:
+    name: staging
+    action: stop
+  script:
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" destroy -auto-approve -lock-timeout=5m
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+    - when: never
+  timeout: 10m

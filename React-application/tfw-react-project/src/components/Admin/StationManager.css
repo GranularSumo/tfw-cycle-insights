@@ -63,8 +63,8 @@
 
 .button-row button {
   padding: 10px 20px;
-  border: none;
-  border-radius: 1px solid black;
+  border: 1px solid black;
+  border-radius: 4px;
   font-size: 15px;
   cursor: pointer;
   transition: background-color 0.2s ease;

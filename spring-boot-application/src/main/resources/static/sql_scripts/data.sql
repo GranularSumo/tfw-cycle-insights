@@ -1,3 +1,5 @@
+USE tfw_cycles;
+
 INSERT INTO local_authority (name)
 VALUES ('Cardiff'),
        ('Swansea'),

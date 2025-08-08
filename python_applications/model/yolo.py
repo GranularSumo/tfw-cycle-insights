@@ -8,17 +8,18 @@ import httpx
 import io
 
 app = FastAPI()
+BACKEND_HOST = os.getenv('BACKEND_HOST', 'localhost')
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8080"],
+    allow_origins=[f"http://{BACKEND_HOST}:8080", "http://localhost:8080"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 model = YOLO("../yolo11x.pt")
 
-SPRING_UPLOAD_URL = "http://localhost:8080/api/upload"
+SPRING_UPLOAD_URL = f"http://{BACKEND_HOST}:8080/api/upload"
 
 @app.post("/detect")
 async def detect_bicycles(
