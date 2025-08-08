@@ -339,6 +339,7 @@ docker-build-react:
   before_script:
     - terraform -chdir="$TERRAFORM_WORKING_DIR" init -input=false -reconfigure
 
+
 staging_deploy:
   stage: deploy-staging
   <<: *staging_tf_common
@@ -357,10 +358,22 @@ staging_deploy:
   artifacts:
     reports:
       dotenv: "Infra/staging/deploy.env"
-  timeout: 30m
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - spring-boot-application/**/*
+        - python_applications/**/*
+        - React-application/tfw-react-project/**/*
+      when: on_success
+    - when: never
+  retry:
+    max: 1
+  timeout: 10m
 
 
-staging_smoke:
+staging_smoke_test:
   stage: staging
   image: curlimages/curl:latest
   resource_group: staging
@@ -381,7 +394,17 @@ staging_smoke:
       i=$((i+1)); sleep 10
     done
     echo "Staging did not become healthy"; curl -v --max-time 10 "$FRONTEND_URL" || true; exit 1
-
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+    - when: never
+  allow_failure: false
+  retry:
+    max: 1
+  interruptible: true
+  timeout: 15m
 
 staging_teardown:
   stage: staging
