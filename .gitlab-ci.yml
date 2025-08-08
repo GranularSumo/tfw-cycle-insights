@@ -392,10 +392,9 @@ staging_apply:
   timeout: 15m
 
 staging_smoke:
-  stage: deploy-staging
+  stage: staging
   image: curlimages/curl:latest
   resource_group: staging
-  needs: [ "staging_apply" ]
   environment:
     name: staging
     url: $FRONTEND_URL
