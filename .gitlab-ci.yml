@@ -252,10 +252,13 @@ react-lint:
       }
       EOF
   script: |
+    DEST_BASE="${CI_REGISTRY_IMAGE}/${IMAGE_NAME}"
     /kaniko/executor \
-      --context ${CI_PROJECT_DIR}/${CONTEXT_DIR} \
-      --dockerfile ${CI_PROJECT_DIR}/${DOCKERFILE_PATH} \
-      --destination ${CI_REGISTRY_IMAGE}/${IMAGE_NAME}:${CI_PIPELINE_IID}
+      --context "${CI_PROJECT_DIR}/${CONTEXT_DIR}" \
+      --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}" \
+      --destination "${DEST_BASE}:${CI_PIPELINE_IID}" \
+      --destination "${DEST_BASE}:staging-latest"
+
 
 docker-build-spring:
   <<: *build-via-kaniko
@@ -272,6 +275,7 @@ docker-build-spring:
       when: on_success
     - when: never
 
+
 docker-build-python:
   <<: *build-via-kaniko
   variables:
@@ -286,6 +290,7 @@ docker-build-python:
         - python_applications/**/*
       when: on_success
     - when: never
+
 
 docker-build-react:
   <<: *build-via-kaniko
@@ -302,6 +307,46 @@ docker-build-react:
       when: on_success
     - when: never
 
+
+freeze-staging-images:
+  stage: build
+  image: quay.io/skopeo/stable:latest
+  needs:
+    - job: docker-build-react
+      optional: true
+    - job: docker-build-python
+      optional: true
+    - job: docker-build-spring
+      optional: true
+  script: |
+    set -e
+    CREDS="${CI_REGISTRY_USER}:${CI_REGISTRY_PASSWORD}"
+
+    backfill() {
+      local name="$1"
+      local repo="docker://${CI_REGISTRY_IMAGE}/${name}"
+      if skopeo inspect --creds "$CREDS" "${repo}:${CI_PIPELINE_IID}" >/dev/null 2>&1; then
+        echo "${name}:${CI_PIPELINE_IID} already exists"
+        return
+      fi
+      echo "Backfilling ${name}:${CI_PIPELINE_IID} from ${name}:staging-latest"
+      skopeo copy --all \
+        --src-creds "$CREDS" --dest-creds "$CREDS" \
+        "${repo}:staging-latest" "${repo}:${CI_PIPELINE_IID}"
+    }
+
+    for img in spring yolo react; do
+      backfill "$img"
+    done
+  rules:
+    - if: '$FORCE_STAGING == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+    - when: never
+
+
+
 # ==================================================================================
 # Staging deploy
 
@@ -313,10 +358,11 @@ docker-build-react:
   interruptible: true
   variables:
     TERRAFORM_WORKING_DIR: "Infra/staging"
+    STAGING_IMAGE_TAG: "staging-latest"
 
-    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${CI_PIPELINE_IID}"
-    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${CI_PIPELINE_IID}"
-    TF_VAR_react_image:  "$CI_REGISTRY_IMAGE/react:${CI_PIPELINE_IID}"
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${STAGING_IMAGE_TAG}"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${STAGING_IMAGE_TAG}"
+    TF_VAR_react_image:  "$CI_REGISTRY_IMAGE/react:${STAGING_IMAGE_TAG}"
     TF_VAR_registry_url: "$CI_REGISTRY"
     TF_VAR_deploy_user: "$CI_DEPLOY_USER"
     TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
@@ -370,7 +416,7 @@ staging_deploy:
     - when: never
   retry:
     max: 1
-  timeout: 10m
+  timeout: 15m
 
 
 staging_smoke_test:
