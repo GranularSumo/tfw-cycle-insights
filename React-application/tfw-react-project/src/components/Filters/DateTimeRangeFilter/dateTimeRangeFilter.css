@@ -1,119 +1,121 @@
 /* overall container: sidebar + calendars */
 .date-time-range-filter {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    overflow: hidden;
-    font-family: sans-serif;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: sans-serif;
 }
 
 /* left presets column */
 .date-time-range-filter .presets {
-    background: #f7f8fa;
-    border-right: 1px solid #ddd;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  background: #f7f8fa;
+  border-right: 1px solid #ddd;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .date-time-range-filter .presets .preset-btn {
-    background: none;
-    border: none;
-    text-align: left;
-    padding: 6px 8px;
-    border-radius: 4px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 .date-time-range-filter .presets .preset-btn:hover,
 .date-time-range-filter .presets .preset-btn.active {
-    background: #e60000;
-    color: #fff;
+  background: #e60000;
+  color: #fff;
 }
 
 /* right calendars column */
 .date-time-range-filter .pickers {
-    padding: 12px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
 }
 
 /* labels at side of picker */
 .date-time-range-filter .picker {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .date-time-range-filter .picker > label {
-    margin-bottom: 6px;
-    font-weight: 500;
-    font-size: 0.9rem;
+  margin-bottom: 6px;
+  font-weight: 500;
+  font-size: 0.9rem;
 }
 
 /* style the react-datepicker */
 .date-time-range-filter .react-datepicker {
-    border: 1px solid #ddd;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    border-radius: 4px;
-    padding: 8px;
+  border: 1px solid #ddd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  padding: 8px;
 }
 
 /* header with month and nav arrows */
 .date-time-range-filter .react-datepicker__header {
-    background: transparent;
-    border-bottom: 1px solid #ddd;
-    padding-bottom: 8px;
-    margin-bottom: 8px;
+  background: transparent;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
 }
 
 .date-time-range-filter .react-datepicker__current-month {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #333;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #333;
 }
 .date-time-range-filter .react-datepicker__navigation--previous,
 .date-time-range-filter .react-datepicker__navigation--next {
-    top: 24px;
+  top: 24px;
 }
 
 /* hide the default little triangle */
 .date-time-range-filter .react-datepicker__triangle {
-    display: none;
+  display: none;
 }
 
 /* selected days + range highlight */
 .date-time-range-filter .react-datepicker__day--selected,
 .date-time-range-filter .react-datepicker__day--in-range,
 .date-time-range-filter .react-datepicker__day--keyboard-selected {
-    background-color: #e60000 !important;
-    color: #fff !important;
+  background-color: #e60000 !important;
+  color: #fff !important;
 }
 
 /* time selector styling */
 .date-time-range-filter .react-datepicker__time-container {
-    margin-top: 8px;
-    border-top: 1px solid #eee;
-    padding-top: 6px;
+  margin-top: 8px;
+  border-top: 1px solid #eee;
+  padding-top: 6px;
 }
 
 .date-time-range-filter .react-datepicker__time-list-item:hover {
-    background: #f0f0f0;
+  background: #f0f0f0;
 }
 
 .date-time-range-filter .footer button {
-    margin-left: 8px;
-    padding: 6px 12px;
-    font-size: 0.9rem;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
+  margin-left: 8px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
 }
 
 .date-time-range-filter .footer button:last-child {
-    background: #e60000;
-    color: #fff;
+  background: #e60000;
+  color: #fff;
 }

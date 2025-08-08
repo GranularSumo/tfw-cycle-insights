@@ -1,6 +1,7 @@
 package dream.team.tfwcycleinsights.service;
 
-import dream.team.tfwcycleinsights.dto.StationUsageDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
 import dream.team.tfwcycleinsights.repository.OverflowRepository;
@@ -8,19 +9,24 @@ import dream.team.tfwcycleinsights.repository.StationRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
 
 import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -47,82 +53,188 @@ class BicycleCountServiceTests {
     }
 
     @Nested
-    class GetLiveUsage {
+    class SimpleCounters {
 
         @Test
-        void firstTimeOverCapacitySavesOverflow() {
-            LocalDateTime ts = LocalDateTime.now();
-            when(stationRepo.getStationById(1)).thenReturn(station(1, 5));
-            when(countRepo.getSnapshotForStation(1))
-                    .thenReturn(new BicycleCountRepository.LiveSnapshot(8, ts));
-
-            // when
-            StationUsageDTO dto = service.getLiveUsage(1);
-
-            //then
-            assertThat(dto.overCapacity()).isTrue();
-            assertThat(dto.usageRate()).isEqualTo(8 / 5.0);
-
-            verify(overflowRepo).save(1, 8, Timestamp.valueOf(ts));
+        void saveAndFindAllAreConsistentAndImmutable() {
+            service.save(10);
+            service.save(20);
+            List<Integer> all = service.findAll();
+            assertThat(all).containsExactly(10, 20);
+            // returned list is unmodifiable
+            assertThatThrownBy(() -> all.add(30))
+                    .isInstanceOf(UnsupportedOperationException.class);
         }
 
         @Test
-        void repeatedOverCapacityNoDuplicateSave() {
-            LocalDateTime ts = LocalDateTime.now();
+        void totalUsageAcrossAllStationsDelegatesCorrectly() {
+            BicycleCountRepository.LiveSnapshot snap =
+                    new BicycleCountRepository.LiveSnapshot(42,
+                            LocalDateTime.of(2025, 7, 1, 12, 0));
+            when(countRepo.getSnapshotForAllStations()).thenReturn(snap);
 
+            var result = service.getTotalUsageAcrossAllStations();
+
+            assertThat(result).isSameAs(snap);
+        }
+    }
+
+    @Nested
+    class GetLiveUsage {
+
+        @Test
+        void noOverflowWhenCountBelowCapacity() {
+            when(stationRepo.getStationById(1)).thenReturn(station(1, 100));
+            when(countRepo.getSnapshotForStation(1))
+                    .thenReturn(new BicycleCountRepository.LiveSnapshot(50,
+                            LocalDateTime.now()));
+
+            var dto = service.getLiveUsage(1);
+
+            assertThat(dto.overCapacity()).isFalse();
+            verifyNoInteractions(overflowRepo);
+        }
+
+        @Test
+        void overflowSavedOnlyOnRisingEdge() {
+            LocalDateTime now = LocalDateTime.now();
             when(stationRepo.getStationById(2)).thenReturn(station(2, 5));
             when(countRepo.getSnapshotForStation(2))
+                    .thenReturn(new BicycleCountRepository.LiveSnapshot(6, now))
                     .thenReturn(new BicycleCountRepository.LiveSnapshot(7,
-                            ts))   // 1st call
-                    .thenReturn(new BicycleCountRepository.LiveSnapshot(9,
-                            ts.plusSeconds(5))); // 2nd call
+                            now.plusSeconds(5)))
+                    .thenReturn(new BicycleCountRepository.LiveSnapshot(4,
+                            now.plusSeconds(10)))
+                    .thenReturn(new BicycleCountRepository.LiveSnapshot(8,
+                            now.plusSeconds(15)));
 
-            // first call – should save
+            // first call: rising into over so saves
             service.getLiveUsage(2);
-            // second call – still over, but state unchanged, therefore no save
+            // second call: still over, no save
+            service.getLiveUsage(2);
+            // third call: drop below, no save
+            service.getLiveUsage(2);
+            // fourth call: rise again so saves
             service.getLiveUsage(2);
 
-            // verifies saving only once
-            verify(overflowRepo, times(1))
+            verify(overflowRepo, times(2))
                     .save(eq(2), anyInt(), any(Timestamp.class));
         }
 
         @Test
-        void dropsBelowThenAboveTriggersNewSave() {
-            LocalDateTime t1 = LocalDateTime.now();
-            LocalDateTime t2 = t1.plusSeconds(10);
-            when(stationRepo.getStationById(3)).thenReturn(station(3, 5));
+        void doesNotSaveWhenLastUpdatedIsNullEvenIfOver() {
+            when(stationRepo.getStationById(3)).thenReturn(station(3, 1));
             when(countRepo.getSnapshotForStation(3))
-                    // is over so saves
-                    .thenReturn(new BicycleCountRepository.LiveSnapshot(6, t1))
-                    // is below so no save
-                    .thenReturn(new BicycleCountRepository.LiveSnapshot(4, t2))
-                    // is over again so saves again
-                    .thenReturn(new BicycleCountRepository.LiveSnapshot(7,
-                            t2.plusSeconds(5)));
-
-            InOrder io = inOrder(overflowRepo);
-
-            service.getLiveUsage(3); // save expected
-            service.getLiveUsage(3); // no save
-            service.getLiveUsage(3); // save expected
-
-            io.verify(overflowRepo, times(2))
-                    .save(eq(3), anyInt(), any(Timestamp.class));
-        }
-
-        @Test
-        void lastUpdatedNullDoesNotSaveButOverFlagTrue() {
-            when(stationRepo.getStationById(4)).thenReturn(station(4, 1));
-            when(countRepo.getSnapshotForStation(4))
                     .thenReturn(
-                            new BicycleCountRepository.LiveSnapshot(3, null));
+                            new BicycleCountRepository.LiveSnapshot(5, null));
 
-            StationUsageDTO dto = service.getLiveUsage(4);
+            var dto = service.getLiveUsage(3);
 
             assertThat(dto.overCapacity()).isTrue();
             assertThat(dto.lastUpdated()).isNull();
             verifyNoInteractions(overflowRepo);
+        }
+
+        @Test
+        void usageRateIsZeroWhenCapacityZero() {
+            LocalDateTime now = LocalDateTime.now();
+            when(stationRepo.getStationById(4)).thenReturn(station(4, 0));
+            when(countRepo.getSnapshotForStation(4))
+                    .thenReturn(
+                            new BicycleCountRepository.LiveSnapshot(10, now));
+
+            var dto = service.getLiveUsage(4);
+
+            assertThat(dto.capacity()).isZero();
+            assertThat(dto.usageRate()).isZero();
+            // saving still occurs because count>capacity and lastUpdated non-null
+            verify(overflowRepo).save(eq(4), eq(10), any());
+        }
+    }
+
+    @Nested
+    class OverflowFrequency {
+
+        @Test
+        void delegatesToOverflowRepository() {
+            var expected = Map.of("2025-07-01", 3);
+            when(overflowRepo.frequency(eq(7), any(), any()))
+                    .thenReturn(expected);
+
+            var result = service.overflowFrequency(
+                    7, LocalDate.of(2025, 7, 1), LocalDate.of(2025, 7, 2)
+            );
+            assertThat(result).isSameAs(expected);
+        }
+    }
+
+    @Nested
+    class ProcessBicycleCount {
+
+        private final ObjectMapper mapper = new ObjectMapper();
+
+        @Test
+        void firstPayloadEmitsFullCount() throws Exception {
+            Timestamp ts = Timestamp.valueOf("2025-07-01 10:00:00");
+            BicycleCount payload = new BicycleCount(5, ts, 1, 100, "SRC");
+
+            when(countRepo.findLatestCountByCameraId(100)).thenReturn(null);
+            when(stationRepo.getStationIdByCameraId(100)).thenReturn(1);
+
+            Flux<String> flux = service.getStationStream(1);
+            Map<String, Object> out = service.processBicycleCount(payload);
+
+            assertThat(out)
+                    .containsEntry("stationId", 1)
+                    .containsEntry("delta", 5)
+                    .containsEntry("timestamp", ts);
+
+            verify(countRepo).insertCount(100, 5, ts.toString());
+
+            // block for emitted JSON
+            String json = flux.next().block(Duration.ofSeconds(1));
+            @SuppressWarnings("unchecked")
+            Map<String, Object> emitted = mapper.readValue(json, Map.class);
+            assertThat(emitted).containsEntry("delta", 5);
+        }
+
+        @Test
+        void subsequentPayloadEmitsDifference() throws Exception {
+            Timestamp ts = Timestamp.valueOf("2025-07-01 11:00:00");
+            BicycleCount payload = new BicycleCount(8, ts, 2, 200, "SRC");
+
+            when(countRepo.findLatestCountByCameraId(200)).thenReturn(3);
+            when(stationRepo.getStationIdByCameraId(200)).thenReturn(2);
+
+            Flux<String> flux = service.getStationStream(2);
+            Map<String, Object> out = service.processBicycleCount(payload);
+
+            assertThat(out.get("delta")).isEqualTo(5);
+            verify(countRepo).insertCount(200, 8, ts.toString());
+
+            String json = flux.next().block(Duration.ofSeconds(1));
+            @SuppressWarnings("unchecked")
+            Map<String, Object> emitted = mapper.readValue(json, Map.class);
+            assertThat(emitted.get("delta")).isEqualTo(5);
+        }
+    }
+
+    @Nested
+    class StationStream {
+
+        @Test
+        void multipleSubscribersShareTheSameSink() {
+            Sinks.Many<String> sink1 = service.stationSinks.computeIfAbsent(
+                    42, k -> Sinks.many().multicast().onBackpressureBuffer()
+            );
+            Flux<String> f1 = service.getStationStream(42);
+            Flux<String> f2 = service.getStationStream(42);
+
+            assertThat(f1).isSameAs(f2);
+            // verify it pushes through the sink
+            sink1.tryEmitNext("hello");
+            assertThat(f1.next().block(Duration.ofSeconds(1))).isEqualTo(
+                    "hello");
         }
     }
 }

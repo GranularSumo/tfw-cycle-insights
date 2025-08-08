@@ -1,55 +1,55 @@
 .report-generator {
-    text-align: center;
-    margin-top: 1rem;
-    font-family: Arial, sans-serif;
-    margin-bottom: 2rem;
+  text-align: center;
+  margin-top: 1rem;
+  font-family: Arial, sans-serif;
+  margin-bottom: 2rem;
 }
 
 .error-list {
-    color: #d8000c;
-    background-color: #ffe6e6;
-    padding: 1rem;
-    border-left: 4px solid #d8000c;
-    margin: 1rem 0;
-    border-radius: 4px;
-    list-style-type: disc;
-    list-style-position: inside;
-    font-size: 0.95rem;
+  color: #d8000c;
+  background-color: #ffe6e6;
+  padding: 1rem;
+  border-left: 4px solid #d8000c;
+  margin: 1rem 0;
+  border-radius: 4px;
+  list-style-type: disc;
+  list-style-position: inside;
+  font-size: 0.95rem;
 }
 
 /* primary button for generating reports */
 .primary-btn {
-    display: inline-block;
-    padding: 0.6em 1.2em;
-    font-size: 1.5rem;
-    font-weight: 500;
-    line-height: 1;
-    text-align: center;
-    text-decoration: none;
-    color: #ffffff;
-    background-color: #e60000;
-    border: none;
-    border-radius: 2em;
-    cursor: pointer;
-    transition:
-            background-color 0.2s ease,
-            color 0.2s ease,
-            border-color 0.2s ease;
+  display: inline-block;
+  padding: 0.6em 1.2em;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  color: #ffffff;
+  background-color: #e60000;
+  border: none;
+  border-radius: 2em;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 /* Hover state of button */
 .primary-btn:hover:not(.is-disabled) {
-    background-color: transparent;
-    color: #e60000;
-    border: 2px solid #e60000;
+  background-color: transparent;
+  color: #e60000;
+  border: 2px solid #e60000;
 }
 
 /* Disabled state of button */
 .primary-btn.is-disabled,
 .primary-btn:disabled {
-    background-color: #cccccc;
-    color: #222222;
-    border: none;
-    cursor: not-allowed;
-    opacity: 0.8;
+  background-color: #cccccc;
+  color: #222222;
+  border: none;
+  cursor: not-allowed;
+  opacity: 0.8;
 }
