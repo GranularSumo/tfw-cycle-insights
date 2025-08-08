@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -17,7 +19,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-model = YOLO("../yolo11x.pt")
+model = YOLO("yolo11x.pt")
 
 SPRING_UPLOAD_URL = f"http://{BACKEND_HOST}:8080/api/upload"
 

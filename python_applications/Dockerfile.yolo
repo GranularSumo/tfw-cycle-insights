@@ -12,13 +12,13 @@ RUN pip install --upgrade pip \
  && pip install --no-cache-dir -r requirements.txt
 
 # Copy your application code
-COPY ./models/imageUploadDetection.py ./imageUploadDetection.py
+COPY ./model/yolo.py ./yolo.py
 
 # Pre-download the YOLO model
-RUN python -c "from ultralytics import YOLO; YOLO('yolov8x.pt')"
+RUN python -c "from ultralytics import YOLO; YOLO('yolo11x.pt')"
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
 EXPOSE 8000
-CMD ["uvicorn", "imageUploadDetection:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "yolo:app", "--host", "0.0.0.0", "--port", "8000"]
