@@ -360,7 +360,7 @@ freeze-staging-images:
   interruptible: true
   variables:
     TERRAFORM_WORKING_DIR: "Infra/staging"
-    STAGING_IMAGE_TAG: "staging-latest"
+    STAGING_IMAGE_TAG: "${CI_PIPELINE_IID}"
 
     TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${STAGING_IMAGE_TAG}"
     TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${STAGING_IMAGE_TAG}"
