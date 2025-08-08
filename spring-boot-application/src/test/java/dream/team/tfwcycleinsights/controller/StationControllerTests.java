@@ -65,7 +65,7 @@ public class StationControllerTests {
     void updateStationReturnsOk() throws Exception {
         doNothing().when(stationService).updateStation(any(Station.class));
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/api/stations/1") // ✅ Added ID path variable
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/stations/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
             {
@@ -92,10 +92,10 @@ public class StationControllerTests {
 
         verify(stationService).removeStation(1);
     }
+
     @Test
     void testGetAllStations() throws Exception {
         Station station1 = new Station();
-
         station1.setId(1);
         station1.setName("test");
         station1.setCapacity(40);
@@ -108,17 +108,13 @@ public class StationControllerTests {
         when(stationService.getAllStations())
                 .thenReturn(Arrays.asList(station1, station2));
 
-        mockMvc.perform(get("http://localhost:8080/api/stations")
-                        .accept(String.valueOf(MediaType.APPLICATION_JSON)))
+        mockMvc.perform(get("/api/stations")
+                        .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(
-                        String.valueOf(MediaType.APPLICATION_JSON)))
-                .andExpect(jsonPath("$.length()")
-                        .value(2))
-                .andExpect(jsonPath("$[0].name")
-                        .value("test"))
-                .andExpect(jsonPath("$[1].capacity")
-                        .value(45));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("test"))
+                .andExpect(jsonPath("$[1].capacity").value(45));
     }
 
     @Test
@@ -126,8 +122,8 @@ public class StationControllerTests {
         List<Sensor> sensors = List.of(new Sensor(1L, 1L, "Sensor1"));
         given(stationService.getSensors(1L)).willReturn(sensors);
 
-        mockMvc.perform(get("http://localhost:8080/api/stations/1/sensors")
-                        .accept(String.valueOf(MediaType.APPLICATION_JSON)))
+        mockMvc.perform(get("/api/stations/1/sensors")
+                        .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(1));
@@ -135,13 +131,10 @@ public class StationControllerTests {
 
     @Test
     void testReturnOccupancyAtStation() throws Exception {
-        var occupancy =
-                new StationOccupancyDTO(10, 5, 5, LocalDateTime.now(),
-                        List.of());
+        var occupancy = new StationOccupancyDTO(10, 5, 5, LocalDateTime.now(), List.of());
         given(stationService.computeOccupancy(1L)).willReturn(occupancy);
 
-        mockMvc.perform(
-                        get("http://localhost:8080/api/stations/1/sensors/occupancy"))
+        mockMvc.perform(get("/api/stations/1/sensors/occupancy"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.parkingCapacityTotal").value(10));
     }
@@ -149,12 +142,13 @@ public class StationControllerTests {
     @Test
     void testGetSensorsFromUnknownStationReturnEmptyList() throws Exception {
         given(stationService.getSensors(999L)).willReturn(List.of());
-        mockMvc.perform(get("http://localhost:8080/api/stations/999/sensors")
-                        .accept(String.valueOf(MediaType.APPLICATION_JSON)))
+        mockMvc.perform(get("/api/stations/999/sensors")
+                        .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
+    @Test
     void testGetListOfContentForStationOverViewTableView() throws Exception {
         StationDetailsDTO dto1 = new StationDetailsDTO(
                 1L, "Station A", "Authority1", 2, 1, true, true
@@ -166,31 +160,127 @@ public class StationControllerTests {
 
         when(stationService.getAllStationDetails()).thenReturn(dto);
 
-        mockMvc.perform(get("/details"))
+        mockMvc.perform(get("/api/details")) // Fixed: added /api prefix
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(
-                        String.valueOf(MediaType.APPLICATION_JSON)))
-                .andExpect(
-                        jsonPath("$.length()").value(2)) //Verify theres  3 dtos
-                //Verify first dto
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                // Verify first dto
                 .andExpect(jsonPath("$[0].stationId").value(1))
                 .andExpect(jsonPath("$[0].stationName").value("Station A"))
-                .andExpect(
-                        jsonPath("$[0].localAuthorityName").value("Authority1"))
+                .andExpect(jsonPath("$[0].localAuthorityName").value("Authority1"))
                 .andExpect(jsonPath("$[0].cameraCount").value(2))
                 .andExpect(jsonPath("$[0].sensorCount").value(1))
                 .andExpect(jsonPath("$[0].hasCameras").value(true))
                 .andExpect(jsonPath("$[0].hasSensors").value(true))
-
-                //Verify Second dto
+                // Verify second dto
                 .andExpect(jsonPath("$[1].stationId").value(2))
                 .andExpect(jsonPath("$[1].stationName").value("Station B"))
-                .andExpect(
-                        jsonPath("$[0].localAuthorityName").value("Authority2"))
-                .andExpect(jsonPath("$[0].cameraCount").value(0))
-                .andExpect(jsonPath("$[0].sensorCount").value(0))
+                .andExpect(jsonPath("$[1].localAuthorityName").value("Authority2"))
+                .andExpect(jsonPath("$[1].cameraCount").value(0))
+                .andExpect(jsonPath("$[1].sensorCount").value(0))
                 .andExpect(jsonPath("$[1].hasCameras").value(false))
                 .andExpect(jsonPath("$[1].hasSensors").value(false));
+    }
 
+    @Test
+    void addStationWithNoData() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/stations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                //fills with defaults
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void updateStationWithInvalidIdFormat() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/stations/invalid")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+            {
+              "name": "Test station",
+              "localAuthorityId": 1,
+              "capacity": 10
+            }
+            """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deleteStationWithInvalidIdFormat() throws Exception {
+        mockMvc.perform(delete("/api/stations/invalid"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getSensorsWithInvalidIdFormat() throws Exception {
+        mockMvc.perform(get("/api/stations/invalid/sensors"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getOccupancyWithInvalidIdFormat() throws Exception {
+        mockMvc.perform(get("/api/stations/invalid/sensors/occupancy"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getAllStationsWithEmptyList() throws Exception {
+        when(stationService.getAllStations()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/stations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void getStationDetailsWithEmptyList() throws Exception {
+        when(stationService.getAllStationDetails()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/details"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void addStationWithValidData() throws Exception {
+        doNothing().when(stationService).addStation(any(Station.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/stations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                  "name": "Test Station",
+                  "localAuthorityId": 5,
+                  "capacity": 150
+                }
+                """))
+                .andExpect(status().isOk());
+
+        verify(stationService).addStation(argThat(station ->
+                station.getName().equals("Test Station") &&
+                        station.getLocalAuthorityId() == 5 &&
+                        station.getCapacity() == 150));
+    }
+
+    @Test
+    void updateStationWithValidData() throws Exception {
+        doNothing().when(stationService).updateStation(any(Station.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/stations/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+            {
+              "name": "Updated test",
+              "localAuthorityId": 3,
+              "capacity": 200
+            }
+            """))
+                .andExpect(status().isOk());
+
+        verify(stationService).updateStation(argThat(station ->
+                station.getId() == 10 &&
+                        station.getName().equals("Updated test") &&
+                        station.getLocalAuthorityId() == 3 &&
+                        station.getCapacity() == 200));
     }
 }
