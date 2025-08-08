@@ -1,0 +1,57 @@
+volumes:
+  db_data:
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: comsc
+      MYSQL_DATABASE: tfw_cycles
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - /home/debian/sql:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pcomsc"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  backend:
+    image: ${spring_image}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: "comsc"
+      SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/tfw_cycles"
+      FASTAPI_URL: "http://yolo:8000/detect"
+    restart: unless-stopped
+
+  frontend:
+    image: ${react_image}
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  yolo:
+    image: ${python_image}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - backend
+    environment:
+      - BACKEND_HOST=backend
+      - YOLO_CONFIG_DIR=/yolo_config_dir
+    volumes:
+      - ./yolo_config_dir:/yolo_config_dir
+    restart: unless-stopped
