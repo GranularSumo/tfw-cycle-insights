@@ -339,8 +339,7 @@ docker-build-react:
   before_script:
     - terraform -chdir="$TERRAFORM_WORKING_DIR" init -input=false -reconfigure
 
-
-staging_plan:
+staging_deploy:
   stage: deploy-staging
   <<: *staging_tf_common
   needs:
@@ -352,74 +351,37 @@ staging_plan:
       optional: true
   script:
     - terraform -chdir="$TERRAFORM_WORKING_DIR" plan -out=plan.tfplan -lock-timeout=5m
-  artifacts:
-    when: always
-    paths:
-      - Infra/staging/plan.tfplan
-  rules:
-    - if: '$FORCE_STAGING == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
-      when: on_success
-    - when: never
-  retry:
-    max: 1
-  timeout: 10m
-
-staging_apply:
-  stage: deploy-staging
-  <<: *staging_tf_common
-  needs: [ "staging_plan" ]
-  script:
     - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve -lock-timeout=5m plan.tfplan
     - echo "PUBLIC_IP=$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip)" > Infra/staging/deploy.env
     - echo "FRONTEND_URL=http://$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw public_ip):80" >> Infra/staging/deploy.env
   artifacts:
     reports:
       dotenv: "Infra/staging/deploy.env"
-  rules:
-    - if: '$FORCE_STAGING == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success
-    - when: never
-  retry:
-    max: 1
-  timeout: 15m
+  timeout: 30m
+
 
 staging_smoke:
   stage: staging
   image: curlimages/curl:latest
   resource_group: staging
+  needs:
+    - job: staging_deploy
+      artifacts: true
   environment:
     name: staging
     url: $FRONTEND_URL
     on_stop: staging_teardown
   script: |
-    for i in $(seq 1 30); do
-      CODE=$(curl -s -o /dev/null -I -w "%{http_code}" "$FRONTEND_URL")
-      if [ "$CODE" = "200" ]; then
-        echo "Staging healthy at $FRONTEND_URL"
-        exit 0
-      fi
-      sleep 10
+    echo "FRONTEND_URL=${FRONTEND_URL:-<empty>}"
+    [ -z "$FRONTEND_URL" ] && { echo "Dotenv missing"; exit 1; }
+    i=1; while [ $i -le 30 ]; do
+      CODE=$(curl -sS -o /dev/null -I -w "%{http_code}" --max-time 5 "$FRONTEND_URL" || true)
+      echo "Attempt $i: HTTP $CODE"
+      [ "$CODE" = "200" ] && { echo "Staging healthy"; exit 0; }
+      i=$((i+1)); sleep 10
     done
-    echo "Staging did not become healthy"; exit 1
-  rules:
-    - if: '$FORCE_STAGING == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success
-    - when: never
-  allow_failure: false
-  retry:
-    max: 1
-  interruptible: true
-  timeout: 15m
+    echo "Staging did not become healthy"; curl -v --max-time 10 "$FRONTEND_URL" || true; exit 1
+
 
 staging_teardown:
   stage: staging
