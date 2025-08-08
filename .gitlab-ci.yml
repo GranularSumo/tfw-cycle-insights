@@ -310,7 +310,9 @@ docker-build-react:
 
 freeze-staging-images:
   stage: build
-  image: quay.io/skopeo/stable:latest
+  image:
+    name: quay.io/skopeo/stable:latest
+    entrypoint: [""]
   needs:
     - job: docker-build-react
       optional: true
