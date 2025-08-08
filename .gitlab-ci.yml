@@ -18,7 +18,7 @@ variables:
 
   # flags to bypass rules for testing.
   FORCE_BUILD: "false"   # set to "true" to build images on a branch that isn't main
-  FORCE_STAGING: "true" # set to "true" to run staging plan/apply/smoke on a branch that isn't main
+  FORCE_STAGING: "false" # set to "true" to run staging plan/apply/smoke on a branch that isn't main
 
 # ==================================================================================
 # Python
