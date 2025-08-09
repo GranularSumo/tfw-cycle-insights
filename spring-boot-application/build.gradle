@@ -6,6 +6,7 @@ plugins {
     id 'jacoco'
 }
 
+
 group = 'dream.team'
 version = '0.0.1-SNAPSHOT'
 
@@ -88,3 +89,9 @@ jacocoTestCoverageVerification {
 }
 
 test.finalizedBy jacocoTestReport, jacocoTestCoverageVerification
+
+bootJar {
+    layered{
+        enabled = true
+    }
+}
