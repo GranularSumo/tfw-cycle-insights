@@ -5,26 +5,32 @@ from pydantic import BaseModel
 from ultralytics import YOLO
 from PIL import Image
 import io
-
-CONF = [0.5, 0.6, 0.7]
-IOU = [0.85, 0.9, 0.95]
+# Conf and Iou are ordered weird because it can sometimes speed up the calibration,
+# The middle values generally have less edge cases so it's better to check them first
+# so that we can stop early if we find a perfect value.
+CONF = [0.6, 0.5, 0.7]
+IOU = [0.9, 0.95, 0.85]
+# Size is ordered normally because the smaller values are always faster to run.
 SIZE = [640, 960, 1280, 1600]
 
 
 model = YOLO('../../yolo11x.pt')
 bicycle_id = [i for i, n in model.names.items() if n == 'bicycle'][0]
 
-def calibrate(
-        images,
-        ref_counts,
-):
+# Runs through the parameter combinations on each image and finds the best combination
+def calibrate(images, ref_counts):
+    if not images or not ref_counts:
+        return None, float("inf"), float("inf"), []
+
     best_combo = None
     best_mean = float("inf")
     best_std = float("inf")
     best_time = float("inf")
+    best_predictions = []
 
     for thresh, overlap, size, in product(CONF, IOU, SIZE):
         errors = []
+        predictions = []
         start = time.time()
 
         for img, ref in zip(images, ref_counts):
@@ -32,12 +38,19 @@ def calibrate(
             results = model(img, conf=thresh, iou=overlap, imgsz=size, classes=[bicycle_id], device='cpu')
 
             count = sum(len(result.boxes) for result in results)
+            predictions.append(count)
 
             errors.append(abs(ref - count))
 
         elapsed = time.time() - start
         mean_err = sum(errors) / len(errors)
         std_err = (sum((e - mean_err) ** 2 for e in errors) / len(errors)) ** 0.5
+
+        if mean_err == 0:
+            best_mean, best_std, best_time = mean_err, std_err, elapsed
+            best_combo = (thresh, overlap, size)
+            best_predictions = predictions
+            break
 
         is_better = (
             (mean_err < best_mean) or
@@ -48,8 +61,12 @@ def calibrate(
         if is_better:
             best_mean, best_std, best_time = mean_err, std_err, elapsed
             best_combo = (thresh, overlap, size)
+            best_predictions = predictions
 
-    return best_combo, best_mean, best_std
+    if best_combo is None:
+        return None, float("inf"), float("inf"), []
+
+    return best_combo, best_mean, best_std, best_predictions
 
 
 class CalibrationResponse(BaseModel):
@@ -83,7 +100,14 @@ async def calibrate_endpoint(
         img = Image.open(io.BytesIO(await image.read())).convert("RGB")
         imgs.append(img)
 
-    best, mean_err, std_err = calibrate(imgs, reference_values)
+    best, mean_err, std_err, predictions = calibrate(imgs, reference_values)
+
+    if best is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Calibration failed - no valid parameter combinations found."
+        )
+
     thresh, overlap, size = best
 
     exact = 0
@@ -91,20 +115,11 @@ async def calibrate_endpoint(
     total = len(images)
     total_difference = 0
 
-    for img, ref in zip(imgs, reference_values):
-        results = model(img, conf=thresh, iou=overlap, imgsz=size, classes=[bicycle_id])
-        pred = sum(len(r.boxes) for r in results)
-
+    for pred, ref in zip(predictions, reference_values):
         if pred == ref:
             exact += 1
         else:
             total_difference += pred - ref
-
-        # if ref > 0:
-        #     score = max(0.0, (ref - abs(pred - ref)) / ref)
-        # else:
-        #     score = 1.0 if pred == 0 else 0.0
-        # closeness_scores.append(score)
 
         score = max(0.0, (ref - abs(pred - ref)) / ref) if ref > 0 else 1.0 if pred == 0 else 0.0
         closeness_scores.append(score)
