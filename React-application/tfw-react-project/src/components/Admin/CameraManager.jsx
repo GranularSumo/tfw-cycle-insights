@@ -18,8 +18,35 @@ function CameraManager() {
   const [selectedCameraId, setSelectedCameraId] = useState(null);
   const [calibrateIsVisible, setCalibrateIsVisible] = useState(false);
   const calibrateSectionRef = useRef(null);
+  const selectedCameraSectionRef = useRef(null);
+  const cameraSectionRef = useRef(null);
 
   const selectedStation = stations.find((s) => s.id === selectedStationId);
+  const selectedCamera = cameras.find((s) => s.id === selectedCameraId);
+
+  const [allCameras, setAllCameras] = useState([]);
+  
+  useEffect(() => {
+    const fetchAllCameras = async () => {
+      try {
+        const promises = stations.map(station => 
+          fetch(`/api/stations/${station.id}/cameras`).then(res => 
+            res.ok ? res.json() : []
+          ).catch(() => [])
+        );
+        const results = await Promise.all(promises);
+        const flatCameras = results.flat();
+        setAllCameras(flatCameras);
+      } catch (err) {
+        console.error('Error fetching all cameras:', err);
+        setAllCameras([]);
+      }
+    };
+    
+    if (stations.length > 0) {
+      fetchAllCameras();
+    }
+  }, [stations]);
 
   const MAX_NAME_LENGTH = 50;
 
@@ -41,6 +68,18 @@ function CameraManager() {
     }
   }, [calibrateIsVisible]);
 
+  useEffect(() => {
+    if (selectedCameraId && selectedCameraSectionRef.current) {
+      setTimeout(() => {
+        selectedCameraSectionRef.current.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }, 100);
+    }
+  }, [selectedCameraId]);
+
+
   const fetchCameras = async (stationId) => {
     try {
       const res = await fetch(`/api/stations/${stationId}/cameras`);
@@ -57,8 +96,8 @@ function CameraManager() {
     }
   };
 
-  const handleCameraChange = (e) => {
-    setSelectedCameraId(e.target.value ? parseInt(e.target.value) : null);
+  const handleCameraChange = (camera) => {
+    setSelectedCameraId(camera.id || null);
     setCalibrateIsVisible(false);
   };
 
@@ -113,38 +152,28 @@ function CameraManager() {
     }
   };
 
-  const handleDeleteCamera = async () => {
-    if (!selectedCameraId) {
+  const handleDeleteCamera = async (id, e) => {
+    if (e) e.stopPropagation();
+    const targetId = id ?? selectedCameraId;
+    if (!targetId) {
       alert("Please select a camera to delete");
       return;
     }
-
-    const selectedCamera = cameras.find((c) => c.id === selectedCameraId);
-    if (!selectedCamera) {
+    const cam = cameras.find((c) => c.id === targetId);
+    if (!cam) {
       alert("Selected camera not found");
       return;
     }
-
-    if (
-      !window.confirm(`Please confirm removal of Camera ${selectedCamera.id}`)
-    ) {
-      return;
-    }
+    if (!window.confirm(`Please confirm removal of Camera ${cam.id}`)) return;
 
     try {
-      const res = await fetch(`/api/cameras/${selectedCameraId}`, {
-        method: "DELETE",
-      });
-
+      const res = await fetch(`/api/cameras/${targetId}`, { method: "DELETE" });
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
         throw new Error(errorData.message || "Failed to delete camera");
       }
-
-      console.log("camera deleted");
       alert("Camera successfully removed");
-
-      setSelectedCameraId(null);
+      if (selectedCameraId === targetId) setSelectedCameraId(null);
       await fetchCameras(selectedStationId);
     } catch (err) {
       console.error(err);
@@ -165,10 +194,6 @@ function CameraManager() {
     return selectedStationId !== null;
   };
 
-  const canDeleteCamera = () => {
-    return selectedCameraId !== null;
-  };
-
   const handleCalibrationComplete = () => {
     if (selectedStationId) {
       fetchCameras(selectedStationId);
@@ -176,92 +201,212 @@ function CameraManager() {
     }
   };
 
+
   return (
     <div className="station-manager">
       <h2>Camera Manager</h2>
 
-      {/* #Integrating dropdown filter as with station manager */}
-      <DropdownFilter
-        filterType="Station"
-        options={[{ id: null, name: "-- Select Station --" }, ...stations]}
-        selectedOption={
-          stations.find((s) => s.id === selectedStationId) || {
-            name: "Select Station",
-          }
-        }
-        onSelect={(option) => {
-          setSelectedStationId(option.id);
-          setSelectedCameraId(null);
-          setCalibrateIsVisible(false);
-        }}
-      />
+      <div className="dashboard-overview">
+        <div className="dashboard-stats">
 
-      <p>
-        Select a station to view its cameras, then add new cameras or select one
-        to delete.
-        <br />
-        <em>
-          (Camera IDs are auto-generated and cameras are calibrated via the
-          camera calibration tool.)
-        </em>
-      </p>
+          <div className="stat-card">
+            <div className="stat-number">{stations.length}</div>
+            <div className="stat-label">Active Stations</div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-number">{allCameras.length}</div>
+            <div className="stat-label">Total Cameras</div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-number">{allCameras.filter(c => c.calibrated).length}</div>
+            <div className="stat-label">Calibrated</div>
+            <div className="stat-indicator calibrated">✅</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-number">{allCameras.filter(c => !c.calibrated).length}</div>
+            <div className="stat-label">Need Calibrating</div>
+            <div className="stat-indicator needs-calibration">⚠️</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="station-selection-compact">
+        <div className="selection-content">
+          <div className="selection-text">
+            <h3>Select Station</h3>
+            <p>Choose a station to manage its cameras</p>
+          </div>
+          <div className="selection-dropdown">
+            <DropdownFilter
+              filterType="Station"
+              options={[{ id: null, name: "-- Choose a Station --" }, ...stations]}
+              selectedOption={
+                stations.find((s) => s.id === selectedStationId) || {
+                  name: "Choose a Station",
+                }
+              }
+              onSelect={(option) => {
+                setSelectedStationId(option.id);
+                setSelectedCameraId(null);
+                setCalibrateIsVisible(false);
+                
+                if (option.id && cameraSectionRef.current) {
+                  setTimeout(() => {
+                    cameraSectionRef.current.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start'
+                    });
+                  }, 150);
+                }
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+
 
       {selectedStationId && (
         <>
-          <div className="input-row">
-            <div className="input-field">
-              <label>
-                Cameras for <strong>{selectedStation?.name}</strong>:
-              </label>
-              <select
-                style={{ marginTop: "10px" }}
-                value={selectedCameraId || ""}
-                onChange={(e) => handleCameraChange(e)}
+          <div className="camera-section" ref={cameraSectionRef}>
+            <div className="section-header">
+              <h3 className="section-title">Cameras</h3>
+              <button
+                onClick={handleAddCamera}
+                disabled={!canAddCamera()}
+                className="add-button"
               >
-                <option value="">-- Select Camera to Delete --</option>
-                {cameras.map((camera) => (
-                  <option key={camera.id} value={camera.id}>
-                    {camera.name}{" "}
-                    {camera.calibrated ? "(Calibrated)" : "(Not Calibrated)"}
-                  </option>
-                ))}
-              </select>
+                Add Camera
+              </button>
             </div>
+            
+            <div className="camera-info">
+              {cameras.length === 0 ? (
+                <span className="no-cameras-text">No cameras currently registered for this station</span>
+              ) : (
+                <div className="camera-summary">
+                  <strong>{cameras.length} camera{cameras.length !== 1 ? 's' : ''} registered at {selectedStation?.name}</strong>
+                  <div className="camera-stats">
+                    {cameras.filter(c => !c.calibrated).length === 0 ? (
+                      <strong className="all-calibrated">✅ All cameras are calibrated</strong>
+                    ) : (
+                      <strong className="need-calibration">⚠️ {cameras.filter(c => !c.calibrated).length} camera{cameras.filter(c => !c.calibrated).length !== 1 ? 's' : ''} need{cameras.filter(c => !c.calibrated).length === 1 ? 's' : ''} calibrating</strong>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {cameras.length === 0 ? (
+              <div className="no-cameras-message">
+                <span>No cameras available for this station</span>
+              </div>
+            ) : (
+              <div className="cameras-grid">
+                {cameras.map((camera) => (
+                  <div
+                    key={camera.id}
+                    className={`camera-card ${selectedCameraId === camera.id ? 'selected' : ''} ${camera.calibrated ? 'calibrated' : 'not-calibrated'}`}
+                    onClick={() => handleCameraChange(camera)}
+                  >
+                    <div className="camera-card-header">
+                      <span className="camera-name">{camera.name}</span>
+                    </div>
+                    <div className="camera-card-details">
+                      <span className={`camera-status ${camera.calibrated ? 'calibrated' : 'not-calibrated'}`}>
+                        {camera.calibrated ? 'Calibrated' : 'Not Calibrated'}
+                      </span>
+                    </div>
+
+                    <button
+                      className="card-delete-button"
+                      title="Remove camera"
+                      onClick={(e) => handleDeleteCamera(camera.id, e)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Return total number of cameras at given station */}
-          <div>
-            {cameras.length === 0
-              ? "No cameras found for this station"
-              : `${cameras.length} camera(s) found`}
-          </div>
+
+
+          {selectedCameraId && selectedCamera && (
+              <div className="current-selection-panel" ref={selectedCameraSectionRef}>
+                <h4>Currently Selected Camera</h4>
+                <div className="selected-camera-body">
+                  <div className="row">
+                    <span className="label">Name: </span>
+                    <strong>{selectedCamera.name}</strong>
+                    <span className="camera-id">(ID: {selectedCamera.id})</span>
+                  </div>
+
+                  <div className="row">
+                    <span className="label">Ip Address: </span>
+                    <strong>192.168.0.1</strong>
+                  </div>
+
+                  <div className="row">
+                    <span className="label">Health Status: </span>
+                    <strong>Active</strong>
+                  </div>
+
+                  <div className="row">
+                    <span className="label">Last Heartbeat: </span>
+                    <strong>{new Date().toLocaleString()}</strong>
+                  </div>
+
+                  <div className="row">
+                    <span className="label">Calibration Status: </span>
+                    <strong
+                        className={`camera-status ${
+                          selectedCamera.calibrated ? 
+                              'calibrated' : 
+                              'not-calibrated'
+                        }`}>{
+                      selectedCamera.calibrated ?
+                          'Calibrated' :
+                          'Not Calibrated'
+                    }</strong>
+                  </div>
+
+
+                  <div className="row">
+                    <span className="label">Camera Accuracy: </span>
+                    <strong>87.4%</strong>
+                  </div>
+
+                  <div className="row">
+                    <span className="label">Accuracy Warnings: </span>
+                    <strong>This camera is under-reporting, the collected data may be inaccurate.</strong>
+
+                  </div>
+
+                </div>
+
+                <div className="selected-camera-buttons">
+                  <button
+                      onClick={handleCalibrateCamera}
+                      disabled={!canCalibrateCamera()}
+                      className="calibrate-button calibrate-wide"
+                      title={!canCalibrateCamera() ? "First Select a camera to calibrate." : "Calibrate camera"}
+                  >
+                    Calibrate
+                  </button>
+                  <button
+                      disabled={!canCalibrateCamera()}
+                      className="calibrate-button"
+                  >
+                    Edit
+                  </button>
+                </div>
+              </div>
+          )}
+
         </>
       )}
-
-      {/* Buttons activated when station or camera is selected */}
-      <div className="button-row">
-        <button
-          onClick={handleAddCamera}
-          disabled={!canAddCamera()}
-          className="add-button"
-        >
-          Add Camera
-        </button>
-        <button
-          onClick={handleCalibrateCamera}
-          disabled={!canCalibrateCamera()}
-          className="calibrate-button"
-        >
-          Calibrate Camera
-        </button>
-        <button
-          onClick={handleDeleteCamera}
-          disabled={!canDeleteCamera()}
-          className="delete-button"
-        >
-          Delete Camera
-        </button>
-      </div>
 
       <AnimatePresence>
         {calibrateIsVisible && (

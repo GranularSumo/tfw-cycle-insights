@@ -18,7 +18,7 @@ export default function ProgressBar({ isVisible, totalImages, onComplete }) {
     }
 
     const totalCombinations = 36;
-    const estimatedTimePerImage = 2.2;
+    const estimatedTimePerImage = 2.0;
     const totalEstimatedTime =
       totalCombinations * totalImages * estimatedTimePerImage;
 
@@ -38,7 +38,7 @@ export default function ProgressBar({ isVisible, totalImages, onComplete }) {
       } else if (currentProgress < 45) {
         setCurrentStep("Testing parameter combinations...");
       } else if (currentProgress < 60) {
-        setCurrentStep("adjusting confidence thresholds...");
+        setCurrentStep("Adjusting confidence thresholds...");
       } else if (currentProgress < 75) {
         setCurrentStep("Optimizing detection settings...");
       } else {

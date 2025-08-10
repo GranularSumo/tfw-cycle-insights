@@ -13,7 +13,7 @@ function DropdownFilter({ filterType, options, onSelect, selectedOption }) {
   const getLabel = (option) => {
     if (option == null) return null;
     return typeof option === "object"
-      ? (option.name ?? option.id ?? JSON.stringify(option))
+      ? (option.displayName ?? option.name ?? option.id ?? JSON.stringify(option))
       : String(option);
   };
 

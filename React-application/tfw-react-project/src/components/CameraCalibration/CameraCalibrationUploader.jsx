@@ -113,12 +113,8 @@ export default function CameraCalibrationUploader({
               <div className={styles.instructionsSection}>
                 <ol>
                   <li>
-                    Select a station or train and the camera you want to
-                    calibrate
-                  </li>
-                  <li>
                     Upload up to 5 images that capture a wide range of
-                    conditions (day and night lighting, varying bicycle counts,
+                    conditions (day/night, varying bicycle counts,
                     etc.)
                   </li>
                   <li>
