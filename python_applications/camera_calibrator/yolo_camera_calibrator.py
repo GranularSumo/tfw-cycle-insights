@@ -29,9 +29,9 @@ def calibrate(images, ref_counts):
     best_predictions = []
 
     for thresh, overlap, size, in product(CONF, IOU, SIZE):
+        start = time.time()
         errors = []
         predictions = []
-        start = time.time()
 
         for img, ref in zip(images, ref_counts):
 
