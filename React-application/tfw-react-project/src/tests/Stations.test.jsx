@@ -2,9 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import Stations from '../pages/Stations/Stations.jsx';
 
-vi.mock('../components/Breadcrumbs/Breadcrumbs.jsx', () => ({
-    default: () => <div data-testid="breadcrumbs" />,
-}));
 vi.mock(
     '../components/StationLatestCount/StationViewLatestCount.jsx',
     () => ({
@@ -20,9 +17,8 @@ vi.mock(
 
 describe('Stations page', () => {
 
-    it('renders Breadcrumbs, StationLatestCountView and HistoricalUsageChartToggle', () => {
+    it('renders StationLatestCountView and HistoricalUsageChartToggle', () => {
         render(<Stations />);
-        expect(screen.getByTestId('breadcrumbs')).toBeInTheDocument();
         expect(
             screen.getByTestId('station-latest-count-view'),
         ).toBeInTheDocument();
