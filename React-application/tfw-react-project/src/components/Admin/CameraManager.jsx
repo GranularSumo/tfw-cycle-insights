@@ -70,12 +70,16 @@ function CameraManager() {
 
   useEffect(() => {
     if (selectedCameraId && selectedCameraSectionRef.current) {
-      setTimeout(() => {
-        selectedCameraSectionRef.current.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
+      const timeoutId = setTimeout(() => {
+        if (selectedCameraSectionRef.current) {
+          selectedCameraSectionRef.current.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
       }, 100);
+      
+      return () => clearTimeout(timeoutId);
     }
   }, [selectedCameraId]);
 
@@ -252,12 +256,14 @@ function CameraManager() {
                 setSelectedCameraId(null);
                 setCalibrateIsVisible(false);
                 
-                if (option.id && cameraSectionRef.current) {
+                if (option.id) {
                   setTimeout(() => {
-                    cameraSectionRef.current.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start'
-                    });
+                    if (cameraSectionRef.current) {
+                      cameraSectionRef.current.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                      });
+                    }
                   }, 150);
                 }
               }}
