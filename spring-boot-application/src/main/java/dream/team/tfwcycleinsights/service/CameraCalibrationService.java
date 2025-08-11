@@ -121,7 +121,6 @@ public class CameraCalibrationService {
                         "Results from this camera may be inconsistent.";
             }
         }
-        
         return null;
     }
 }
