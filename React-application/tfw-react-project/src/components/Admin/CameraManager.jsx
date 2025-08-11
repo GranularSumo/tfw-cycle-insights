@@ -25,23 +25,23 @@ function CameraManager() {
   const selectedCamera = cameras.find((s) => s.id === selectedCameraId);
 
   const [allCameras, setAllCameras] = useState([]);
-  
+
   const fetchAllCameras = async () => {
     try {
-      const promises = stations.map(station => 
-        fetch(`/api/stations/${station.id}/cameras`).then(res => 
-          res.ok ? res.json() : []
-        ).catch(() => [])
+      const promises = stations.map((station) =>
+        fetch(`/api/stations/${station.id}/cameras`)
+          .then((res) => (res.ok ? res.json() : []))
+          .catch(() => []),
       );
       const results = await Promise.all(promises);
       const flatCameras = results.flat();
       setAllCameras(flatCameras);
     } catch (err) {
-      console.error('Error fetching all cameras:', err);
+      console.error("Error fetching all cameras:", err);
       setAllCameras([]);
     }
   };
-  
+
   useEffect(() => {
     if (stations.length > 0) {
       fetchAllCameras();
@@ -73,16 +73,15 @@ function CameraManager() {
       const timeoutId = setTimeout(() => {
         if (selectedCameraSectionRef.current) {
           selectedCameraSectionRef.current.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
+            behavior: "smooth",
+            block: "start",
           });
         }
       }, 100);
-      
+
       return () => clearTimeout(timeoutId);
     }
   }, [selectedCameraId]);
-
 
   const fetchCameras = async (stationId) => {
     try {
@@ -208,14 +207,12 @@ function CameraManager() {
     }
   };
 
-
   return (
     <div className="station-manager">
       <h2>Camera Manager</h2>
 
       <div className="dashboard-overview">
         <div className="dashboard-stats">
-
           <div className="stat-card">
             <div className="stat-number">{stations.length}</div>
             <div className="stat-label">Active Stations</div>
@@ -227,12 +224,16 @@ function CameraManager() {
           </div>
 
           <div className="stat-card">
-            <div className="stat-number">{allCameras.filter(c => c.calibrated).length}</div>
+            <div className="stat-number">
+              {allCameras.filter((c) => c.calibrated).length}
+            </div>
             <div className="stat-label">Calibrated</div>
             <div className="stat-indicator calibrated">✅</div>
           </div>
           <div className="stat-card">
-            <div className="stat-number">{allCameras.filter(c => !c.calibrated).length}</div>
+            <div className="stat-number">
+              {allCameras.filter((c) => !c.calibrated).length}
+            </div>
             <div className="stat-label">Need Calibrating</div>
             <div className="stat-indicator needs-calibration">⚠️</div>
           </div>
@@ -248,7 +249,10 @@ function CameraManager() {
           <div className="selection-dropdown">
             <DropdownFilter
               filterType="Station"
-              options={[{ id: null, name: "-- Choose a Station --" }, ...stations]}
+              options={[
+                { id: null, name: "-- Choose a Station --" },
+                ...stations,
+              ]}
               selectedOption={
                 stations.find((s) => s.id === selectedStationId) || {
                   name: "Choose a Station",
@@ -258,13 +262,13 @@ function CameraManager() {
                 setSelectedStationId(option.id);
                 setSelectedCameraId(null);
                 setCalibrateIsVisible(false);
-                
+
                 if (option.id) {
                   setTimeout(() => {
                     if (cameraSectionRef.current) {
                       cameraSectionRef.current.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
+                        behavior: "smooth",
+                        block: "start",
                       });
                     }
                   }, 150);
@@ -274,8 +278,6 @@ function CameraManager() {
           </div>
         </div>
       </div>
-
-
 
       {selectedStationId && (
         <>
@@ -290,18 +292,35 @@ function CameraManager() {
                 Add Camera
               </button>
             </div>
-            
+
             <div className="camera-info">
               {cameras.length === 0 ? (
-                <span className="no-cameras-text">No cameras currently registered for this station</span>
+                <span className="no-cameras-text">
+                  No cameras currently registered for this station
+                </span>
               ) : (
                 <div className="camera-summary">
-                  <strong>{cameras.length} camera{cameras.length !== 1 ? 's' : ''} registered at {selectedStation?.name}</strong>
+                  <strong>
+                    {cameras.length} camera{cameras.length !== 1 ? "s" : ""}{" "}
+                    registered at {selectedStation?.name}
+                  </strong>
                   <div className="camera-stats">
-                    {cameras.filter(c => !c.calibrated).length === 0 ? (
-                      <strong className="all-calibrated">✅ All cameras are calibrated</strong>
+                    {cameras.filter((c) => !c.calibrated).length === 0 ? (
+                      <strong className="all-calibrated">
+                        ✅ All cameras are calibrated
+                      </strong>
                     ) : (
-                      <strong className="need-calibration">⚠️ {cameras.filter(c => !c.calibrated).length} camera{cameras.filter(c => !c.calibrated).length !== 1 ? 's' : ''} need{cameras.filter(c => !c.calibrated).length === 1 ? 's' : ''} calibrating</strong>
+                      <strong className="need-calibration">
+                        ⚠️ {cameras.filter((c) => !c.calibrated).length} camera
+                        {cameras.filter((c) => !c.calibrated).length !== 1
+                          ? "s"
+                          : ""}{" "}
+                        need
+                        {cameras.filter((c) => !c.calibrated).length === 1
+                          ? "s"
+                          : ""}{" "}
+                        calibrating
+                      </strong>
                     )}
                   </div>
                 </div>
@@ -317,15 +336,17 @@ function CameraManager() {
                 {cameras.map((camera) => (
                   <div
                     key={camera.id}
-                    className={`camera-card ${selectedCameraId === camera.id ? 'selected' : ''} ${camera.calibrated ? 'calibrated' : 'not-calibrated'}`}
+                    className={`camera-card ${selectedCameraId === camera.id ? "selected" : ""} ${camera.calibrated ? "calibrated" : "not-calibrated"}`}
                     onClick={() => handleCameraChange(camera)}
                   >
                     <div className="camera-card-header">
                       <span className="camera-name">{camera.name}</span>
                     </div>
                     <div className="camera-card-details">
-                      <span className={`camera-status ${camera.calibrated ? 'calibrated' : 'not-calibrated'}`}>
-                        {camera.calibrated ? 'Calibrated' : 'Not Calibrated'}
+                      <span
+                        className={`camera-status ${camera.calibrated ? "calibrated" : "not-calibrated"}`}
+                      >
+                        {camera.calibrated ? "Calibrated" : "Not Calibrated"}
                       </span>
                     </div>
 
@@ -340,93 +361,97 @@ function CameraManager() {
             )}
           </div>
 
-
-
           {selectedCameraId && selectedCamera && (
-              <div className="current-selection-panel" ref={selectedCameraSectionRef}>
-                <h4>Currently Selected Camera</h4>
-                <div className="selected-camera-body">
-                  <div className="row">
-                    <span className="label">Name: </span>
-                    <strong>{selectedCamera.name}</strong>
-                    <span className="camera-id">(ID: {selectedCamera.id})</span>
-                  </div>
-
-                  <div className="row">
-                    <span className="label">Ip Address: </span>
-                    <strong>192.168.0.1</strong>
-                  </div>
-
-                  <div className="row">
-                    <span className="label">Health Status: </span>
-                    <strong className="health-status active">Active</strong>
-                  </div>
-
-                  <div className="row">
-                    <span className="label">Last Heartbeat: </span>
-                    <strong>{new Date().toLocaleString()}</strong>
-                  </div>
-
-                  <div className="row">
-                    <span className="label">Calibration Status: </span>
-                    <strong
-                        className={`camera-status ${
-                          selectedCamera.calibrated ? 
-                              'calibrated' : 
-                              'not-calibrated'
-                        }`}>{
-                      selectedCamera.calibrated ?
-                          'Calibrated' :
-                          'Not Calibrated'
-                    }</strong>
-                  </div>
-
-
-                  {selectedCamera.calibratedAt && (
-                      <div className="row">
-                        <span className="label">Last Calibrated: </span>
-                        <strong>{new Date(selectedCamera.calibratedAt).toLocaleString()}</strong>
-                      </div>
-                  )}
-
-
-                  {selectedCamera.calibrationAccuracy && (
-                    <div className="row">
-                      <span className="label">Camera Accuracy: </span>
-                      <strong>{selectedCamera.calibrationAccuracy}%</strong>
-                    </div>
-                  )}
-
-                  {selectedCamera.calibrationMessage && (
-                    <div className="row">
-                      <span className="label">Status Warning: </span>
-                      <strong className="status-warning">{selectedCamera.calibrationMessage}</strong>
-                    </div>
-                  )}
-
-
-
+            <div
+              className="current-selection-panel"
+              ref={selectedCameraSectionRef}
+            >
+              <h4>Currently Selected Camera</h4>
+              <div className="selected-camera-body">
+                <div className="row">
+                  <span className="label">Name: </span>
+                  <strong>{selectedCamera.name}</strong>
+                  <span className="camera-id">(ID: {selectedCamera.id})</span>
                 </div>
 
-                <div className="selected-camera-buttons">
-                  <button
-                      onClick={handleCalibrateCamera}
-                      disabled={!canCalibrateCamera()}
-                      className="calibrate-button calibrate-wide"
-                      title={!canCalibrateCamera() ? "First Select a camera to calibrate." : "Calibrate camera"}
+                <div className="row">
+                  <span className="label">Ip Address: </span>
+                  <strong>192.168.0.1</strong>
+                </div>
+
+                <div className="row">
+                  <span className="label">Health Status: </span>
+                  <strong className="health-status active">Active</strong>
+                </div>
+
+                <div className="row">
+                  <span className="label">Last Heartbeat: </span>
+                  <strong>{new Date().toLocaleString()}</strong>
+                </div>
+
+                <div className="row">
+                  <span className="label">Calibration Status: </span>
+                  <strong
+                    className={`camera-status ${
+                      selectedCamera.calibrated
+                        ? "calibrated"
+                        : "not-calibrated"
+                    }`}
                   >
-                    Calibrate
-                  </button>
-                  {/*<button*/}
-                  {/*    disabled={!canCalibrateCamera()}*/}
-                  {/*    className="calibrate-button"*/}
-                  {/*>*/}
-                  {/*  Edit*/}
-                  {/*</button>*/}
+                    {selectedCamera.calibrated
+                      ? "Calibrated"
+                      : "Not Calibrated"}
+                  </strong>
                 </div>
-              </div>
-          )}
 
+                {selectedCamera.calibratedAt && (
+                  <div className="row">
+                    <span className="label">Last Calibrated: </span>
+                    <strong>
+                      {new Date(selectedCamera.calibratedAt).toLocaleString()}
+                    </strong>
+                  </div>
+                )}
+
+                {selectedCamera.calibrationAccuracy && (
+                  <div className="row">
+                    <span className="label">Camera Accuracy: </span>
+                    <strong>{selectedCamera.calibrationAccuracy}%</strong>
+                  </div>
+                )}
+
+                {selectedCamera.calibrationMessage && (
+                  <div className="row">
+                    <span className="label">Status Warning: </span>
+                    <strong className="status-warning">
+                      {selectedCamera.calibrationMessage}
+                    </strong>
+                  </div>
+                )}
+              </div>
+
+              <div className="selected-camera-buttons">
+                <button
+                  onClick={handleCalibrateCamera}
+                  disabled={!canCalibrateCamera()}
+                  className="calibrate-button calibrate-wide"
+                  title={
+                    !canCalibrateCamera()
+                      ? "First Select a camera to calibrate."
+                      : "Calibrate camera"
+                  }
+                >
+                  Calibrate
+                </button>
+                {/*<button*/}
+                {/*    disabled={!canCalibrateCamera()}*/}
+                {/*    className="calibrate-button"*/}
+                {/*>*/}
+                {/*  Edit*/}
+                {/*</button>*/}
+              </div>
+            </div>
+          )}
         </>
       )}
 

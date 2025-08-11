@@ -114,8 +114,7 @@ export default function CameraCalibrationUploader({
                 <ol>
                   <li>
                     Upload up to 5 images that capture a wide range of
-                    conditions (day/night, varying bicycle counts,
-                    etc.)
+                    conditions (day/night, varying bicycle counts, etc.)
                   </li>
                   <li>
                     For each image, enter the actual number of bicycles visible

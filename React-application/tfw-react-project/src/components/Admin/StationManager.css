@@ -80,7 +80,7 @@
 }
 
 .add-button {
-  border: 1px solid grey
+  border: 1px solid grey;
 }
 
 .update-button:hover:not(:disabled) {
@@ -99,7 +99,6 @@
 .calibrate-button {
   border: 1px solid grey;
 }
-
 
 .calibration-status-calibrated {
   color: #28a745;
@@ -122,8 +121,6 @@
   margin-right: 5px;
 }
 
-
-
 .cameras-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -138,12 +135,12 @@
   cursor: pointer;
   transition: all 0.3s ease;
   background-color: white;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .camera-card:hover {
   border-color: #126daf;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
   transform: translateY(-2px);
 }
 
@@ -206,7 +203,6 @@
   border: 2px dashed #dee2e6;
 }
 
-
 .current-selection-panel {
   background-color: #e8f4f8;
   border: 1px solid #126daf;
@@ -228,7 +224,6 @@
   gap: 8px;
   font-size: 15px;
 }
-
 
 .camera-info-panel {
   margin-top: 10px;
@@ -324,7 +319,7 @@
 }
 
 .card-delete-button::before {
-  content: '✕';
+  content: "✕";
   font-size: 14px;
 }
 
@@ -382,9 +377,10 @@
   text-align: center;
   position: relative;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
-
 
 .stat-number {
   font-size: 32px;
@@ -458,11 +454,11 @@
     align-items: stretch;
     gap: 12px;
   }
-  
+
   .selection-text {
     text-align: center;
   }
-  
+
   .selection-dropdown {
     max-width: none;
   }
@@ -489,4 +485,3 @@
   /*border-left: 4px solid #f59e0b;*/
   font-weight: bold;
 }
-

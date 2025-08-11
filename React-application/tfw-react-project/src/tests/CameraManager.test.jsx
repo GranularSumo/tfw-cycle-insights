@@ -1,440 +1,468 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import CameraManager from '../components/Admin/CameraManager.jsx';
-import { StationsContext } from '../contexts/StationsContext.js';
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import CameraManager from "../components/Admin/CameraManager.jsx";
+import { StationsContext } from "../contexts/StationsContext.js";
 
 const mockStations = [
-    {
-        id: 1,
-        name: "Cardiff",
-        capacity: 50,
-        localAuthorityId: 1
-    },
-    {
-        id: 2,
-        name: "Newport",
-        capacity: 25,
-        localAuthorityId: 2
-    }
+  {
+    id: 1,
+    name: "Cardiff",
+    capacity: 50,
+    localAuthorityId: 1,
+  },
+  {
+    id: 2,
+    name: "Newport",
+    capacity: 25,
+    localAuthorityId: 2,
+  },
 ];
 
 const mockCameras = [
-    {
-        id: 1,
-        name: "Camera 1",
-        stationId: 1,
-        calibrated: true
-    },
-    {
-        id: 2,
-        name: "Camera 2",
-        stationId: 1,
-        calibrated: false
-    }
+  {
+    id: 1,
+    name: "Camera 1",
+    stationId: 1,
+    calibrated: true,
+  },
+  {
+    id: 2,
+    name: "Camera 2",
+    stationId: 1,
+    calibrated: false,
+  },
 ];
 
 const mockContextValue = {
-    stations: mockStations
+  stations: mockStations,
 };
 
-vi.mock('../components/DropdownFilter/DropdownFilter', () => ({
-    default: ({ options, onSelect }) => (
-        <select
-            data-testid="station-dropdown"
-            onChange={(e) => {
-                const option = options.find(opt => opt.id?.toString() === e.target.value) || { id: null };
-                onSelect(option);
-            }}
-        >
-            {options.map((option, index) => (
-                <option key={index} value={option.id}>
-                    {option.name}
-                </option>
-            ))}
-        </select>
-    )
+vi.mock("../components/DropdownFilter/DropdownFilter", () => ({
+  default: ({ options, onSelect }) => (
+    <select
+      data-testid="station-dropdown"
+      onChange={(e) => {
+        const option = options.find(
+          (opt) => opt.id?.toString() === e.target.value,
+        ) || { id: null };
+        onSelect(option);
+      }}
+    >
+      {options.map((option, index) => (
+        <option key={index} value={option.id}>
+          {option.name}
+        </option>
+      ))}
+    </select>
+  ),
 }));
 
 beforeEach(() => {
-    global.fetch = vi.fn((url) => {
-        if (url === '/api/stations/1/cameras') {
-            return Promise.resolve({
-                ok: true,
-                json: () => Promise.resolve(mockCameras),
-            });
-        }
-        if (url === '/api/stations/2/cameras') {
-            return Promise.resolve({
-                ok: true,
-                json: () => Promise.resolve([]),
-            });
-        }
-        return Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve({}),
-        });
+  global.fetch = vi.fn((url) => {
+    if (url === "/api/stations/1/cameras") {
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(mockCameras),
+      });
+    }
+    if (url === "/api/stations/2/cameras") {
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([]),
+      });
+    }
+    return Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({}),
     });
-    
-    global.prompt = vi.fn(() => "Test Camera");
+  });
 
-    global.confirm = vi.fn(() => true);
-    global.alert = vi.fn();
+  global.prompt = vi.fn(() => "Test Camera");
+
+  global.confirm = vi.fn(() => true);
+  global.alert = vi.fn();
 });
 
 afterEach(() => {
-    vi.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 const renderCameraManager = () => {
-    return render(
-        <StationsContext.Provider value={mockContextValue}>
-            <CameraManager />
-        </StationsContext.Provider>
-    );
+  return render(
+    <StationsContext.Provider value={mockContextValue}>
+      <CameraManager />
+    </StationsContext.Provider>,
+  );
 };
 
-describe('CameraManager Component', () => {
-    test('showElements', async () => {
-        renderCameraManager();
-        
-        expect(screen.getByText('Camera Manager')).toBeInTheDocument();
-        expect(screen.getByTestId('station-dropdown')).toBeInTheDocument();
-        expect(screen.getByText('Select Station')).toBeInTheDocument();
-        expect(screen.getByText('Choose a station to manage its cameras')).toBeInTheDocument();
-        
-        expect(screen.getByText('Active Stations')).toBeInTheDocument();
-        expect(screen.getByText('Total Cameras')).toBeInTheDocument();
-        expect(screen.getByText('Calibrated')).toBeInTheDocument();
-        expect(screen.getByText('Need Calibrating')).toBeInTheDocument();
+describe("CameraManager Component", () => {
+  test("showElements", async () => {
+    renderCameraManager();
+
+    expect(screen.getByText("Camera Manager")).toBeInTheDocument();
+    expect(screen.getByTestId("station-dropdown")).toBeInTheDocument();
+    expect(screen.getByText("Select Station")).toBeInTheDocument();
+    expect(
+      screen.getByText("Choose a station to manage its cameras"),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText("Active Stations")).toBeInTheDocument();
+    expect(screen.getByText("Total Cameras")).toBeInTheDocument();
+    expect(screen.getByText("Calibrated")).toBeInTheDocument();
+    expect(screen.getByText("Need Calibrating")).toBeInTheDocument();
+  });
+
+  test("selectStation", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith("/api/stations/1/cameras");
     });
 
-    test('selectStation', async () => {
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    await waitFor(() => {
+      expect(screen.getByText("Cameras")).toBeInTheDocument();
+      expect(
+        screen.getByText("2 cameras registered at Cardiff"),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Add Camera")).toBeInTheDocument();
+    });
+  });
 
-        await waitFor(() => {
-            expect(global.fetch).toHaveBeenCalledWith('/api/stations/1/cameras');
-        });
+  test("loadCameras", async () => {
+    renderCameraManager();
 
-        await waitFor(() => {
-            expect(screen.getByText('Cameras')).toBeInTheDocument();
-            expect(screen.getByText('2 cameras registered at Cardiff')).toBeInTheDocument();
-            expect(screen.getByText('Add Camera')).toBeInTheDocument();
-        });
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(screen.getByText("Camera 1")).toBeInTheDocument();
+      expect(screen.getByText("Camera 2")).toBeInTheDocument();
+      expect(screen.getAllByText("Calibrated")).toHaveLength(2); // Dashboard + Camera card
+      expect(screen.getByText("Not Calibrated")).toBeInTheDocument();
+    });
+  });
+
+  test("stationWithNoCameras", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "2" } });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith("/api/stations/2/cameras");
     });
 
-    test('loadCameras', async () => {
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    await waitFor(() => {
+      expect(
+        screen.getByText("No cameras available for this station"),
+      ).toBeInTheDocument();
+    });
+  });
 
-        await waitFor(() => {
-            expect(screen.getByText('Camera 1')).toBeInTheDocument();
-            expect(screen.getByText('Camera 2')).toBeInTheDocument();
-            expect(screen.getAllByText('Calibrated')).toHaveLength(2); // Dashboard + Camera card
-            expect(screen.getByText('Not Calibrated')).toBeInTheDocument();
-        });
+  test("enableAddCamera", async () => {
+    renderCameraManager();
+
+    // Add Camera button should not be visible initially
+    expect(screen.queryByText("Add Camera")).not.toBeInTheDocument();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(screen.getByText("Add Camera")).toBeInTheDocument();
+      expect(screen.getByText("Add Camera")).not.toBeDisabled();
+    });
+  });
+
+  test("showDeleteButtonsOnCameraCards", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(screen.getByText("Camera 1")).toBeInTheDocument();
     });
 
-    test('stationWithNoCameras', async () => {
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '2' } });
+    const deleteButtons = screen.getAllByTitle("Remove camera");
+    expect(deleteButtons).toHaveLength(2);
+  });
 
-        await waitFor(() => {
-            expect(global.fetch).toHaveBeenCalledWith('/api/stations/2/cameras');
-        });
+  test("clearCamerasOnStationChange", async () => {
+    renderCameraManager();
 
-        await waitFor(() => {
-            expect(screen.getByText('No cameras available for this station')).toBeInTheDocument();
-        });
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("2 cameras registered at Cardiff"),
+      ).toBeInTheDocument();
     });
 
-    test('enableAddCamera', async () => {
-        renderCameraManager();
-        
-        // Add Camera button should not be visible initially
-        expect(screen.queryByText('Add Camera')).not.toBeInTheDocument();
+    const camera1 = screen.getByText("Camera 1");
+    fireEvent.click(camera1);
 
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
-
-        await waitFor(() => {
-            expect(screen.getByText('Add Camera')).toBeInTheDocument();
-            expect(screen.getByText('Add Camera')).not.toBeDisabled();
-        });
+    await waitFor(() => {
+      expect(screen.getByText("Currently Selected Camera")).toBeInTheDocument();
     });
 
-    test('showDeleteButtonsOnCameraCards', async () => {
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    fireEvent.change(dropdown, { target: { value: "2" } });
 
-        await waitFor(() => {
-            expect(screen.getByText('Camera 1')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText("No cameras available for this station"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("Currently Selected Camera"),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  test("handleAddCamera", async () => {
+    global.fetch = vi.fn((url, options) => {
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockCameras),
         });
-
-        const deleteButtons = screen.getAllByTitle('Remove camera');
-        expect(deleteButtons).toHaveLength(2);
+      }
+      if (url === "/api/cameras" && options.method === "POST") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ id: 3, stationId: 1 }),
+        });
+      }
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve([
+              ...mockCameras,
+              { id: 3, name: "Test Camera", stationId: 1, calibrated: false },
+            ]),
+        });
+      }
     });
 
-    test('clearCamerasOnStationChange', async () => {
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    renderCameraManager();
 
-        await waitFor(() => {
-            expect(screen.getByText('2 cameras registered at Cardiff')).toBeInTheDocument();
-        });
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
 
-        const camera1 = screen.getByText('Camera 1');
-        fireEvent.click(camera1);
-
-        await waitFor(() => {
-            expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
-        });
-
-        fireEvent.change(dropdown, { target: { value: '2' } });
-
-        await waitFor(() => {
-            expect(screen.getByText('No cameras available for this station')).toBeInTheDocument();
-            expect(screen.queryByText('Currently Selected Camera')).not.toBeInTheDocument();
-        });
+    await waitFor(() => {
+      expect(screen.getByText("Add Camera")).toBeInTheDocument();
     });
 
-    test('handleAddCamera', async () => {
-        global.fetch = vi.fn((url, options) => {
-            if (url === '/api/stations/1/cameras' && !options) {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve(mockCameras),
-                });
-            }
-            if (url === '/api/cameras' && options.method === 'POST') {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve({ id: 3, stationId: 1 }),
-                });
-            }
-            if (url === '/api/stations/1/cameras' && !options) {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve([...mockCameras, { id: 3, name: 'Test Camera', stationId: 1, calibrated: false }]),
-                });
-            }
+    const addButton = screen.getByText("Add Camera");
+    fireEvent.click(addButton);
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith("/api/cameras", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stationId: 1,
+          name: "Test Camera",
+        }),
+      });
+      expect(global.alert).toHaveBeenCalledWith("Camera successfully added");
+    });
+  });
+
+  test("noCamerasSectionWhenNoStation", async () => {
+    renderCameraManager();
+
+    expect(screen.queryByText("Add Camera")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cameras")).not.toBeInTheDocument();
+  });
+
+  test("handleDeleteCamera", async () => {
+    global.fetch = vi.fn((url, options) => {
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockCameras),
         });
-
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
-
-        await waitFor(() => {
-            expect(screen.getByText('Add Camera')).toBeInTheDocument();
+      }
+      if (url === "/api/cameras/1" && options.method === "DELETE") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({}),
         });
-
-        const addButton = screen.getByText('Add Camera');
-        fireEvent.click(addButton);
-
-        await waitFor(() => {
-            expect(global.fetch).toHaveBeenCalledWith('/api/cameras', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    stationId: 1,
-                    name: 'Test Camera',
-                }),
-            });
-            expect(global.alert).toHaveBeenCalledWith('Camera successfully added');
+      }
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([mockCameras[1]]),
         });
+      }
     });
 
-    test('noCamerasSectionWhenNoStation', async () => {
-        renderCameraManager();
-        
-        expect(screen.queryByText('Add Camera')).not.toBeInTheDocument();
-        expect(screen.queryByText('Cameras')).not.toBeInTheDocument();
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(screen.getByText("Camera 1")).toBeInTheDocument();
     });
 
-    test('handleDeleteCamera', async () => {
-        global.fetch = vi.fn((url, options) => {
-            if (url === '/api/stations/1/cameras' && !options) {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve(mockCameras),
-                });
-            }
-            if (url === '/api/cameras/1' && options.method === 'DELETE') {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve({}),
-                });
-            }
-            if (url === '/api/stations/1/cameras' && !options) {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve([mockCameras[1]]),
-                });
-            }
-        });
+    const deleteButtons = screen.getAllByTitle("Remove camera");
+    fireEvent.click(deleteButtons[0]);
 
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    await waitFor(() => {
+      expect(global.confirm).toHaveBeenCalledWith(
+        "Please confirm removal of Camera 1",
+      );
+      expect(global.fetch).toHaveBeenCalledWith("/api/cameras/1", {
+        method: "DELETE",
+      });
+      expect(global.alert).toHaveBeenCalledWith("Camera successfully removed");
+    });
+  });
 
-        await waitFor(() => {
-            expect(screen.getByText('Camera 1')).toBeInTheDocument();
-        });
+  test("cameraSelection", async () => {
+    renderCameraManager();
 
-        const deleteButtons = screen.getAllByTitle('Remove camera');
-        fireEvent.click(deleteButtons[0]);
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
 
-        await waitFor(() => {
-            expect(global.confirm).toHaveBeenCalledWith('Please confirm removal of Camera 1');
-            expect(global.fetch).toHaveBeenCalledWith('/api/cameras/1', {
-                method: 'DELETE',
-            });
-            expect(global.alert).toHaveBeenCalledWith('Camera successfully removed');
-        });
+    await waitFor(() => {
+      expect(screen.getByText("Camera 1")).toBeInTheDocument();
     });
 
-    test('cameraSelection', async () => {
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    expect(
+      screen.queryByText("Currently Selected Camera"),
+    ).not.toBeInTheDocument();
 
-        await waitFor(() => {
-            expect(screen.getByText('Camera 1')).toBeInTheDocument();
-        });
+    const camera1 = screen.getByText("Camera 1");
+    fireEvent.click(camera1);
 
-        expect(screen.queryByText('Currently Selected Camera')).not.toBeInTheDocument();
-        
-        const camera1 = screen.getByText('Camera 1');
-        fireEvent.click(camera1);
-        
-        await waitFor(() => {
-            expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("Currently Selected Camera")).toBeInTheDocument();
+    });
+  });
+
+  test("handleCameraFetchError", async () => {
+    global.fetch = vi.fn((url) => {
+      if (url === "/api/stations/1/cameras") {
+        return Promise.resolve({
+          ok: false,
         });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([]),
+      });
     });
 
-    test('handleCameraFetchError', async () => {
-        global.fetch = vi.fn((url) => {
-            if (url === '/api/stations/1/cameras') {
-                return Promise.resolve({
-                    ok: false,
-                });
-            }
-            return Promise.resolve({
-                ok: true,
-                json: () => Promise.resolve([]),
-            });
-        });
+    renderCameraManager();
 
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
 
-        await waitFor(() => {
-            expect(screen.getByText('No cameras available for this station')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText("No cameras available for this station"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  test("handleAddCameraError", async () => {
+    global.fetch = vi.fn((url, options) => {
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockCameras),
         });
+      }
+      if (url === "/api/cameras" && options.method === "POST") {
+        return Promise.resolve({
+          ok: false,
+          json: () => Promise.resolve({ message: "Server error" }),
+        });
+      }
     });
 
-    test('handleAddCameraError', async () => {
-        global.fetch = vi.fn((url, options) => {
-            if (url === '/api/stations/1/cameras' && !options) {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve(mockCameras),
-                });
-            }
-            if (url === '/api/cameras' && options.method === 'POST') {
-                return Promise.resolve({
-                    ok: false,
-                    json: () => Promise.resolve({ message: 'Server error' }),
-                });
-            }
-        });
+    renderCameraManager();
 
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
 
-        await waitFor(() => {
-            expect(screen.getByText('Add Camera')).toBeInTheDocument();
-        });
-
-        const addButton = screen.getByText('Add Camera');
-        fireEvent.click(addButton);
-
-        await waitFor(() => {
-            expect(global.alert).toHaveBeenCalledWith('Failed to add camera');
-        });
+    await waitFor(() => {
+      expect(screen.getByText("Add Camera")).toBeInTheDocument();
     });
 
-    test('handleDeleteCameraError', async () => {
-        global.fetch = vi.fn((url, options) => {
-            if (url === '/api/stations/1/cameras' && !options) {
-                return Promise.resolve({
-                    ok: true,
-                    json: () => Promise.resolve(mockCameras),
-                });
-            }
-            if (url === '/api/cameras/1' && options.method === 'DELETE') {
-                return Promise.resolve({
-                    ok: false,
-                    json: () => Promise.resolve({ message: 'Server error' }),
-                });
-            }
+    const addButton = screen.getByText("Add Camera");
+    fireEvent.click(addButton);
+
+    await waitFor(() => {
+      expect(global.alert).toHaveBeenCalledWith("Failed to add camera");
+    });
+  });
+
+  test("handleDeleteCameraError", async () => {
+    global.fetch = vi.fn((url, options) => {
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockCameras),
         });
-
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
-
-        await waitFor(() => {
-            expect(screen.getByText('Camera 1')).toBeInTheDocument();
+      }
+      if (url === "/api/cameras/1" && options.method === "DELETE") {
+        return Promise.resolve({
+          ok: false,
+          json: () => Promise.resolve({ message: "Server error" }),
         });
-
-        const deleteButtons = screen.getAllByTitle('Remove camera');
-        fireEvent.click(deleteButtons[0]);
-
-        await waitFor(() => {
-            expect(global.alert).toHaveBeenCalledWith('Failed to delete camera: Server error');
-        });
+      }
     });
 
-    test('resetCameraSelectionOnStationChange', async () => {
-        renderCameraManager();
-        
-        const dropdown = screen.getByTestId('station-dropdown');
-        fireEvent.change(dropdown, { target: { value: '1' } });
+    renderCameraManager();
 
-        await waitFor(() => {
-            expect(screen.getByText('Camera 1')).toBeInTheDocument();
-        });
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
 
-        const camera1 = screen.getByText('Camera 1');
-        fireEvent.click(camera1);
-
-        await waitFor(() => {
-            expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
-        });
-
-        fireEvent.change(dropdown, { target: { value: '2' } });
-
-        await waitFor(() => {
-            expect(screen.queryByText('Currently Selected Camera')).not.toBeInTheDocument();
-        });
+    await waitFor(() => {
+      expect(screen.getByText("Camera 1")).toBeInTheDocument();
     });
+
+    const deleteButtons = screen.getAllByTitle("Remove camera");
+    fireEvent.click(deleteButtons[0]);
+
+    await waitFor(() => {
+      expect(global.alert).toHaveBeenCalledWith(
+        "Failed to delete camera: Server error",
+      );
+    });
+  });
+
+  test("resetCameraSelectionOnStationChange", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(screen.getByText("Camera 1")).toBeInTheDocument();
+    });
+
+    const camera1 = screen.getByText("Camera 1");
+    fireEvent.click(camera1);
+
+    await waitFor(() => {
+      expect(screen.getByText("Currently Selected Camera")).toBeInTheDocument();
+    });
+
+    fireEvent.change(dropdown, { target: { value: "2" } });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText("Currently Selected Camera"),
+      ).not.toBeInTheDocument();
+    });
+  });
 });

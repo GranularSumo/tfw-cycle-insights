@@ -36,7 +36,6 @@ export default function StationLatestCountView() {
     fetchInitialUsage();
     return () => {
       live = false;
-
     };
   }, [stationId]);
 

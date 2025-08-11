@@ -17,9 +17,9 @@ describe("<Sidebar />", () => {
 
   it("renders all navigation links", () => {
     render(
-        <MemoryRouter initialEntries={["/"]}>
-          <Sidebar />
-        </MemoryRouter>,
+      <MemoryRouter initialEntries={["/"]}>
+        <Sidebar />
+      </MemoryRouter>,
     );
 
     // check branding
@@ -36,9 +36,9 @@ describe("<Sidebar />", () => {
   // check that the active-view is working correctly
   it("applies active-view to the correct NavLink", async () => {
     render(
-        <MemoryRouter initialEntries={["/stations"]}>
-          <Sidebar />
-        </MemoryRouter>,
+      <MemoryRouter initialEntries={["/stations"]}>
+        <Sidebar />
+      </MemoryRouter>,
     );
     const stationsLink = screen.getByText("Stations");
     expect(stationsLink).toHaveClass(styles.activeView);
@@ -49,9 +49,9 @@ describe("<Sidebar />", () => {
 
   it("updates active class when user clicks a link", async () => {
     render(
-        <MemoryRouter initialEntries={["/"]}>
-          <Sidebar />
-        </MemoryRouter>,
+      <MemoryRouter initialEntries={["/"]}>
+        <Sidebar />
+      </MemoryRouter>,
     );
     const helpLink = screen.getByText("Help");
     await userEvent.click(helpLink);
