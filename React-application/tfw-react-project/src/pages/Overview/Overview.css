@@ -16,6 +16,11 @@ main {
   width: 100%;
 }
 
+.map-subtitle {
+  font-size: large;
+  color: #3b3b3b;
+}
+
 .top-container {
   display: flex;
   gap: 20px;

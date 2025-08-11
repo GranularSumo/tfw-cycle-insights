@@ -18,7 +18,7 @@ export default function Overview() {
         </div>
         <div className="map-container">
           <h2 className="map-subtitle">
-            Live usage data across the TfW rail network
+            Live Usage Rates
           </h2>
 
           <div className="map-wrapper">
