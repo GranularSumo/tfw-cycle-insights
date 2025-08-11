@@ -33,7 +33,7 @@ public class CameraRepository {
 
     public List<Camera> findCamerasByStationId(int stationId) {
         String sql = """
-            SELECT c.id, c.name, sc.station_id, c.calibrated, 
+            SELECT c.id, c.name, sc.station_id, c.calibrated,
                    c.calibration_accuracy, c.calibration_message, c.calibrated_at
             FROM camera c
             JOIN station_cameras sc ON c.id = sc.camera_id
@@ -49,7 +49,7 @@ public class CameraRepository {
             camera.setCalibrated(rs.getBoolean("calibrated"));
             camera.setCalibrationAccuracy(rs.getBigDecimal("calibration_accuracy"));
             camera.setCalibrationMessage(rs.getString("calibration_message"));
-            camera.setCalibratedAt(rs.getTimestamp("calibrated_at") != null ? 
+            camera.setCalibratedAt(rs.getTimestamp("calibrated_at") != null ?
                 rs.getTimestamp("calibrated_at").toLocalDateTime() : null);
             return camera;
         }, stationId);

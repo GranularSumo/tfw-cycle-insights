@@ -107,16 +107,18 @@ public class CameraCalibrationService {
         int totalImages = result.getTotalImages();
         int difference = result.getDifference();
         int diffAbs = Math.abs(difference);
-        
         if (exactMatches != totalImages) {
             if (difference < 0) {
-                return String.format("This camera under-reported by %d bike%s. Results from this camera may be inconsistent.", 
+                return String.format("This camera under-reported by %d bike%s. " +
+                                "Results from this camera may be inconsistent.",
                     diffAbs, diffAbs != 1 ? "s" : "");
             } else if (difference > 0) {
-                return String.format("This camera over-reported by %d bike%s. Results from this camera may be inconsistent.", 
+                return String.format("This camera over-reported by %d bike%s. " +
+                                "Results from this camera may be inconsistent.",
                     diffAbs, diffAbs != 1 ? "s" : "");
             } else {
-                return "Counts are fluctuating between images. Results from this camera may be inconsistent.";
+                return "Counts are fluctuating between images. " +
+                        "Results from this camera may be inconsistent.";
             }
         }
         
