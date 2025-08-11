@@ -12,14 +12,18 @@ public class CameraCalibrationRepository {
 
   public void saveCameraCalibration(
           BestCalibrationResultDTO calibrationResult,
-          int cameraId) {
+          int cameraId,
+          String calibrationMessage) {
 
     String sql =
             "UPDATE camera SET " +
             "conf = ?, " +
             "iou = ?, " +
             "imgsz = ?, " +
-            "calibrated = ? " +
+            "calibrated = ?, " +
+            "calibration_accuracy = ?, " +
+            "calibration_message = ?, " +
+            "calibrated_at = NOW() " +
             "WHERE id = ?";
     jdbc.update(
             sql,
@@ -27,6 +31,8 @@ public class CameraCalibrationRepository {
             calibrationResult.getIou(),
             calibrationResult.getImgsz(),
             true,
+            calibrationResult.getCountAccuracy(),
+            calibrationMessage,
             cameraId);
   }
 }

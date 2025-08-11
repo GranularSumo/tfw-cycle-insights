@@ -51,8 +51,8 @@ class CameraServiceTests {
 
         int stationId = 2;
         List<Camera> expectedCameras = Arrays.asList(
-                new Camera(1, "test", 2, true),
-                new Camera(2, null, 2, false)
+                new Camera(1, "test", 2, true, null, null, null),
+                new Camera(2, null, 2, false, null, null, null)
         );
         when(cameraRepository.findCamerasByStationId(stationId)).thenReturn(
                 expectedCameras);

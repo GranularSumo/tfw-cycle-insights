@@ -101,7 +101,12 @@ public class CameraCalibrationServiceTests {
         BestCalibrationResultDTO actual = cameraCalibrationService.calibrateCamera(dto);
 
         assertEquals(expected, actual);
-        verify(cameraCalibrationRepository).saveCameraCalibration(expected, 7);
+        verify(cameraCalibrationRepository).saveCameraCalibration(
+                expected,
+                7,
+                "This camera over-reported by 1 bike. " +
+                        "Results from this camera may be inconsistent."
+        );
     }
 
     @Test

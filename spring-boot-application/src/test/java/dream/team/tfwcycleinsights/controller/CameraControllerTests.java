@@ -64,8 +64,8 @@ class CameraControllerTests {
     void testGetCamerasByStation() throws Exception {
 
         List<Camera> cameras = Arrays.asList(
-                new Camera(1, "test1", 1, false),
-                new Camera(2, "test2", 2, true)
+                new Camera(1, "test1", 1, false, null, null, null),
+                new Camera(2, "test2", 2, true, null, null, null)
         );
         when(cameraService.getCamerasByStationId(2)).thenReturn(cameras);
 

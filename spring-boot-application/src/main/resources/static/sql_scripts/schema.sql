@@ -36,7 +36,10 @@ CREATE TABLE camera
     conf DECIMAL(3,2) unsigned not null,
     iou DECIMAL(3,2) unsigned not null,
     imgsz INT unsigned not null,
-    calibrated BOOL DEFAULT FALSE NOT NULL
+    calibrated BOOL DEFAULT FALSE NOT NULL,
+    calibration_accuracy DECIMAL(5,2),
+    calibration_message TEXT,
+    calibrated_at TIMESTAMP NULL
 ) ENGINE = InnoDB;
 
 

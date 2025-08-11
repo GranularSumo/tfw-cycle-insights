@@ -34,7 +34,8 @@ public class CalibrationRepositoryTests {
     int cameraId = 123;
 
 
-    repository.saveCameraCalibration(dto, cameraId);
+    String testMessage = "Test calibration message";
+    repository.saveCameraCalibration(dto, cameraId, testMessage);
 
 
     String expectedSql = ""
@@ -42,7 +43,10 @@ public class CalibrationRepositoryTests {
             + "conf = ?, "
             + "iou = ?, "
             + "imgsz = ?, "
-            + "calibrated = ? "
+            + "calibrated = ?, "
+            + "calibration_accuracy = ?, "
+            + "calibration_message = ?, "
+            + "calibrated_at = NOW() "
             + "WHERE id = ?";
     verify(jdbcTemplate).update(
             expectedSql,
@@ -50,6 +54,8 @@ public class CalibrationRepositoryTests {
             dto.getIou(),
             dto.getImgsz(),
             true,
+            dto.getCountAccuracy(),
+            testMessage,
             cameraId
     );
   }

@@ -26,23 +26,23 @@ function CameraManager() {
 
   const [allCameras, setAllCameras] = useState([]);
   
+  const fetchAllCameras = async () => {
+    try {
+      const promises = stations.map(station => 
+        fetch(`/api/stations/${station.id}/cameras`).then(res => 
+          res.ok ? res.json() : []
+        ).catch(() => [])
+      );
+      const results = await Promise.all(promises);
+      const flatCameras = results.flat();
+      setAllCameras(flatCameras);
+    } catch (err) {
+      console.error('Error fetching all cameras:', err);
+      setAllCameras([]);
+    }
+  };
+  
   useEffect(() => {
-    const fetchAllCameras = async () => {
-      try {
-        const promises = stations.map(station => 
-          fetch(`/api/stations/${station.id}/cameras`).then(res => 
-            res.ok ? res.json() : []
-          ).catch(() => [])
-        );
-        const results = await Promise.all(promises);
-        const flatCameras = results.flat();
-        setAllCameras(flatCameras);
-      } catch (err) {
-        console.error('Error fetching all cameras:', err);
-        setAllCameras([]);
-      }
-    };
-    
     if (stations.length > 0) {
       fetchAllCameras();
     }
@@ -150,6 +150,7 @@ function CameraManager() {
       console.log("camera added");
       alert("Camera successfully added");
       await fetchCameras(selectedStationId);
+      await fetchAllCameras();
     } catch (err) {
       console.error(err);
       alert("Failed to add camera");
@@ -179,6 +180,7 @@ function CameraManager() {
       alert("Camera successfully removed");
       if (selectedCameraId === targetId) setSelectedCameraId(null);
       await fetchCameras(selectedStationId);
+      await fetchAllCameras();
     } catch (err) {
       console.error(err);
       alert("Failed to delete camera: " + err.message);
@@ -201,6 +203,7 @@ function CameraManager() {
   const handleCalibrationComplete = () => {
     if (selectedStationId) {
       fetchCameras(selectedStationId);
+      fetchAllCameras();
       setCalibrateIsVisible(false);
     }
   };
@@ -356,7 +359,7 @@ function CameraManager() {
 
                   <div className="row">
                     <span className="label">Health Status: </span>
-                    <strong>Active</strong>
+                    <strong className="health-status active">Active</strong>
                   </div>
 
                   <div className="row">
@@ -379,16 +382,29 @@ function CameraManager() {
                   </div>
 
 
-                  <div className="row">
-                    <span className="label">Camera Accuracy: </span>
-                    <strong>87.4%</strong>
-                  </div>
+                  {selectedCamera.calibratedAt && (
+                      <div className="row">
+                        <span className="label">Last Calibrated: </span>
+                        <strong>{new Date(selectedCamera.calibratedAt).toLocaleString()}</strong>
+                      </div>
+                  )}
 
-                  <div className="row">
-                    <span className="label">Accuracy Warnings: </span>
-                    <strong>This camera is under-reporting, the collected data may be inaccurate.</strong>
 
-                  </div>
+                  {selectedCamera.calibrationAccuracy && (
+                    <div className="row">
+                      <span className="label">Camera Accuracy: </span>
+                      <strong>{selectedCamera.calibrationAccuracy}%</strong>
+                    </div>
+                  )}
+
+                  {selectedCamera.calibrationMessage && (
+                    <div className="row">
+                      <span className="label">Status Warning: </span>
+                      <strong className="status-warning">{selectedCamera.calibrationMessage}</strong>
+                    </div>
+                  )}
+
+
 
                 </div>
 
@@ -401,12 +417,12 @@ function CameraManager() {
                   >
                     Calibrate
                   </button>
-                  <button
-                      disabled={!canCalibrateCamera()}
-                      className="calibrate-button"
-                  >
-                    Edit
-                  </button>
+                  {/*<button*/}
+                  {/*    disabled={!canCalibrateCamera()}*/}
+                  {/*    className="calibrate-button"*/}
+                  {/*>*/}
+                  {/*  Edit*/}
+                  {/*</button>*/}
                 </div>
               </div>
           )}

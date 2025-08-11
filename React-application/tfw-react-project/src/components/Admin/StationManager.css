@@ -209,7 +209,7 @@
 
 .current-selection-panel {
   background-color: #e8f4f8;
-  border: 2px solid #126daf;
+  border: 1px solid #126daf;
   border-radius: 8px;
   padding: 15px;
   margin: 20px 0;
@@ -385,10 +385,6 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
 
 .stat-number {
   font-size: 32px;
@@ -470,5 +466,27 @@
   .selection-dropdown {
     max-width: none;
   }
+}
+
+/* Health Status Styles */
+.health-status.active {
+  color: #28a745;
+  font-weight: bold;
+}
+
+.health-status.down {
+  color: #dc3545;
+  font-weight: bold;
+}
+
+/* Status Warning Styles */
+.status-warning {
+  color: #d97706;
+  background-color: #fef3c7;
+  padding: 2px 0.5em;
+  border: 1px solid lightgray;
+  border-radius: 15px;
+  /*border-left: 4px solid #f59e0b;*/
+  font-weight: bold;
 }
 
