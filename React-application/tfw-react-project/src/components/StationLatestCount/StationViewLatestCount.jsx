@@ -72,7 +72,9 @@ export default function StationLatestCountView() {
       isMounted = false;
       es.close();
     };
-  }, [stationId, usage]);if (stationsLoading || !usage) return <p>Loading…</p>;
+  }, [stationId, usage]);
+
+  if (stationsLoading || !usage) return <p>Loading…</p>;
   if (stationsError || err)
     return <p className="error">{stationsError || err}</p>;
   if (!station) return <p className="error">Station not found</p>;
