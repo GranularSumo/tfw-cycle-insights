@@ -1,7 +1,9 @@
+import os
 import time
 from itertools import product
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from pydantic import BaseModel
+from starlette.middleware.cors import CORSMiddleware
 from ultralytics import YOLO
 from PIL import Image
 import io
@@ -13,8 +15,20 @@ IOU = [0.9, 0.95, 0.85]
 # Size is ordered normally because the smaller values are always faster to run.
 SIZE = [640, 960, 1280, 1600]
 
+app = FastAPI()
 
-model = YOLO('../../yolo11x.pt')
+BACKEND_HOST = os.getenv('BACKEND_HOST', 'localhost')
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[f"http://{BACKEND_HOST}:8080", "http://localhost:8080"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+model = YOLO('yolo11x.pt')
 bicycle_id = [i for i, n in model.names.items() if n == 'bicycle'][0]
 
 # Runs through the parameter combinations on each image and finds the best combination
@@ -79,9 +93,6 @@ class CalibrationResponse(BaseModel):
     totalImages: int
     countAccuracy: float
     difference: int
-
-
-app = FastAPI()
 
 
 @app.post("/calibrate", response_model=CalibrationResponse)
