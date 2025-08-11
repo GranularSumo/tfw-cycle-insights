@@ -15,3 +15,28 @@ main {
   padding: 2rem;
   width: 100%;
 }
+
+.top-container {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  max-width: 1000px;
+  margin-bottom: 2rem;
+}
+
+.overview-widget {
+  flex: 0 0 420px;
+}
+
+.leaderboard {
+  flex: 1;
+  min-width: 300px;
+}
+
+
+.leaderboard > div {
+  height: 400px;
+  width: 100%;
+}

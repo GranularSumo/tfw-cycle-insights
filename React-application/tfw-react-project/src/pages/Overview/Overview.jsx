@@ -8,8 +8,13 @@ export default function Overview() {
     <div className="dashboard">
       <main>
         <h2>Dashboard</h2>
-        <div>
+        <div className="top-container">
+        <div className="overview-widget">
           <OverviewWidget />
+        </div>
+        <div className="leaderboard">
+          <LiveLeaderboard />
+        </div>
         </div>
         <div className="map-container">
           <h2 className="map-subtitle">
@@ -19,9 +24,6 @@ export default function Overview() {
           <div className="map-wrapper">
             <StationMap />
           </div>
-        </div>
-        <div className="leaderboard">
-          <LiveLeaderboard />
         </div>
       </main>
     </div>

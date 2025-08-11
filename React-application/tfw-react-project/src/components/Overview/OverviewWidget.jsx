@@ -68,9 +68,15 @@ export default function OverviewWidget() {
     occupiedCount !== null && totalSpaces > 0
       ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
       : null;
+  console.log(usageRate);
 
   useEffect(() => {
-    if (occupiedCount === null || availableSpaces === null) return;
+    if (
+        occupiedCount === null ||
+        availableSpaces === null ||
+        !chartRef.current
+    )
+      return;
 
     const chart = echarts.init(chartRef.current);
 
@@ -79,6 +85,10 @@ export default function OverviewWidget() {
         trigger: "item",
         formatter: "{b}: {d}%",
       },
+      title: {
+        text: "Overview",
+        left: "center",
+      },
       graphic: {
         elements: [
           {
@@ -86,7 +96,7 @@ export default function OverviewWidget() {
             left: "center",
             top: "center",
             style: {
-              text: `Total spaces:\n${totalSpaces}`,
+              text: `Total spaces\n${totalSpaces}`,
               fontSize: 20,
               fontWeight: "bold",
               lineHeight: 28,
@@ -95,53 +105,48 @@ export default function OverviewWidget() {
           },
         ],
       },
-      grid: {
-        left: "5%",
-        right: "5%",
-        top: "5%",
-        bottom: "5%",
-        containLabel: true
-      },
       series: [
         {
           name: "Spaces",
           type: "pie",
-          center: ['50%', '50%'],
-          radius: ["50%", "75%"],
+          center: ["50%", "50%"],
+          radius: ["45%", "65%"],
           avoidLabelOverlap: false,
           label: {
             show: true,
             position: "outside",
-            formatter: "{b}:\n {c}",
+            formatter: "{b}\n {c}",
             fontSize: 14,
             fontWeight: "bold",
           },
           labelLine: {
             show: true,
-            length: 10,
-            length2: 10,
+            length: 15,  // longer lines
+            length2: 15,
           },
           data: [
             { value: occupiedCount, name: "Occupied" },
             { value: availableSpaces, name: "Available" },
           ],
-          color: ["#ff5722", "#4caf50"],
+          color: ["#ff9800", "#4caf50"],
         },
       ],
     });
 
-
     return () => {
       chart.dispose();
     };
-  }, [occupiedCount, availableSpaces]);
+  }, [occupiedCount, availableSpaces, totalSpaces]);
 
   if (loading) return <div>Loading dashboard…</div>;
   if (error) return <div className="error">Error: {error}</div>;
 
   return (
       <div className="overview-widget">
-        <div className="chart-container" ref={chartRef} />
+        <div
+            className="chart-container"
+            ref={chartRef}
+        />
       </div>
   );
 }
