@@ -14,7 +14,6 @@ export default function StationListView() {
 
   return (
     <div id="station-list-view">
-
       <div className="station-table">
         <h2>Station List</h2>
 

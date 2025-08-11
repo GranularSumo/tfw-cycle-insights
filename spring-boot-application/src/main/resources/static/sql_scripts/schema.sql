@@ -31,8 +31,15 @@ CREATE TABLE station
 
 CREATE TABLE camera
 (
-    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    preferred_model ENUM ('YOLOv8','Detectron2','RF-DETR') DEFAULT NULL
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50),
+    conf DECIMAL(3,2) unsigned not null,
+    iou DECIMAL(3,2) unsigned not null,
+    imgsz INT unsigned not null,
+    calibrated BOOL DEFAULT FALSE NOT NULL,
+    calibration_accuracy DECIMAL(5,2),
+    calibration_message TEXT,
+    calibrated_at TIMESTAMP NULL
 ) ENGINE = InnoDB;
 
 

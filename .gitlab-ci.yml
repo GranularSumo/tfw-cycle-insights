@@ -308,6 +308,22 @@ docker-build-react:
     - when: never
 
 
+docker-build-calibrator:
+  <<: *build-via-kaniko
+  variables:
+    CONTEXT_DIR:     python_applications
+    DOCKERFILE_PATH: python_applications/Dockerfile.camera.calibrator
+    IMAGE_NAME:      calibrator
+  rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+      changes:
+        - python_applications/**/*
+      when: on_success
+    - when: never
+
+
 freeze-staging-images:
   stage: build
   image:
@@ -319,6 +335,8 @@ freeze-staging-images:
     - job: docker-build-python
       optional: true
     - job: docker-build-spring
+      optional: true
+    - job: docker-build-calibrator
       optional: true
   script: |
     set -e
@@ -337,7 +355,7 @@ freeze-staging-images:
         "${repo}:staging-latest" "${repo}:${CI_PIPELINE_IID}"
     }
 
-    for img in spring yolo react; do
+    for img in spring yolo react calibrator; do
       backfill "$img"
     done
   rules:
@@ -365,6 +383,7 @@ freeze-staging-images:
     TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${STAGING_IMAGE_TAG}"
     TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${STAGING_IMAGE_TAG}"
     TF_VAR_react_image:  "$CI_REGISTRY_IMAGE/react:${STAGING_IMAGE_TAG}"
+    TF_VAR_calibrator_image: "$CI_REGISTRY_IMAGE/calibrator:${STAGING_IMAGE_TAG}"
     TF_VAR_registry_url: "$CI_REGISTRY"
     TF_VAR_deploy_user: "$CI_DEPLOY_USER"
     TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
@@ -397,6 +416,8 @@ staging_deploy:
     - job: docker-build-python
       optional: true
     - job: docker-build-spring
+      optional: true
+    - job: docker-build-calibrator
       optional: true
   script:
     - terraform -chdir="$TERRAFORM_WORKING_DIR" plan -out=plan.tfplan -lock-timeout=5m
