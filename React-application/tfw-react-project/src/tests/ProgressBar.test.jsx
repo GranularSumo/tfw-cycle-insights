@@ -37,7 +37,7 @@ describe("ProgressBar", () => {
     ).toBeInTheDocument();
 
     act(() => {
-      const totalEstimatedTime = 36 * 2 * 2.2 * 1000;
+      const totalEstimatedTime = 36 * 2 * 2.0 * 1000;
       vi.advanceTimersByTime(totalEstimatedTime * 0.2);
     });
     expect(
@@ -45,8 +45,8 @@ describe("ProgressBar", () => {
     ).toBeInTheDocument();
 
     act(() => {
-      const totalEstimatedTime = 36 * 2 * 2.2 * 1000;
-      vi.advanceTimersByTime(totalEstimatedTime * 0.5);
+      const totalEstimatedTime = 36 * 2 * 2.0 * 1000;
+      vi.advanceTimersByTime(totalEstimatedTime * 0.3);
     });
     expect(
       screen.getByText(/Optimizing detection settings.../i),

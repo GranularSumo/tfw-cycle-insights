@@ -37,7 +37,6 @@ const mockContextValue = {
     stations: mockStations
 };
 
-//Mock the dropdown filter used in the manager
 vi.mock('../components/DropdownFilter/DropdownFilter', () => ({
     default: ({ options, onSelect }) => (
         <select
@@ -103,7 +102,6 @@ describe('CameraManager Component', () => {
         expect(screen.getByText('Select Station')).toBeInTheDocument();
         expect(screen.getByText('Choose a station to manage its cameras')).toBeInTheDocument();
         
-        // Check dashboard overview elements
         expect(screen.getByText('Active Stations')).toBeInTheDocument();
         expect(screen.getByText('Total Cameras')).toBeInTheDocument();
         expect(screen.getByText('Calibrated')).toBeInTheDocument();
@@ -136,7 +134,7 @@ describe('CameraManager Component', () => {
         await waitFor(() => {
             expect(screen.getByText('Camera 1')).toBeInTheDocument();
             expect(screen.getByText('Camera 2')).toBeInTheDocument();
-            expect(screen.getByText('Calibrated')).toBeInTheDocument();
+            expect(screen.getAllByText('Calibrated')).toHaveLength(2); // Dashboard + Camera card
             expect(screen.getByText('Not Calibrated')).toBeInTheDocument();
         });
     });
@@ -181,9 +179,8 @@ describe('CameraManager Component', () => {
             expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        // Check that delete buttons are present on camera cards
         const deleteButtons = screen.getAllByTitle('Remove camera');
-        expect(deleteButtons).toHaveLength(2); // One for each camera
+        expect(deleteButtons).toHaveLength(2);
     });
 
     test('clearCamerasOnStationChange', async () => {
@@ -196,7 +193,6 @@ describe('CameraManager Component', () => {
             expect(screen.getByText('2 cameras registered at Cardiff')).toBeInTheDocument();
         });
 
-        // Click on a camera to select it
         const camera1 = screen.getByText('Camera 1');
         fireEvent.click(camera1);
 
@@ -204,7 +200,6 @@ describe('CameraManager Component', () => {
             expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
         });
 
-        // Change to different station
         fireEvent.change(dropdown, { target: { value: '2' } });
 
         await waitFor(() => {
@@ -263,7 +258,6 @@ describe('CameraManager Component', () => {
     test('noCamerasSectionWhenNoStation', async () => {
         renderCameraManager();
         
-        // Camera section should not be visible when no station is selected
         expect(screen.queryByText('Add Camera')).not.toBeInTheDocument();
         expect(screen.queryByText('Cameras')).not.toBeInTheDocument();
     });
@@ -282,11 +276,10 @@ describe('CameraManager Component', () => {
                     json: () => Promise.resolve({}),
                 });
             }
-            // Refetch cameras after deleting
             if (url === '/api/stations/1/cameras' && !options) {
                 return Promise.resolve({
                     ok: true,
-                    json: () => Promise.resolve([mockCameras[1]]), // Only second camera remains
+                    json: () => Promise.resolve([mockCameras[1]]),
                 });
             }
         });
@@ -300,7 +293,6 @@ describe('CameraManager Component', () => {
             expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        // Click the delete button on the first camera card
         const deleteButtons = screen.getAllByTitle('Remove camera');
         fireEvent.click(deleteButtons[0]);
 
@@ -323,10 +315,8 @@ describe('CameraManager Component', () => {
             expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        // Initially no camera should be selected
         expect(screen.queryByText('Currently Selected Camera')).not.toBeInTheDocument();
         
-        // Click on a camera to select it
         const camera1 = screen.getByText('Camera 1');
         fireEvent.click(camera1);
         
@@ -434,7 +424,6 @@ describe('CameraManager Component', () => {
             expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        // Select a camera
         const camera1 = screen.getByText('Camera 1');
         fireEvent.click(camera1);
 
@@ -442,7 +431,6 @@ describe('CameraManager Component', () => {
             expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
         });
 
-        // Change station
         fireEvent.change(dropdown, { target: { value: '2' } });
 
         await waitFor(() => {
