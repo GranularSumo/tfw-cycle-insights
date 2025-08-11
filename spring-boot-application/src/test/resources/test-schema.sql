@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS sensor_update_event;
 DROP TABLE IF EXISTS sensor;
 DROP TABLE IF EXISTS station;
 DROP TABLE IF EXISTS local_authority;
+DROP TABLE IF EXISTS station_overflow;
 
 CREATE TABLE station
 (

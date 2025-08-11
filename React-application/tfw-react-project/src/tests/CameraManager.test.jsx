@@ -21,13 +21,15 @@ const mockStations = [
 const mockCameras = [
     {
         id: 1,
+        name: "Camera 1",
         stationId: 1,
-        preferredModel: "YOLOv8"
+        calibrated: true
     },
     {
         id: 2,
+        name: "Camera 2",
         stationId: 1,
-        preferredModel: null
+        calibrated: false
     }
 ];
 
@@ -73,6 +75,8 @@ beforeEach(() => {
             json: () => Promise.resolve({}),
         });
     });
+    
+    global.prompt = vi.fn(() => "Test Camera");
 
     global.confirm = vi.fn(() => true);
     global.alert = vi.fn();
@@ -96,11 +100,14 @@ describe('CameraManager Component', () => {
         
         expect(screen.getByText('Camera Manager')).toBeInTheDocument();
         expect(screen.getByTestId('station-dropdown')).toBeInTheDocument();
-        expect(screen.getByText('Add Camera')).toBeInTheDocument();
-        expect(screen.getByText('Delete Camera')).toBeInTheDocument();
+        expect(screen.getByText('Select Station')).toBeInTheDocument();
+        expect(screen.getByText('Choose a station to manage its cameras')).toBeInTheDocument();
         
-        expect(screen.getByText('Add Camera')).toBeDisabled();
-        expect(screen.getByText('Delete Camera')).toBeDisabled();
+        // Check dashboard overview elements
+        expect(screen.getByText('Active Stations')).toBeInTheDocument();
+        expect(screen.getByText('Total Cameras')).toBeInTheDocument();
+        expect(screen.getByText('Calibrated')).toBeInTheDocument();
+        expect(screen.getByText('Need Calibrating')).toBeInTheDocument();
     });
 
     test('selectStation', async () => {
@@ -114,8 +121,9 @@ describe('CameraManager Component', () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByText(/Cameras for/)).toBeInTheDocument();
-            expect(screen.getByText('2 camera(s) found')).toBeInTheDocument();
+            expect(screen.getByText('Cameras')).toBeInTheDocument();
+            expect(screen.getByText('2 cameras registered at Cardiff')).toBeInTheDocument();
+            expect(screen.getByText('Add Camera')).toBeInTheDocument();
         });
     });
 
@@ -126,8 +134,10 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Camera 1 (YOLOv8)')).toBeInTheDocument();
-            expect(screen.getByText('Camera 2 (No model set)')).toBeInTheDocument();
+            expect(screen.getByText('Camera 1')).toBeInTheDocument();
+            expect(screen.getByText('Camera 2')).toBeInTheDocument();
+            expect(screen.getByText('Calibrated')).toBeInTheDocument();
+            expect(screen.getByText('Not Calibrated')).toBeInTheDocument();
         });
     });
 
@@ -142,41 +152,38 @@ describe('CameraManager Component', () => {
         });
 
         await waitFor(() => {
-            expect(screen.getByText('No cameras found for this station')).toBeInTheDocument();
+            expect(screen.getByText('No cameras available for this station')).toBeInTheDocument();
         });
     });
 
     test('enableAddCamera', async () => {
         renderCameraManager();
         
-        expect(screen.getByText('Add Camera')).toBeDisabled();
+        // Add Camera button should not be visible initially
+        expect(screen.queryByText('Add Camera')).not.toBeInTheDocument();
 
         const dropdown = screen.getByTestId('station-dropdown');
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
+            expect(screen.getByText('Add Camera')).toBeInTheDocument();
             expect(screen.getByText('Add Camera')).not.toBeDisabled();
         });
     });
 
-    test('enableDeleteCamera', async () => {
+    test('showDeleteButtonsOnCameraCards', async () => {
         renderCameraManager();
         
         const dropdown = screen.getByTestId('station-dropdown');
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Camera 1 (YOLOv8)')).toBeInTheDocument();
+            expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        expect(screen.getByText('Delete Camera')).toBeDisabled();
-
-        const cameraSelect = screen.getByDisplayValue('-- Select Camera to Delete --');
-        fireEvent.change(cameraSelect, { target: { value: '1' } });
-
-        await waitFor(() => {
-            expect(screen.getByText('Delete Camera')).not.toBeDisabled();
-        });
+        // Check that delete buttons are present on camera cards
+        const deleteButtons = screen.getAllByTitle('Remove camera');
+        expect(deleteButtons).toHaveLength(2); // One for each camera
     });
 
     test('clearCamerasOnStationChange', async () => {
@@ -186,21 +193,23 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('2 camera(s) found')).toBeInTheDocument();
+            expect(screen.getByText('2 cameras registered at Cardiff')).toBeInTheDocument();
         });
 
-        const cameraSelect = screen.getByDisplayValue('-- Select Camera to Delete --');
-        fireEvent.change(cameraSelect, { target: { value: '1' } });
+        // Click on a camera to select it
+        const camera1 = screen.getByText('Camera 1');
+        fireEvent.click(camera1);
 
         await waitFor(() => {
-            expect(screen.getByText('Delete Camera')).not.toBeDisabled();
+            expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
         });
 
+        // Change to different station
         fireEvent.change(dropdown, { target: { value: '2' } });
 
         await waitFor(() => {
-            expect(screen.getByText('No cameras found for this station')).toBeInTheDocument();
-            expect(screen.getByText('Delete Camera')).toBeDisabled();
+            expect(screen.getByText('No cameras available for this station')).toBeInTheDocument();
+            expect(screen.queryByText('Currently Selected Camera')).not.toBeInTheDocument();
         });
     });
 
@@ -221,7 +230,7 @@ describe('CameraManager Component', () => {
             if (url === '/api/stations/1/cameras' && !options) {
                 return Promise.resolve({
                     ok: true,
-                    json: () => Promise.resolve([...mockCameras, { id: 3, stationId: 1, preferredModel: null }]),
+                    json: () => Promise.resolve([...mockCameras, { id: 3, name: 'Test Camera', stationId: 1, calibrated: false }]),
                 });
             }
         });
@@ -232,7 +241,7 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Add Camera')).not.toBeDisabled();
+            expect(screen.getByText('Add Camera')).toBeInTheDocument();
         });
 
         const addButton = screen.getByText('Add Camera');
@@ -244,17 +253,19 @@ describe('CameraManager Component', () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     stationId: 1,
-                    preferredModel: null,
+                    name: 'Test Camera',
                 }),
             });
             expect(global.alert).toHaveBeenCalledWith('Camera successfully added');
         });
     });
 
-    test('buttonDisabledWhenNoStation', async () => {
+    test('noCamerasSectionWhenNoStation', async () => {
         renderCameraManager();
         
-        expect(screen.getByText('Add Camera')).toBeDisabled();
+        // Camera section should not be visible when no station is selected
+        expect(screen.queryByText('Add Camera')).not.toBeInTheDocument();
+        expect(screen.queryByText('Cameras')).not.toBeInTheDocument();
     });
 
     test('handleDeleteCamera', async () => {
@@ -286,18 +297,12 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Camera 1 (YOLOv8)')).toBeInTheDocument();
+            expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        const cameraSelect = screen.getByDisplayValue('-- Select Camera to Delete --');
-        fireEvent.change(cameraSelect, { target: { value: '1' } });
-
-        await waitFor(() => {
-            expect(screen.getByText('Delete Camera')).not.toBeDisabled();
-        });
-
-        const deleteButton = screen.getByText('Delete Camera');
-        fireEvent.click(deleteButton);
+        // Click the delete button on the first camera card
+        const deleteButtons = screen.getAllByTitle('Remove camera');
+        fireEvent.click(deleteButtons[0]);
 
         await waitFor(() => {
             expect(global.confirm).toHaveBeenCalledWith('Please confirm removal of Camera 1');
@@ -308,19 +313,26 @@ describe('CameraManager Component', () => {
         });
     });
 
-    test('buttonDisabledWhenNoCameraSelected', async () => {
+    test('cameraSelection', async () => {
         renderCameraManager();
         
         const dropdown = screen.getByTestId('station-dropdown');
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Camera 1 (YOLOv8)')).toBeInTheDocument();
+            expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        const deleteButton = screen.getByText('Delete Camera');
-        expect(deleteButton).toBeDisabled();
+        // Initially no camera should be selected
+        expect(screen.queryByText('Currently Selected Camera')).not.toBeInTheDocument();
         
+        // Click on a camera to select it
+        const camera1 = screen.getByText('Camera 1');
+        fireEvent.click(camera1);
+        
+        await waitFor(() => {
+            expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
+        });
     });
 
     test('handleCameraFetchError', async () => {
@@ -330,6 +342,10 @@ describe('CameraManager Component', () => {
                     ok: false,
                 });
             }
+            return Promise.resolve({
+                ok: true,
+                json: () => Promise.resolve([]),
+            });
         });
 
         renderCameraManager();
@@ -338,7 +354,7 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('No cameras found for this station')).toBeInTheDocument();
+            expect(screen.getByText('No cameras available for this station')).toBeInTheDocument();
         });
     });
 
@@ -364,7 +380,7 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Add Camera')).not.toBeDisabled();
+            expect(screen.getByText('Add Camera')).toBeInTheDocument();
         });
 
         const addButton = screen.getByText('Add Camera');
@@ -397,14 +413,11 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Camera 1 (YOLOv8)')).toBeInTheDocument();
+            expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        const cameraSelect = screen.getByDisplayValue('-- Select Camera to Delete --');
-        fireEvent.change(cameraSelect, { target: { value: '1' } });
-
-        const deleteButton = screen.getByText('Delete Camera');
-        fireEvent.click(deleteButton);
+        const deleteButtons = screen.getAllByTitle('Remove camera');
+        fireEvent.click(deleteButtons[0]);
 
         await waitFor(() => {
             expect(global.alert).toHaveBeenCalledWith('Failed to delete camera: Server error');
@@ -418,16 +431,22 @@ describe('CameraManager Component', () => {
         fireEvent.change(dropdown, { target: { value: '1' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Camera 1 (YOLOv8)')).toBeInTheDocument();
+            expect(screen.getByText('Camera 1')).toBeInTheDocument();
         });
 
-        const cameraSelect = screen.getByDisplayValue('-- Select Camera to Delete --');
-        fireEvent.change(cameraSelect, { target: { value: '1' } });
+        // Select a camera
+        const camera1 = screen.getByText('Camera 1');
+        fireEvent.click(camera1);
 
+        await waitFor(() => {
+            expect(screen.getByText('Currently Selected Camera')).toBeInTheDocument();
+        });
+
+        // Change station
         fireEvent.change(dropdown, { target: { value: '2' } });
 
         await waitFor(() => {
-            expect(screen.getByText('Delete Camera')).toBeDisabled();
+            expect(screen.queryByText('Currently Selected Camera')).not.toBeInTheDocument();
         });
     });
 });

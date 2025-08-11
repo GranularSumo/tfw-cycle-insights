@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from ...camera_calibrator import yolo_camera_calibrator as calibration
+from python_applications.camera_calibrator import yolo_camera_calibrator as calibration
 
 
 class DummyResult:
@@ -34,11 +34,12 @@ def test_calibrate_perfect_counts():
     ref_counts = [1, 2, 3]
     images = [make_image(r) for r in ref_counts]
 
-    best_combo, mean_err, std_err = calibration.calibrate(images, ref_counts)
+    best_combo, mean_err, std_err, best_predictions = calibration.calibrate(images, ref_counts)
 
     assert mean_err == 0
     assert std_err == 0
     assert best_combo == (0.5, 0.85, 640)
+    assert best_predictions == ref_counts
 
 def test_calibrate_minimizes_error(monkeypatch):
     monkeypatch.setattr(calibration, 'IOU', [0.85])
@@ -54,7 +55,7 @@ def test_calibrate_minimizes_error(monkeypatch):
     ref_counts = [2, 2]
     images = [make_image(r) for r in ref_counts]
 
-    best_combo, mean_err, std_err = calibration.calibrate(images, ref_counts)
+    best_combo, mean_err, std_err, best_predictions = calibration.calibrate(images, ref_counts)
 
     assert best_combo[0] == 0.5
     assert mean_err == 0
@@ -71,7 +72,7 @@ def image_file(ref_count):
 
 def test_calibrate_endpoint_success(monkeypatch):
     def fake_calibrate(images, refs):
-        return (0.5, 0.85, 640), 0.0, 0.0
+        return (0.5, 0.85, 640), 0.0, 0.0, [2, 3]
     monkeypatch.setattr(calibration, 'calibrate', fake_calibrate)
 
     files = [image_file(2), image_file(3)]
