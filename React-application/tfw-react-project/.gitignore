@@ -23,5 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Code coverage reports
-coverage/
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

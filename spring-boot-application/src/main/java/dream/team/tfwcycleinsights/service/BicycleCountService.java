@@ -30,7 +30,8 @@ public class BicycleCountService {
     private final List<Integer> counts = new ArrayList<>();
     private final OverflowRepository overflowRepository;
     private final Map<Integer, Boolean> lastState = new ConcurrentHashMap<>();
-    private final Map<Integer, Sinks.Many<String>> stationSinks = new ConcurrentHashMap<>();
+    final Map<Integer, Sinks.Many<String>> stationSinks =
+            new ConcurrentHashMap<>();
 
     public void save(int count) {
         counts.add(count);
@@ -84,12 +85,15 @@ public class BicycleCountService {
 
     public Map<String, Object> processBicycleCount(BicycleCount payload) {
         Integer prevCount =
-                bicycleCountRepository.findLatestCountByCameraId(payload.getCameraId());
+                bicycleCountRepository.findLatestCountByCameraId(
+                        payload.getCameraId());
         bicycleCountRepository.insertCount(payload.getCameraId(),
                 payload.getCount(), String.valueOf(payload.getTimestamp()));
-        int delta = (prevCount != null) ? payload.getCount() - prevCount : payload.getCount();
+        int delta = (prevCount != null) ? payload.getCount() - prevCount :
+                payload.getCount();
 
-        Integer stationId = stationRepository.getStationIdByCameraId(payload.getCameraId());
+        Integer stationId =
+                stationRepository.getStationIdByCameraId(payload.getCameraId());
 
         Map<String, Object> result = new HashMap<>();
         result.put("stationId", stationId);
