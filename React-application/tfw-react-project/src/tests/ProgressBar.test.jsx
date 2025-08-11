@@ -49,7 +49,7 @@ describe("ProgressBar", () => {
       vi.advanceTimersByTime(totalEstimatedTime * 0.3);
     });
     expect(
-      screen.getByText(/Optimizing detection settings.../i),
+      screen.getByText(/Adjusting confidence thresholds.../i),
     ).toBeInTheDocument();
   });
 
