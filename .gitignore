@@ -43,9 +43,30 @@ out/
 **/.env
 **/env
 **/test_db.db
+.coverage
+coverage.xml
+.pytest_cache/
+**/reports/
+**/*-report.xml
+**/*-report.txt
+
+*.pyc
+*.pyo
+.mypy_cache/
+
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+**/eslint-report.xml
+
+
 
 node_modules
 **/yolov8x.pt
+**/yolo11x.pt
 rf-detr-base.pth
 rf-detr-large.pth
 
