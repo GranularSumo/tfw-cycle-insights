@@ -399,10 +399,6 @@ staging_deploy:
     - if: '$FORCE_STAGING == "true"'
       when: on_success
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
       when: on_success
     - when: never
   retry:
