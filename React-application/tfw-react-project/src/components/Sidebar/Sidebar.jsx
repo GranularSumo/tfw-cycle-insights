@@ -17,7 +17,7 @@ export default function Sidebar() {
 
       <div className={styles.separator} />
       <div className="separator"></div>
-
+      &nbsp;
       <div id={styles.topNav}>
         <NavLink
           to="/"
@@ -45,40 +45,21 @@ export default function Sidebar() {
         >
           Reports
         </NavLink>
-      </div>
 
-      <div id={styles.bottomNav}>
         <NavLink
-          to="/upload"
+          to="/admin"
           className={({ isActive }) =>
             isActive ? styles.activeView : undefined
           }
         >
-          Upload
+          Admin
         </NavLink>
-
-        <NavLink
-          to="/help"
-          className={({ isActive }) =>
-            isActive ? styles.activeView : undefined
-          }
-        >
-          Help
-        </NavLink>
-
-        <NavLink
-          to="/logout"
-          className={({ isActive }) =>
-            isActive ? styles.activeView : undefined
-          }
-        >
-          Logout
-        </NavLink>
+        &nbsp;
       </div>
 
       <div className={styles.separator} />
 
-      <div className={styles.branding}>46% Good Software</div>
+      <div className={styles.branding}>Bicycle Capacity Tracking</div>
     </div>
   );
 }
