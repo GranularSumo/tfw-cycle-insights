@@ -33,6 +33,7 @@ export default function StationsOverCapacityDonut() {
         es.onmessage = (e) => {
             try {
                 const { delta, stationId } = JSON.parse(e.data);
+                console.log(delta);
                 setOverCapacityCount((prevCount) => {
                     const station = stations.find((s) => s.id === stationId);
                     if (!station) return prevCount;
