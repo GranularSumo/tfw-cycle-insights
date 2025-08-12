@@ -274,7 +274,7 @@ docker-build-spring:
   rules:
     - if: '$FORCE_BUILD == "true"'
       when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
     - when: never
 
@@ -290,12 +290,6 @@ docker-build-python:
       optional: true
     - job: python-test
       optional: true
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      when: on_success
-    - when: never
 
 
 docker-build-react:
@@ -309,12 +303,6 @@ docker-build-react:
       optional: true
     - job: react-test
       optional: true
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      when: on_success
-    - when: never
 
 
 docker-build-calibrator:
@@ -328,12 +316,6 @@ docker-build-calibrator:
       optional: true
     - job: python-test
       optional: true
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      when: on_success
-    - when: never
 
 
 
