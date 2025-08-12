@@ -7,7 +7,7 @@ export default function DashboardLayout({ children }) {
     <div className="dashboard-layout">
       <Sidebar />
       <div className="main-content">
-          <BreadCrumbs></BreadCrumbs>
+        <BreadCrumbs></BreadCrumbs>
         <main>{children}</main>
       </div>
     </div>

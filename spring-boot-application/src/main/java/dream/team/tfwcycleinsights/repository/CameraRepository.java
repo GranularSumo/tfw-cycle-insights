@@ -13,8 +13,8 @@ public class CameraRepository {
 
     private final JdbcTemplate jdbc;
     public void addCamera(Camera camera) {
-        String cameraSql = "INSERT INTO camera (preferred_model) VALUES (?)";
-        jdbc.update(cameraSql, camera.getPreferredModel());
+        String cameraSql = "INSERT INTO camera (name, conf, iou, imgsz) VALUES (?,?,?,?)";
+        jdbc.update(cameraSql, camera.getName(), 0.5, 0.8, 640);
 
         Integer generatedCameraId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
 
@@ -33,7 +33,8 @@ public class CameraRepository {
 
     public List<Camera> findCamerasByStationId(int stationId) {
         String sql = """
-            SELECT c.id, c.preferred_model, sc.station_id
+            SELECT c.id, c.name, sc.station_id, c.calibrated,
+                   c.calibration_accuracy, c.calibration_message, c.calibrated_at
             FROM camera c
             JOIN station_cameras sc ON c.id = sc.camera_id
             WHERE sc.station_id = ?
@@ -43,8 +44,13 @@ public class CameraRepository {
         return jdbc.query(sql, (rs, rowNum) -> {
             Camera camera = new Camera();
             camera.setId(rs.getInt("id"));
-            camera.setPreferredModel(rs.getString("preferred_model"));
+            camera.setName(rs.getString("name"));
             camera.setStationId(rs.getInt("station_id"));
+            camera.setCalibrated(rs.getBoolean("calibrated"));
+            camera.setCalibrationAccuracy(rs.getBigDecimal("calibration_accuracy"));
+            camera.setCalibrationMessage(rs.getString("calibration_message"));
+            camera.setCalibratedAt(rs.getTimestamp("calibrated_at") != null ?
+                rs.getTimestamp("calibrated_at").toLocalDateTime() : null);
             return camera;
         }, stationId);
     }

@@ -1,10 +1,10 @@
-import {describe, it, expect, vi, afterEach} from 'vitest';
-import {render, screen} from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import HistoricalUsageChartToggle from '../components/HistoricalChartView/HistoricalUsageChartToggle.jsx';
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import HistoricalUsageChartToggle from "../components/HistoricalChartView/HistoricalUsageChartToggle.jsx";
 
-vi.mock('react-router', () => ({
-    useParams: () => ({id: '42'}),
+vi.mock("react-router", () => ({
+  useParams: () => ({ id: "42" }),
 }));
 
 vi.mock('react-datepicker', () => ({
@@ -28,8 +28,8 @@ vi.mock('echarts-for-react', () => ({
 const mockFetch = (json = {}) =>
     vi.spyOn(global, 'fetch').mockResolvedValue({ok: true, json: async () => json});
 
-describe('<HistoricalUsageChartToggle>', () => {
-    const user = userEvent.setup();
+describe("<HistoricalUsageChartToggle>", () => {
+  const user = userEvent.setup();
 
     afterEach(() => {
         vi.restoreAllMocks();
@@ -58,7 +58,7 @@ describe('<HistoricalUsageChartToggle>', () => {
         // Use the preset to avoid typing into <input type="date">
         await user.click(screen.getByRole('button', {name: /last 7 days/i}));
 
-        await user.click(screen.getByRole('button', {name: /apply/i}));
+    await user.click(screen.getByRole("button", { name: /apply/i }));
 
         expect(await screen.findByTestId('echart')).toBeInTheDocument();
     });

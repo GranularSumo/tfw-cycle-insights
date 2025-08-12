@@ -266,12 +266,15 @@ docker-build-spring:
     CONTEXT_DIR:     $SPRING_APP_DIR
     DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
     IMAGE_NAME:      spring
+  needs:
+    - job: java-lint
+      optional: true
+    - job: java-test
+      optional: true
   rules:
     - if: '$FORCE_BUILD == "true"'
       when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
     - when: never
 
@@ -282,14 +285,11 @@ docker-build-python:
     CONTEXT_DIR:     python_applications
     DOCKERFILE_PATH: python_applications/Dockerfile.yolo
     IMAGE_NAME:      yolo
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - python_applications/**/*
-      when: on_success
-    - when: never
+  needs:
+    - job: python-lint
+      optional: true
+    - job: python-test
+      optional: true
 
 
 docker-build-react:
@@ -298,54 +298,26 @@ docker-build-react:
     CONTEXT_DIR:     $REACT_APP_DIR
     DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
     IMAGE_NAME:      react
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - React-application/tfw-react-project/**/*
-      when: on_success
-    - when: never
-
-
-freeze-staging-images:
-  stage: build
-  image:
-    name: quay.io/skopeo/stable:latest
-    entrypoint: [""]
   needs:
-    - job: docker-build-react
+    - job: react-lint
       optional: true
-    - job: docker-build-python
+    - job: react-test
       optional: true
-    - job: docker-build-spring
-      optional: true
-  script: |
-    set -e
-    CREDS="${CI_REGISTRY_USER}:${CI_REGISTRY_PASSWORD}"
 
-    backfill() {
-      local name="$1"
-      local repo="docker://${CI_REGISTRY_IMAGE}/${name}"
-      if skopeo inspect --creds "$CREDS" "${repo}:${CI_PIPELINE_IID}" >/dev/null 2>&1; then
-        echo "${name}:${CI_PIPELINE_IID} already exists"
-        return
-      fi
-      echo "Backfilling ${name}:${CI_PIPELINE_IID} from ${name}:staging-latest"
-      skopeo copy --all \
-        --src-creds "$CREDS" --dest-creds "$CREDS" \
-        "${repo}:staging-latest" "${repo}:${CI_PIPELINE_IID}"
-    }
 
-    for img in spring yolo react; do
-      backfill "$img"
-    done
-  rules:
-    - if: '$FORCE_STAGING == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success
-    - when: never
+docker-build-calibrator:
+  <<: *build-via-kaniko
+  variables:
+    CONTEXT_DIR:     python_applications
+    DOCKERFILE_PATH: python_applications/Dockerfile.camera.calibrator
+    IMAGE_NAME:      calibrator
+  needs:
+    - job: python-lint
+      optional: true
+    - job: python-test
+      optional: true
+
+
 
 
 
@@ -365,6 +337,7 @@ freeze-staging-images:
     TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${STAGING_IMAGE_TAG}"
     TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${STAGING_IMAGE_TAG}"
     TF_VAR_react_image:  "$CI_REGISTRY_IMAGE/react:${STAGING_IMAGE_TAG}"
+    TF_VAR_calibrator_image: "$CI_REGISTRY_IMAGE/calibrator:${STAGING_IMAGE_TAG}"
     TF_VAR_registry_url: "$CI_REGISTRY"
     TF_VAR_deploy_user: "$CI_DEPLOY_USER"
     TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
@@ -392,12 +365,10 @@ staging_deploy:
   stage: deploy-staging
   <<: *staging_tf_common
   needs:
-    - job: docker-build-react
-      optional: true
-    - job: docker-build-python
-      optional: true
-    - job: docker-build-spring
-      optional: true
+    - docker-build-react
+    - docker-build-python
+    - docker-build-spring
+    - docker-build-calibrator
   script:
     - terraform -chdir="$TERRAFORM_WORKING_DIR" plan -out=plan.tfplan -lock-timeout=5m
     - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve -lock-timeout=5m plan.tfplan
@@ -410,10 +381,6 @@ staging_deploy:
     - if: '$FORCE_STAGING == "true"'
       when: on_success
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
       when: on_success
     - when: never
   retry:

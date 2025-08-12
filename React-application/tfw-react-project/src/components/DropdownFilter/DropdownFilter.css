@@ -57,8 +57,8 @@
   padding: 0;
   margin: 5px 0 0 0;
   overflow-y: auto;
-  max-height: 250px;
-  z-index: 1000;
+  z-index: 100;
+  max-height: 35vh;
 }
 
 .dropdown-menu li {
