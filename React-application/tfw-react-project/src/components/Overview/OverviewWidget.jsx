@@ -110,7 +110,7 @@ export default function OverviewWidget() {
           name: "Spaces",
           type: "pie",
           center: ["50%", "50%"],
-          radius: ["45%", "65%"],
+          radius: ["45%", "67%"],
           avoidLabelOverlap: false,
           label: {
             show: true,
@@ -121,14 +121,14 @@ export default function OverviewWidget() {
           },
           labelLine: {
             show: true,
-            length: 15,  // longer lines
+            length: 15,
             length2: 15,
           },
           data: [
             { value: occupiedCount, name: "Occupied" },
             { value: availableSpaces, name: "Available" },
           ],
-          color: ["#ff9800", "#4caf50"],
+          color: ["#ff0000", "#4caf50"],
         },
       ],
     });

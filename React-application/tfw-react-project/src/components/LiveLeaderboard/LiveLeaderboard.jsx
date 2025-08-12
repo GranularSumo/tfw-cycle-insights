@@ -84,7 +84,11 @@ const LiveLeaderboard = () => {
           data: data.map((s) => Math.round(s.usageRate * 100)),
           type: "bar",
           itemStyle: {
-            color: (params) => (params.value > 100 ? "#ff0000" : "#ff9800"),
+            color: (params) => {
+              if (params.value > 100) return "#ff0000";
+              if (params.value >= 75) return "#ff9800";
+              return "#ffeb3b";
+            },
           },
           barWidth: "30%",
         },

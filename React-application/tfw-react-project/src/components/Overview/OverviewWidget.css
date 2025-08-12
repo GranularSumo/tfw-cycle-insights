@@ -3,16 +3,9 @@ h2 {
   color: #222766;
   margin-bottom: 1.5rem;
 }
-.overview-widget {
-  /*display: flex;*/
-  /*align-items: center;*/
-  /*justify-content: space-between;*/
-  /*gap: 2rem;*/
-  /*padding: 1rem;*/
-}
 
 .chart-container {
-  width: 420px;   /* wider to allow outside labels */
+  width: 420px;
   height: 350px;
   box-sizing: border-box;
   padding: 10px;
