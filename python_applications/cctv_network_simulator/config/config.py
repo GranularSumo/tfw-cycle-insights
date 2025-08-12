@@ -18,7 +18,7 @@ class Config:
     # ======================================================================
 
     # Sets the FPS for the simulated cameras.
-    CCTV_FPS = 0.5
+    CCTV_FPS = 1
 
     # Sets the overall length of the simulation cycle.
     TICKS_PER_CYCLE = 300
@@ -33,7 +33,7 @@ class Config:
 
     # Sets the maximum number of ticks a frame can be held for.
     # (a bike is parked.)
-    MAX_PARKED_TIME = 10
+    MAX_PARKED_TIME = 2
 
     # The probability of flipping the frame direction per tick.
     # (e.g. 5% chance bikes will start leaving.)
@@ -60,11 +60,11 @@ class Config:
     # ======================================================================
 
     # The chance that a frame is dropped instead of sent.
-    FRAME_DROP_PROBABILITY = 0.05
+    FRAME_DROP_PROBABILITY = 0.01
 
     # The probability of corrupted data being sent that will
     # receive a bad request error.
-    BAD_REQUEST_PROBABILITY = 0.05
+    BAD_REQUEST_PROBABILITY = 0.01
 
     # Sets the base range for network latency.
     BASE_REQUEST_LATENCY_RANGE = (0.0, 0.02)
@@ -74,7 +74,7 @@ class Config:
     LATENCY_MULTIPLIER_RANGE = (1, 10)
 
     # The max time in seconds to wait for a network request.
-    REQUEST_MAX_TIMEOUT = 10
+    REQUEST_MAX_TIMEOUT = 60
 
 
     # ======================================================================
@@ -82,7 +82,7 @@ class Config:
     # ======================================================================
 
     # The probability that the camera will malfunction on this tick.
-    CAMERA_MALFUNCTION_PROBABILITY = 0.01
+    CAMERA_MALFUNCTION_PROBABILITY = 0.001
 
     # The probability that a multi-camera outage will happen
     # on this tick.
@@ -93,9 +93,9 @@ class Config:
 
     # Sets the minimum number of ticks that a camera is down for
     # before it has the chance to recover.
-    MIN_MALFUNCTION_TICKS = 10
+    MIN_MALFUNCTION_TICKS = 60
 
     # Sets the maximum number of ticks that a camera is down for
     # before it has the chance to recover.
-    MAX_MALFUNCTION_TICKS = 60
+    MAX_MALFUNCTION_TICKS = 120
 
