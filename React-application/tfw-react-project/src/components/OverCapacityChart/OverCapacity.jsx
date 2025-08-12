@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from "react";
 import ReactECharts from "echarts-for-react";
 import { StationsContext } from "../../contexts/StationsContext.js";
+import "./OverCapacity.css"
 
 export default function StationsOverCapacityDonut() {
     const { stations } = useContext(StationsContext);
@@ -81,8 +82,8 @@ export default function StationsOverCapacityDonut() {
         series: [
             {
                 type: "pie",
-                center: ["50%", "50%"],
-                radius: ["41%", "61%"],
+                center: ["50%", "58%"],
+                radius: ["48%", "72%"],
                 avoidLabelOverlap: false,
                 label: {
                     show: true,
@@ -104,8 +105,8 @@ export default function StationsOverCapacityDonut() {
     };
 
     return (
-        <div style={{ width: "350px", height: "350px" }}>
-            <ReactECharts option={option} style={{ height: "100%", width: "100%" }} />
+        <div className="donut-chart-container">
+            <ReactECharts option={option} />
         </div>
     );
 }
