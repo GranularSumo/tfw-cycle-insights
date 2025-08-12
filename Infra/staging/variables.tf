@@ -45,6 +45,11 @@ variable "python_image" {
   type        = string
 }
 
+variable "calibrator_image" {
+  description = "Camera Calibrator Docker image"
+  type        = string
+}
+
 variable "registry_url" {
   description = "Docker registry URL"
   type        = string

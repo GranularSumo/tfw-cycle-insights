@@ -28,7 +28,13 @@ export default defineConfig([
       },
     },
     rules: {
-      "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
+      "no-unused-vars": [
+        "error",
+        {
+          varsIgnorePattern: "^[A-Z_]|^[a-z]+$",
+        },
+      ],
+      "react/react-in-jsx-scope": "off",
     },
   },
   eslintConfigPrettier,

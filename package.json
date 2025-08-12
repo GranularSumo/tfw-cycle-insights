@@ -5,22 +5,27 @@
   "scripts": {
     "dev:BACKEND": "cd spring-boot-application && ./gradlew bootRun",
     "dev:FRONTEND": "cd React-application/tfw-react-project && npm run dev",
-    "dev:YOLO": "uvicorn imageUploadDetection:app --reload --port 8000 --app-dir python_applications/models",
-    "dev:RF-DETR": "uvicorn rf_detr:app --reload --port 8001 --app-dir python_applications/models",
-    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO,RF-DETR -c magenta,cyan,yellow,blue npm:dev:BACKEND npm:dev:FRONTEND npm:dev:YOLO npm:dev:RF-DETR",
-    "prepare": "husky"
+    "dev:YOLO": "uvicorn yolo:app --reload --port 8000 --app-dir python_applications/model",
+    "dev:YOLO_CALIBRATOR": "uvicorn yolo_camera_calibrator:app --reload --port 8001 --app-dir python_applications/camera_calibrator",
+    "dev": "concurrently -k -n BACKEND,FRONTEND,YOLO,YOLO_CALIBRATOR -c magenta,cyan,yellow,blue npm:dev:BACKEND npm:dev:FRONTEND npm:dev:YOLO npm:dev:YOLO_CALIBRATOR"
   },
   "repository": {
     "type": "git",
     "url": "git@git.cardiff.ac.uk:c24023996/tfw-transport-information.git"
   },
   "devDependencies": {
-    "concurrently": "^9.2.0"
+    "concurrently": "^9.2.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react": "^7.37.5",
+    "motion": "^12.23.12",
+    "prettier": "3.6.2"
   },
   "dependencies": {
+    "compressorjs": "^1.2.1",
     "date-fns": "^4.1.0",
     "file-saver": "^2.0.5",
     "papaparse": "^5.5.3",
-    "prop-types": "^15.8.1"
+    "prop-types": "^15.8.1",
+    "react-icons": "^5.5.0"
   }
 }

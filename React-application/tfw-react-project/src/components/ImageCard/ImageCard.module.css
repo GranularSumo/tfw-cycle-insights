@@ -1,0 +1,88 @@
+.imageCard {
+  background: #ffffff;
+  border: 1px solid #d2d2d2;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    1px 1px 1px 0 rgba(0, 0, 0, 0.05),
+    3px 3px 3px 0 rgba(0, 0, 0, 0.025);
+}
+
+.imagePreview {
+  position: relative;
+  height: 140px;
+  overflow: hidden;
+  padding: 20px 20px 0 20px;
+}
+
+.imagePreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.removeButton {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 8px;
+  min-width: 36px;
+  min-height: 34px;
+  background: linear-gradient(145deg, #f87171, #af3333);
+  color: #fff;
+  border: 2px solid white;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /*box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);*/
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.removeButton:hover {
+  background: linear-gradient(145deg, #ef4444, #ad1f1f);
+  /*box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.5);*/
+}
+
+.imageDetails {
+  padding: 16px;
+}
+
+.imageName {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin: 0 0 12px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.referenceInputContainer label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.referenceInput {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.referenceInput:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}

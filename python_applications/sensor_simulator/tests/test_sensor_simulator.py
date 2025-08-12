@@ -109,14 +109,14 @@ def test_post_event_toggle(patched_session):
         assert new_state != initial_state, "Sensor state should have flipped"
         print("test_post_event_toggle passed")
 
-"""
-Run all above test methods
-Has to be done this was as main in sensor_simulation triggers and infinite loop
-"""
-if __name__ == "__main__":
-    test_fetch_station_ids()
-    test_fetch_sensors()
-    test_simulator_init()
-    test_post_event_toggle()
-    test_wait_for_api_timeout()
-    print("All tests passed!")
+# """
+# Run all above test methods
+# Has to be done this was as main in sensor_simulation triggers and infinite loop
+# """
+# if __name__ == "__main__":
+#     test_fetch_station_ids()
+#     test_fetch_sensors()
+#     test_simulator_init()
+#     test_post_event_toggle()
+#     test_wait_for_api_timeout()
+#     print("All tests passed!")

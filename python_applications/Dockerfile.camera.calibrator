@@ -1,0 +1,24 @@
+FROM python:3.12-slim
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+ && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements and install dependencies
+COPY requirements.txt .
+RUN pip install --upgrade pip \
+ && pip install --no-cache-dir -r requirements.txt
+
+# Copy your application code
+COPY ./camera_calibrator/yolo_camera_calibrator.py ./yolo_camera_calibrator.py
+
+# Pre-download the YOLO model
+RUN python -c "from ultralytics import YOLO; YOLO('yolo11x.pt')"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+EXPOSE 8001
+CMD ["uvicorn", "yolo_camera_calibrator:app", "--host", "0.0.0.0", "--port", "8001"]

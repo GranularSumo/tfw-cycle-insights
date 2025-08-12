@@ -1,3 +1,13 @@
+DROP TABLE IF EXISTS bicycle_count_update;
+DROP TABLE IF EXISTS station_sensors;
+DROP TABLE IF EXISTS station_cameras;
+DROP TABLE IF EXISTS camera;
+DROP TABLE IF EXISTS sensor_update_event;
+DROP TABLE IF EXISTS sensor;
+DROP TABLE IF EXISTS station;
+DROP TABLE IF EXISTS local_authority;
+DROP TABLE IF EXISTS station_overflow;
+
 CREATE TABLE station
 (
     id                 BIGINT PRIMARY KEY,
@@ -16,8 +26,11 @@ CREATE TABLE sensor
 CREATE TABLE camera
 (
     id              BIGINT PRIMARY KEY,
-    type            VARCHAR(50),
-    preferred_model VARCHAR(20)
+    name            VARCHAR(50),
+    conf DECIMAL(3, 2),
+    iou DECIMAL(3, 2),
+    imgsz INT,
+    calibrated BOOL
 
 );
 

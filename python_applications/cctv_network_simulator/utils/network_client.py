@@ -1,6 +1,6 @@
 import requests
 import json
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
 
 class NetworkClient:
@@ -17,7 +17,7 @@ class NetworkClient:
         try:
             response = requests.get(self.stations_url)
             response.raise_for_status()
-            return json.loads(response.content)
+            return cast(list[dict[str, Any]], json.loads(response.content))
         except Exception as e:
             print(f"Error fetching stations: {e}")
             return []
@@ -28,7 +28,7 @@ class NetworkClient:
         try:
             response = requests.post(self.upload_url, files=files, data=data, timeout=self.max_timeout)
             response.raise_for_status()
-            return json.loads(response.content)
+            return cast(dict[Any, Any], json.loads(response.content))
         except Exception as e:
             print(f"Error sending image: {e}")
             return None
@@ -39,7 +39,7 @@ class NetworkClient:
         try:
             response = requests.post(self.upload_url, data="bad data", timeout=self.max_timeout)
             response.raise_for_status()
-            return response.json()
+            return cast(dict[Any, Any], response.json())
 
         except Exception as e:
             print(f"Simulated Error from bad request: {e}\n")

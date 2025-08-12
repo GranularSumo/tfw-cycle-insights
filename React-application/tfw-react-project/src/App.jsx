@@ -10,7 +10,7 @@ import DashboardLayout from './layouts/DashboardLayout.jsx';
 import Overview from './pages/Overview/Overview.jsx';
 import Reports from './pages/Reports/reports.jsx';
 import Stations from "./pages/Stations/Stations.jsx";
-import './styles/App.css';
+import "./styles/App.css";
 
 function App() {
   return (
