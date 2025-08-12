@@ -1,4 +1,5 @@
 import time
+from typing import Callable
 
 class Scheduler:
     """Handles time in the simulator, updates all the components that
@@ -8,7 +9,7 @@ class Scheduler:
         self.lifecycle = ticks_per_cycle - 1
         self.seconds_per_tick = seconds_per_tick
         self.current_tick = 0
-        self.subscribers = []
+        self.subscribers : list[Callable] = []
 
     def subscribe(self, function_callback):
         """Adds the function_callback to the schedulers list of functions

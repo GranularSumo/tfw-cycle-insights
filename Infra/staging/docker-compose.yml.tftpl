@@ -33,6 +33,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: "comsc"
       SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/tfw_cycles"
       FASTAPI_URL: "http://yolo:8000/detect"
+      FASTAPI_CALIBRATION_URL: "http://calibrator:8001/calibrate"
     restart: unless-stopped
 
   frontend:
@@ -55,3 +56,18 @@ services:
     volumes:
       - ./yolo_config_dir:/yolo_config_dir
     restart: unless-stopped
+
+  calibrator:
+    image: ${calibrator_image}
+    ports:
+      - "8001:8001"
+    depends_on:
+      - backend
+    environment:
+      - BACKEND_HOST=backend
+      - YOLO_CONFIG_DIR=/yolo_config_dir
+    volumes:
+      - ./yolo_config_dir:/yolo_config_dir
+    restart: unless-stopped
+
+

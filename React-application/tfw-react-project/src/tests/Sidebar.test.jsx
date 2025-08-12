@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
 import Sidebar from "../components/Sidebar/Sidebar";
 import { describe, it, expect } from "vitest";
+import styles from "../components/Sidebar/Sidebar.module.css";
 
 describe("<Sidebar />", () => {
   const linkTexts = [
@@ -40,10 +41,10 @@ describe("<Sidebar />", () => {
       </MemoryRouter>,
     );
     const stationsLink = screen.getByText("Stations");
-    expect(stationsLink).toHaveClass("active-view");
+    expect(stationsLink).toHaveClass(styles.activeView);
 
     const overviewLink = screen.getByText("Overview");
-    expect(overviewLink).not.toHaveClass("active-view");
+    expect(overviewLink).not.toHaveClass(styles.activeView);
   });
 
   it("updates active class when user clicks a link", async () => {
@@ -55,6 +56,6 @@ describe("<Sidebar />", () => {
     const helpLink = screen.getByText("Help");
     await userEvent.click(helpLink);
 
-    expect(helpLink).toHaveClass("active-view");
+    expect(helpLink).toHaveClass(styles.activeView);
   });
 });

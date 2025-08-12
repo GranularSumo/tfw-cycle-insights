@@ -61,6 +61,14 @@ resource "openstack_compute_secgroup_v2" "security_group" {
     cidr        = "0.0.0.0/0"
   }
 
+  # camera calibrator service
+  rule {
+    from_port   = 8001
+    to_port     = 8001
+    ip_protocol = "tcp"
+    cidr        = "0.0.0.0/0"
+  }
+
   # mariadb
   rule {
     from_port   = 3306
@@ -72,9 +80,10 @@ resource "openstack_compute_secgroup_v2" "security_group" {
 
 locals {
   docker_compose_content = templatefile("${path.module}/docker-compose.yml.tftpl", {
-    spring_image = var.spring_image
-    react_image  = var.react_image
-    python_image = var.python_image
+    spring_image     = var.spring_image
+    react_image      = var.react_image
+    python_image     = var.python_image
+    calibrator_image = var.calibrator_image
   })
 }
 
@@ -112,11 +121,12 @@ data "cloudinit_config" "staging_config" {
     content_type = "text/x-shellscript"
     content = templatefile("${path.module}/setup.sh.tftpl", {
       registry_url      = var.registry_url
-      deploy_user     = var.deploy_user
-      deploy_password = var.deploy_password
+      deploy_user       = var.deploy_user
+      deploy_password   = var.deploy_password
       spring_image      = var.spring_image
       react_image       = var.react_image
       python_image      = var.python_image
+      calibrator_image  = var.calibrator_image
     })
   }
 }
@@ -152,9 +162,10 @@ output "public_ip" {
 output "service_urls" {
   description = "urls for accessing services"
   value = {
-    frontend = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:80"
-    backend  = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8080"
-    yolo     = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8000"
+    frontend    = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:80"
+    backend     = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8080"
+    yolo        = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8000"
+    calibrator  = "http://${data.openstack_networking_floatingip_v2.assign_ip.address}:8001"
   }
 }
 

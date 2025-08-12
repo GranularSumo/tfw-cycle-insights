@@ -1,0 +1,76 @@
+#sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 15vw;
+  background-color: #8a8a8a;
+  position: fixed;
+}
+
+#mainBranding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 1em 1.5em;
+}
+
+#mainBranding img {
+  width: 6em;
+  height: 6em;
+}
+
+#mainBranding h1 {
+  font-size: 1.25em;
+}
+
+.separator {
+  margin: 0 auto;
+  height: 2px;
+  width: 75%;
+  background-color: #ffffff35;
+}
+
+#bottomNav {
+  padding: 0 2em;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#topNav {
+  font-size: 1.25em;
+  font-weight: 500;
+  padding: 0 2em;
+  display: flex;
+  flex-direction: column;
+  color: white;
+}
+
+#topNav a {
+  color: white;
+  text-decoration: none;
+}
+
+#topNav a:hover {
+  cursor: pointer;
+  color: white;
+}
+
+#bottomNav a:hover {
+  cursor: pointer;
+  color: white;
+}
+
+#bottomNav a {
+  color: white;
+}
+
+.branding {
+  padding: 1em;
+  text-align: center;
+}
+
+.activeView {
+  background-color: #00000060;
+  color: white;
+}

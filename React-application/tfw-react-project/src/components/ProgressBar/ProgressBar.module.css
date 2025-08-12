@@ -1,0 +1,95 @@
+.progressContainer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  /*max-width: 100%;*/
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.progressInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.stepText {
+  font-weight: 700;
+  color: #2d3748;
+  font-size: 1.25em;
+}
+
+.timeText {
+  color: #718096;
+  font-size: 1em;
+  font-weight: 500;
+}
+
+.progressBarWrapper {
+  position: relative;
+  background-color: #f7fafc;
+  border-radius: 8px;
+  height: 15px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  box-shadow: inset 1px 1px 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.progressBar {
+  height: 100%;
+  background: linear-gradient(90deg, #4299e1, #3182ce);
+  border-radius: 8px;
+  transition: width 0.5s ease-out;
+  position: relative;
+  box-shadow:
+    inset -2px -2px 2px 2px rgba(13, 103, 184, 0.42),
+    inset 2px 2px 3px 3px rgba(127, 189, 245, 0.5);
+}
+
+.progressBar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.progressText {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: #2d3748;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.processingDetails {
+  text-align: center;
+  color: #a0aec0;
+  font-size: 1em;
+  margin-top: 8px;
+}

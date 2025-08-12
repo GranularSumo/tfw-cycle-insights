@@ -63,8 +63,8 @@ class CameraControllerTests {
     void testGetCamerasByStation() throws Exception {
 
         List<Camera> cameras = Arrays.asList(
-                new Camera(1, "YOLOv8", 2),
-                new Camera(2, null, 2)
+                new Camera(1, "test1", 1, false, null, null, null),
+                new Camera(2, "test2", 2, true, null, null, null)
         );
         when(cameraService.getCamerasByStationId(2)).thenReturn(cameras);
 
@@ -73,10 +73,10 @@ class CameraControllerTests {
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].stationId").value(2))
-                .andExpect(jsonPath("$[0].preferredModel").value("YOLOv8"))
-                .andExpect(jsonPath("$[1].id").value(2))
-                .andExpect(jsonPath("$[1].preferredModel").isEmpty());
+                .andExpect(jsonPath("$[0].stationId").value(1))
+                .andExpect(jsonPath("$[0].name").value("test1"))
+                .andExpect(jsonPath("$[1].calibrated").value(true))
+                .andExpect(jsonPath("$[1].name").value("test2"));
 
         verify(cameraService).getCamerasByStationId(2);
     }

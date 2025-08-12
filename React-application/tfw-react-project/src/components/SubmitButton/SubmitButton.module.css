@@ -1,0 +1,41 @@
+.submitSection {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.submitButton {
+  padding: 12px 32px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #3b82f6;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.submitButton:hover:not(.disabled) {
+  background: #2563eb;
+}
+
+.submitButton.disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  border-top-color: #007bff;
+  will-change: transform;
+}

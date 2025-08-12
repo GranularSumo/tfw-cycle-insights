@@ -33,12 +33,13 @@ values ('Cardiff Central', 152, 1),
        ('Tenby', 8, 12),
        ('Pontarddulais', 6, 2);
 
-INSERT INTO camera (preferred_model)
-VALUES ('YOLOv8'),
-       ('Detectron2'),
-       ('RF-DETR'),
-       ('YOLOv8'),
-       ('Detectron2');
+
+INSERT INTO camera (name, conf, iou, imgsz)
+VALUES ('Camera 1',0.5, 0.95, 1600),
+       ('Another Camera', 0.5, 0.95, 1600),
+       ('Broken Camera',0.5, 0.95, 1600),
+       ('Bike Camera',0.5, 0.95, 1600),
+       ('Such a Good Camera!',0.5, 0.95, 1600);
 
 INSERT INTO sensor (station_id, name)
 VALUES
