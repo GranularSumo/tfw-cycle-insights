@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./AdminDashboard.css";
 import CameraManager from "./CameraManager";
+import ManualUpload from "./ManualUpload";
 import StationManager from "./StationManager";
 
 function AdminDashboard() {
@@ -21,6 +22,12 @@ function AdminDashboard() {
         >
           Camera Management
         </button>
+        <button
+          onClick={() => setActiveTab("detection")}
+          className={`tab-button ${activeTab === "detection" ? "active" : ""}`}
+        >
+          Manual Detection
+        </button>
       </div>
 
       <div className="tab-content">
@@ -33,6 +40,12 @@ function AdminDashboard() {
         {activeTab === "cameras" && (
           <div className="tab-panel">
             <CameraManager />
+          </div>
+        )}
+
+        {activeTab === "detection" && (
+          <div className="tab-panel">
+            <ManualUpload />
           </div>
         )}
       </div>

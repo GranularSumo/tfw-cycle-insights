@@ -10,7 +10,6 @@ describe("<Sidebar />", () => {
     "Overview",
     "Stations",
     "Reports",
-    "Upload",
     "Admin"
   ];
 

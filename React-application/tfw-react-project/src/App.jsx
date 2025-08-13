@@ -1,6 +1,5 @@
 import { Route, Routes } from 'react-router';
 import AdminDashboard from './components/Admin/AdminDashboard.jsx';
-import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
 import Sensors from './components/SensorDisplay/SensorDisplay.jsx';
 import StationListView from './components/StationListView/StationListView.jsx';
 import StationsProvider from './contexts/StationsProvider.jsx';
@@ -22,7 +21,6 @@ function App() {
             <Route path='/stations/:id' element={<Stations />} />
             <Route path="/stations/:stationId/sensors" element={<Sensors />} />
             <Route path='/reports' element={<Reports/>}></Route>
-            <Route path='/upload' element={<ImageUpload />} />
             <Route path='/admin' element={<AdminDashboard />} />
           </Routes>
         </DashboardLayout>

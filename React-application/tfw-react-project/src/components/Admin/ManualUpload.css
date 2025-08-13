@@ -1,0 +1,154 @@
+.uploaded-image-section {
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+}
+
+.uploaded-image-container {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.uploaded-image-preview {
+    flex: 1;
+}
+
+.uploaded-image {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+}
+
+.uploaded-image-name {
+    margin-top: 10px;
+    color: #6b7280;
+    font-size: 15px;
+}
+
+.uploaded-image-controls {
+    flex: 1;
+}
+
+.reference-label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+.reference-input-field {
+    width: 100%;
+    padding: 5px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    font-size: 15px;
+    margin-bottom: 15px;
+    background: white;
+}
+
+.reference-input-field:disabled {
+    background: #f3f4f6;
+    cursor: not-allowed;
+}
+
+.reference-input-field:focus {
+    outline: none;
+    border-color: #126daf;
+    box-shadow: 0 0 0 3px rgba(18, 109, 175, 0.1);
+}
+
+.reference-help-text {
+    font-size: 15px;
+    color: #6b7280;
+    margin-bottom: 15px;
+}
+
+.detection-action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.detection-action-buttons .add-button {
+    flex: 1;
+}
+
+.detection-results-panel {
+    margin-top: 20px;
+}
+
+.detected-count {
+    font-size: 20px;
+    color: #126daf;
+    font-weight: bold;
+}
+
+.accuracy-match {
+    color: #065f46;
+    font-weight: 600;
+}
+
+.accuracy-mismatch {
+    color: #991b1b;
+    font-weight: 600;
+}
+
+.processing-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.processing-modal {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.05);
+}
+
+.processing-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e5e7eb;
+    border-top: 3px solid #126daf;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.processing-text {
+    margin: 0;
+    font-weight: 500;
+    color: #1f2937;
+}
+
+.processing-subtext {
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: #6b7280;
+}
+
+.camera-selection-info {
+    color: #495057;
+    font-size: 15px;
+}
