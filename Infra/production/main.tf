@@ -259,8 +259,10 @@ data "cloudinit_config" "lb_init" {
   part {
     content_type = "text/x-shellscript"
     content = templatefile("${path.module}/init_lb.sh.tftpl", {
-      detector_ips  = openstack_compute_instance_v2.detector_instance[*].network[0].fixed_ip_v4
-      calibrator_ips = openstack_compute_instance_v2.calibrator_instance[*].network[0].fixed_ip_v4
+      nginx_config = templatefile("${path.module}/nginx-worker.conf.tftpl", {
+        detector_worker_ips   = openstack_compute_instance_v2.detector_instance[*].network[0].fixed_ip_v4
+        calibrator_worker_ips = openstack_compute_instance_v2.calibrator_instance[*].network[0].fixed_ip_v4
+      })
     })
   }
 }
