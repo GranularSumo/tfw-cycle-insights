@@ -65,5 +65,4 @@ class HistoricalDataServiceTests {
                 .containsEntry("2025-07-02", 35)
                 .containsEntry("2025-07-03", 28);
     }
-    
 }
