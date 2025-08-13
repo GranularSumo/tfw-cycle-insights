@@ -1,0 +1,44 @@
+#!/bin/bash
+set -e
+
+apt-get update
+apt-get upgrade -y
+
+
+echo "Installing docker..."
+
+apt-get update
+apt-get install ca-certificates curl -y
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  tee /etc/apt/sources.list.d/docker.list > /dev/null
+apt-get update
+
+apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y
+
+systemctl enable docker
+systemctl start docker
+
+echo "Downloading app image..."
+echo "${registry_password}" | docker login ${registry_url} -u ${registry_user} --password-stdin
+docker pull ${spring_image}
+
+echo "Starting Spring Boot API..."
+docker run -d \
+    --name spring-api \
+    --restart unless-stopped \
+    -p 8080:8080 \
+    -e SPRING_DATASOURCE_URL="jdbc:mariadb://${database_url}/tfw_cycles" \
+    -e SPRING_SQL_INIT_MODE="never" \
+    -e SPRING_DATASOURCE_USERNAME="root" \
+    -e SPRING_DATASOURCE_PASSWORD="comsc" \
+    -e FASTAPI_URL="http://${lb_private_ip}:8000/detect" \
+    -e FASTAPI_CALIBRATION_URL="http://${lb_private_ip}:8001/calibrate" \
+    ${spring_image}
+
+echo "API deployment completed successfully"

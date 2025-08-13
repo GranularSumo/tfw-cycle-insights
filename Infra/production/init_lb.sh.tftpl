@@ -1,0 +1,22 @@
+#!/bin/bash
+set -e
+
+apt-get update
+apt-get upgrade -y
+
+echo "Installing nginx..."
+apt-get install nginx -y
+
+echo "Configuring nginx for load balancing..."
+
+cat > /etc/nginx/nginx.conf << 'EOF'
+${nginx_config}
+EOF
+
+nginx -t
+
+systemctl enable nginx
+systemctl start nginx
+
+echo "Load balancer deployment completed successfully"
+echo "Nginx is running on ports 8000 (YOLO) and 8001 (Calibrator)"
