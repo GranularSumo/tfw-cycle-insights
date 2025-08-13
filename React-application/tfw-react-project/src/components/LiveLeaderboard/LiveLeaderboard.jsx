@@ -63,16 +63,8 @@ const LiveLeaderboard = () => {
         formatter: "{b}: {c}%",
       },
       xAxis: {
-        type: "value",
-        axisLabel: {
-          formatter: "{value}%",
-        },
-        max: 120,
-      },
-      yAxis: {
         type: "category",
         data: data.map((station) => station.name),
-        inverse: true,
         axisLabel: {
           fontsize: 10,
           formatter: function (value) {
@@ -80,17 +72,29 @@ const LiveLeaderboard = () => {
           },
         },
       },
+      yAxis: {
+        type: "value",
+        axisLabel: {
+          formatter: "{value}%",
+        },
+        max: 120,
+      },
       series: [
         {
           data: data.map((s) => Math.round(s.usageRate * 100)),
           type: "bar",
           itemStyle: {
-            color: "#ff5722",
+            color: (params) => {
+              if (params.value > 100) return "#ff0000";
+              if (params.value >= 75) return "#ff9800";
+              return "#ffeb3b";
+            },
           },
-          barWidth: "50%",
+          barWidth: "30%",
         },
       ],
     });
+
 
     chart.on("click", (params) => {
       const station = data.find((s) => s.name === params.name);
