@@ -3,6 +3,7 @@ import {useState} from "react";
 import HistoricalUsageChartView from "./HistoricalUsageChartView.jsx";
 import "./HistoricalUsageChartToggle.css";
 import OverflowFrequencyChart from "../OverflowChart/OverflowFrequencyChart.jsx";
+import MaxBicycleCountChart from "../MaxBicycleCountChart/MaxBicycleCountChart.jsx";
 // uses the DateTimeRangeFilter component (developed by 23080036) instead of the original two DatePickers
 import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFilter.jsx";
 
@@ -65,6 +66,14 @@ export default function HistoricalUsageChartToggle() {
                             <label>
                                 <input
                                     type="radio"
+                                    checked={mode === "max"}
+                                    onChange={() => setMode("max")}
+                                />
+                                Max&nbsp;count
+                            </label>
+                            <label>
+                                <input
+                                    type="radio"
                                     checked={mode === "overflow"}
                                     onChange={() => setMode("overflow")}
                                 />
@@ -76,6 +85,12 @@ export default function HistoricalUsageChartToggle() {
                     {appliedDates.start &&
                         (mode === "avg" ? (
                             <HistoricalUsageChartView
+                                stationId={stationId}
+                                startDate={appliedDates.start}
+                                endDate={appliedDates.end}
+                            />
+                        ) : mode === "max" ? (
+                            <MaxBicycleCountChart
                                 stationId={stationId}
                                 startDate={appliedDates.start}
                                 endDate={appliedDates.end}
