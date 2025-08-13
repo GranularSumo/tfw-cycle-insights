@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./AdminDashboard.css";
 import CameraManager from "./CameraManager";
 import StationManager from "./StationManager";
 

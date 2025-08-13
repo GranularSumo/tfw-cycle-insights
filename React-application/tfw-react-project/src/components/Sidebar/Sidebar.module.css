@@ -3,7 +3,7 @@
   flex-direction: column;
   height: 100%;
   width: 15vw;
-  background-color: black;
+  background-color: #343434;
   position: fixed;
 }
 
@@ -72,7 +72,7 @@
 }
 
 .activeView {
-  background-color: #00000060;
+  background-color: black;
   color: white;
 }
 

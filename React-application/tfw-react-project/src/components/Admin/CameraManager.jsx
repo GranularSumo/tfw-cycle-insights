@@ -1,15 +1,15 @@
+import { AnimatePresence, motion } from "motion/react";
 import {
   useContext,
   useEffect,
-  useState,
-  useRef,
   useLayoutEffect,
+  useRef,
+  useState,
 } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
+import CameraCalibrationUploader from "../CameraCalibration/CameraCalibrationUploader.jsx";
 import DropdownFilter from "../DropdownFilter/DropdownFilter";
 import "./StationManager.css";
-import CameraCalibrationUploader from "../CameraCalibration/CameraCalibrationUploader.jsx";
-import { AnimatePresence, motion } from "motion/react";
 
 function CameraManager() {
   const { stations } = useContext(StationsContext);
@@ -46,7 +46,7 @@ function CameraManager() {
     if (stations.length > 0) {
       fetchAllCameras();
     }
-  }, [stations]);
+  }, [fetchAllCameras, stations]);
 
   const MAX_NAME_LENGTH = 50;
 
