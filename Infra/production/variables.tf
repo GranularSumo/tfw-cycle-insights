@@ -23,9 +23,9 @@ variable "deploy_password" {
 
 variable "api_flavor" {default = "m1.small"}
 variable "frontend_flavor" {default = "m1.small"}
-variable "worker_flavor" {default = "m1.medium"}
-variable "yolo_worker_count" {default = 4}
-variable "calibrator_worker_count" {default = 2}
+variable "worker_flavor" {default = "m1.xlarge"}
+variable "yolo_worker_count" {default = 7}
+variable "calibrator_worker_count" {default = 1}
 
 variable "database_url" {default = "10.72.96.139:3306"}
 variable "frontend_floating_ip" {default = "10.72.99.61"}

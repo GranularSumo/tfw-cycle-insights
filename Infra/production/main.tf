@@ -129,8 +129,8 @@ resource "openstack_compute_secgroup_v2" "prod_worker_lb_sg" {
 
 
 data "cloudinit_config" "frontend_init" {
-  gzip          = true
-  base64_encode = true
+  gzip          = false
+  base64_encode = false
 
   part {
     content_type = "text/x-shellscript"
@@ -160,8 +160,8 @@ resource "openstack_compute_instance_v2" "frontend_instance" {
 }
 
 data "cloudinit_config" "api_init" {
-  gzip          = true
-  base64_encode = true
+  gzip          = false
+  base64_encode = false
 
   part {
     content_type = "text/x-shellscript"
@@ -189,8 +189,8 @@ resource "openstack_compute_instance_v2" "api_instance" {
 }
 
 data "cloudinit_config" "detector_init" {
-  gzip          = true
-  base64_encode = true
+  gzip          = false
+  base64_encode = false
 
   part {
     content_type = "text/x-shellscript"
@@ -221,8 +221,8 @@ resource "openstack_compute_instance_v2" "detector_instance" {
 }
 
 data "cloudinit_config" "calibrator_init" {
-  gzip          = true
-  base64_encode = true
+  gzip          = false
+  base64_encode = false
 
   part {
     content_type = "text/x-shellscript"
@@ -253,8 +253,8 @@ resource "openstack_compute_instance_v2" "calibrator_instance" {
 }
 
 data "cloudinit_config" "lb_init" {
-  gzip          = true
-  base64_encode = true
+  gzip          = false
+  base64_encode = false
 
   part {
     content_type = "text/x-shellscript"

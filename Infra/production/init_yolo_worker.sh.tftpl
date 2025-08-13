@@ -1,8 +1,10 @@
 #!/bin/bash
-set -e
+set -eux
 
-apt-get update
-apt-get upgrade -y
+exec > >(tee -a /var/log/cloud-init-yolo.log) 2>&1
+echo "Starting YOLO worker setup at $(date)"
+
+apt-get update -y
 
 echo "Installing docker..."
 
@@ -35,4 +37,4 @@ docker run -d \
     -e BACKEND_HOST="${api_private_ip}" \
     ${python_image}
 
-echo "YOLO worker deployment completed successfully"
+echo "YOLO worker deployment completed successfully at $(date)"

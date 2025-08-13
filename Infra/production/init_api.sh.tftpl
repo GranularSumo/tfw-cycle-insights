@@ -1,8 +1,10 @@
 #!/bin/bash
-set -e
+set -eux
 
-apt-get update
-apt-get upgrade -y
+exec > >(tee -a /var/log/cloud-init-api.log) 2>&1
+echo "Starting API setup at $(date)"
+
+apt-get update -y
 
 
 echo "Installing docker..."
@@ -41,4 +43,4 @@ docker run -d \
     -e FASTAPI_CALIBRATION_URL="http://production-worker-load-balancer:8001/calibrate" \
     ${spring_image}
 
-echo "API deployment completed successfully"
+echo "API deployment completed successfully at $(date)"

@@ -1,8 +1,10 @@
 #!/bin/bash
-set -e
+set -eux
 
-apt-get update
-apt-get upgrade -y
+exec > >(tee -a /var/log/cloud-init-frontend.log) 2>&1
+echo "Starting frontend setup at $(date)"
+
+apt-get update -y
 
 echo "Installing docker..."
 
@@ -61,4 +63,4 @@ EOF
   }
 EOF
 
-echo "Frontend deployment completed successfully"
+echo "Frontend deployment completed successfully at $(date)"

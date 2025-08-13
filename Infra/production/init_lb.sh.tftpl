@@ -1,8 +1,10 @@
 #!/bin/bash
-set -e
+set -eux
 
-apt-get update
-apt-get upgrade -y
+exec > >(tee -a /var/log/cloud-init-lb.log) 2>&1
+echo "Starting load balancer setup at $(date)"
+
+apt-get update -y
 
 echo "Installing nginx..."
 apt-get install nginx -y
@@ -18,5 +20,5 @@ nginx -t
 systemctl enable nginx
 systemctl start nginx
 
-echo "Load balancer deployment completed successfully"
+echo "Load balancer deployment completed successfully at $(date)"
 echo "Nginx is running on ports 8000 (YOLO) and 8001 (Calibrator)"
