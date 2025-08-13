@@ -44,4 +44,26 @@ class HistoricalDataServiceTests {
         assertThat(map).containsEntry("2025-07-02", 5)
                 .doesNotContainValue(9);
     }
+
+    @Test
+    void getMaxCountsByStationReturnsMappedData() {
+        when(repo.getMaxCountsByStation(1,
+                LocalDate.parse("2025-07-01"),
+                LocalDate.parse("2025-07-03")))
+                .thenReturn(List.of(
+                        new ChartData("2025-07-01", null, 20),
+                        new ChartData("2025-07-02", null, 35),
+                        new ChartData("2025-07-03", null, 28)
+                ));
+
+        Map<String, Integer> map = svc.getMaxCountsByStation(
+                1, LocalDate.parse("2025-07-01"),
+                LocalDate.parse("2025-07-03"));
+
+        assertThat(map).hasSize(3)
+                .containsEntry("2025-07-01", 20)
+                .containsEntry("2025-07-02", 35)
+                .containsEntry("2025-07-03", 28);
+    }
+    
 }

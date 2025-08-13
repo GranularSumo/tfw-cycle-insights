@@ -29,5 +29,25 @@ public class HistoricalDataService {
         }
         return map;
     }
+
+    public Map<String, Integer> getMaxCountsByStation(int stationId,
+                                                      LocalDate start,
+                                                      LocalDate end) {
+        List<ChartData> list;
+
+        // Uses overloaded method when no date filtering is needed
+        if (start == null && end == null) {
+            list = historicalDataRepository.getMaxCountsByStation(stationId);
+        } else {
+            list = historicalDataRepository.getMaxCountsByStation(stationId,
+                    start, end);
+        }
+
+        LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
+        for (ChartData chartData : list) {
+            map.putIfAbsent(chartData.getDate(), chartData.getOccupancy());
+        }
+        return map;
+    }
 }
 

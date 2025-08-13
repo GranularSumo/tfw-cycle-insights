@@ -101,10 +101,10 @@ class HistoricalDataRepositoryTests {
 
         String expectedSql =
                 "SELECT DATE_FORMAT(bcu.timestamp, '%Y-%m-%d') AS date, " +
-                        "       ROUND(AVG(bcu.bike_count))      AS avg_count " +
+                        "       ROUND(AVG(bcu.bike_count)) AS avg_count " +
                         "FROM bicycle_count_update bcu " +
                         "JOIN station_cameras sc ON bcu.camera_id = sc.camera_id " +
-                        "WHERE sc.station_id      = ? " +
+                        "WHERE sc.station_id = ? " +
                         "  AND DATE(bcu.timestamp) >= ? " +
                         "  AND DATE(bcu.timestamp) <= ? " +
                         "GROUP BY DATE_FORMAT(bcu.timestamp, '%Y-%m-%d') " +
@@ -191,6 +191,72 @@ class HistoricalDataRepositoryTests {
                 eq(100),
                 eq(Date.valueOf(singleDay)),
                 eq(Date.valueOf(singleDay)));
+    }
+
+    @Test
+    void getMaxCountsByStationShouldReturnChartDataListWhenDataExists()
+            throws SQLException {
+        // Arrange
+        int stationId = 123;
+        LocalDate start = LocalDate.of(2024, 1, 1);
+        LocalDate end = LocalDate.of(2024, 1, 31);
+
+        List<ChartData> expectedData = Arrays.asList(
+                new ChartData("2024-01-01", null, 50),
+                new ChartData("2024-01-02", null, 65),
+                new ChartData("2024-01-03", null, 42)
+        );
+
+        when(jdbcTemplate.query(anyString(), any(RowMapper.class),
+                any(Object[].class)))
+                .thenReturn(expectedData);
+
+        // Act
+        List<ChartData> result =
+                historicalDataRepository.getMaxCountsByStation(stationId, start,
+                        end);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(3, result.size());
+        assertEquals(expectedData, result);
+
+        verify(jdbcTemplate).query(anyString(), any(RowMapper.class),
+                eq(stationId),
+                eq(Date.valueOf(start)),
+                eq(Date.valueOf(end)));
+    }
+
+    @Test
+    void getMaxCountsByStationShouldPassCorrectSqlQuery() {
+        // Arrange
+        int stationId = 123;
+        LocalDate start = LocalDate.of(2025, 1, 1);
+        LocalDate end = LocalDate.of(2025, 1, 31);
+
+        String expectedSql =
+                "SELECT CAST(bcu.timestamp AS DATE) AS date, " +
+                        "       MAX(bcu.bike_count) AS max_count " +
+                        "FROM bicycle_count_update bcu " +
+                        "JOIN station_cameras sc ON bcu.camera_id = sc.camera_id " +
+                        "WHERE sc.station_id = ? " +
+                        "  AND CAST(bcu.timestamp AS DATE) >= ? " +
+                        "  AND CAST(bcu.timestamp AS DATE) <= ? " +
+                        "GROUP BY CAST(bcu.timestamp AS DATE) " +
+                        "ORDER BY CAST(bcu.timestamp AS DATE)";
+
+        when(jdbcTemplate.query(anyString(), any(RowMapper.class),
+                any(Object[].class)))
+                .thenReturn(List.of());
+
+        // Act
+        historicalDataRepository.getMaxCountsByStation(stationId, start, end);
+
+        // Assert
+        verify(jdbcTemplate).query(eq(expectedSql), any(RowMapper.class),
+                eq(stationId),
+                eq(Date.valueOf(start)),
+                eq(Date.valueOf(end)));
     }
 }
 
