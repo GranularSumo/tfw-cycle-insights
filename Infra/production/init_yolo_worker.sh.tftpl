@@ -25,7 +25,7 @@ systemctl start docker
 
 echo "Downloading YOLO worker image..."
 echo "${registry_password}" | docker login ${registry_url} -u ${registry_user} --password-stdin
-docker pull ${yolo_image}
+docker pull ${python_image}
 
 echo "Starting YOLO worker..."
 docker run -d \
@@ -33,6 +33,6 @@ docker run -d \
     --restart unless-stopped \
     -p 8000:8000 \
     -e BACKEND_HOST="${api_private_ip}" \
-    ${yolo_image}
+    ${python_image}
 
 echo "YOLO worker deployment completed successfully"

@@ -25,6 +25,7 @@ provider "openstack" {
 
 resource "openstack_compute_secgroup_v2" "prod_frontend_sg" {
   name = "production-frontend"
+  description = "Security group for production frontend"
 
   rule {
     from_port = 22
@@ -43,6 +44,7 @@ resource "openstack_compute_secgroup_v2" "prod_frontend_sg" {
 
 resource "openstack_compute_secgroup_v2" "prod_api_sg" {
   name = "production-api"
+  description = "Security group for production API"
 
   rule {
     from_port = 22
@@ -62,6 +64,7 @@ resource "openstack_compute_secgroup_v2" "prod_api_sg" {
 
 resource "openstack_compute_secgroup_v2" "prod_detector_sg" {
   name = "production-detector"
+  description = "Security group for production detector workers"
 
   rule {
     from_port = 22
@@ -74,12 +77,13 @@ resource "openstack_compute_secgroup_v2" "prod_detector_sg" {
     from_port = 8000
     to_port = 8000
     ip_protocol = "tcp"
-    source_group_id = openstack_compute_secgroup_v2.prod_worker_lb_sg.id
+    remote_group_id = openstack_compute_secgroup_v2.prod_worker_lb_sg.id
   }
 }
 
 resource "openstack_compute_secgroup_v2" "prod_calibrator_sg" {
   name = "production-calibrator"
+  description = "Security group for production calibrator workers"
 
   rule {
     from_port = 22
@@ -92,12 +96,13 @@ resource "openstack_compute_secgroup_v2" "prod_calibrator_sg" {
     from_port = 8001
     to_port = 8001
     ip_protocol = "tcp"
-    source_group_id = openstack_compute_secgroup_v2.prod_worker_lb_sg.id
+    remote_group_id = openstack_compute_secgroup_v2.prod_worker_lb_sg.id
   }
 }
 
 resource "openstack_compute_secgroup_v2" "prod_worker_lb_sg" {
   name = "production-worker-load-balancer"
+  description = "Security group for production worker load balancer"
 
   rule {
     from_port = 22
@@ -110,14 +115,14 @@ resource "openstack_compute_secgroup_v2" "prod_worker_lb_sg" {
     from_port = 8000
     to_port = 8000
     ip_protocol = "tcp"
-    source_group_id = openstack_compute_secgroup_v2.prod_api_sg.id
+    remote_group_id = openstack_compute_secgroup_v2.prod_api_sg.id
   }
 
   rule {
     from_port = 8001
     to_port = 8001
     ip_protocol = "tcp"
-    source_group_id = openstack_compute_secgroup_v2.prod_api_sg.id
+    remote_group_id = openstack_compute_secgroup_v2.prod_api_sg.id
   }
 
 }
@@ -134,6 +139,7 @@ data "cloudinit_config" "frontend_init" {
       registry_user     = var.deploy_user
       registry_password = var.deploy_password
       react_image       = var.react_image
+      api_ip            = openstack_networking_floatingip_v2.api_floating_ip.address
     })
   }
 }
@@ -149,6 +155,8 @@ resource "openstack_compute_instance_v2" "frontend_instance" {
   network {
     name = var.network
   }
+
+  depends_on = [openstack_networking_floatingip_v2.api_floating_ip]
 }
 
 data "cloudinit_config" "api_init" {
@@ -190,7 +198,7 @@ data "cloudinit_config" "detector_init" {
       registry_url      = var.registry_url
       registry_user     = var.deploy_user
       registry_password = var.deploy_password
-      yolo_image        = var.python_image
+      python_image      = var.python_image
       api_private_ip    = openstack_compute_instance_v2.api_instance.network[0].fixed_ip_v4
     })
   }
