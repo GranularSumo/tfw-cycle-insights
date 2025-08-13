@@ -39,11 +39,11 @@ public class StationController {
     }
 
     //Get a list of sensor values (Send to react)
-    @GetMapping("/stations/{id}/sensors/occupancy")
+    @GetMapping("/stations/{stationId}/sensors/occupancy")
     public ResponseEntity<StationOccupancyDTO> occupancy(
-            @PathVariable long id) {
+            @PathVariable Long stationId) {
         return ResponseEntity.ok(
-                stationService.computeOccupancy(id)
+                stationService.computeOccupancy(stationId)
         );
     }
 
@@ -54,7 +54,8 @@ public class StationController {
     }
 
     @PutMapping("/stations/{id}")
-    public ResponseEntity<Void> updateStation(@PathVariable int id, @RequestBody Station station) {
+    public ResponseEntity<Void> updateStation(@PathVariable int id,
+                                              @RequestBody Station station) {
         station.setId(id);
         stationService.updateStation(station);
         return ResponseEntity.ok().build();

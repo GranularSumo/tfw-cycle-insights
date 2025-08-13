@@ -40,6 +40,7 @@ dependencies {
     implementation 'org.apache.commons:commons-csv:1.10.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    testImplementation 'io.projectreactor:reactor-test:3.5.13'
 
     // MariaDB JDBC driver
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'

@@ -14,12 +14,12 @@ const mockData = {
 };
 
 beforeEach(() => {
-  global.fetch = vi.fn(() =>
-    Promise.resolve({
-      ok: true,
-      json: () => Promise.resolve(mockData),
-    }),
-  );
+    globalThis.fetch = vi.fn(() =>
+        Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(mockData),
+        }),
+    );
 });
 
 afterEach(() => {
@@ -27,24 +27,24 @@ afterEach(() => {
 });
 
 test("renders initial route loading", () => {
-  render(
-    <MemoryRouter initialEntries={["/stations/1"]}>
-      <Routes>
-        <Route path="/stations/:id" element={<SensorDisplay />} />
-      </Routes>
-    </MemoryRouter>,
-  );
-  expect(screen.getByText(/Loading/i)).toBeInTheDocument();
+    render(
+        <MemoryRouter initialEntries={["/stations/1"]}>
+         <Routes>
+           <Route path="/stations/:stationId" element={<SensorDisplay />} />
+         </Routes>
+        </MemoryRouter>,
+    );
+    expect(screen.getByText(/Loading/i)).toBeInTheDocument();
 });
 
 test("Mock occupancy summary displayed in SensorDisplay, mock loading", async () => {
-  render(
-    <MemoryRouter initialEntries={["/stations/1"]}>
-      <Routes>
-        <Route path="/stations/:id" element={<SensorDisplay />} />
-      </Routes>
-    </MemoryRouter>,
-  );
+    render(
+        <MemoryRouter initialEntries={["/stations/1"]}>
+          <Routes>
+           <Route path="/stations/:stationId" element={<SensorDisplay />} />
+          </Routes>
+        </MemoryRouter>,
+    );
 
   await waitFor(() => {
     expect(screen.getByText("Total bays:")).toBeInTheDocument();

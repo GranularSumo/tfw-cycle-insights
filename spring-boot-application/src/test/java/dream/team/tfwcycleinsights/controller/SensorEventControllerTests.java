@@ -34,7 +34,7 @@ public class SensorEventControllerTests {
             throws Exception {
         // Missing sensorId field (invalid JSON)
         String invalidJson = "{\"stationId\":1,\"isOn\":true}";
-        mockMvc.perform(post("http://localhost:8080/api/sensor-events")
+        mockMvc.perform(post("http://localhost:8080/api/sensors/events")
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content(invalidJson))
                 .andExpect(status().isBadRequest());
@@ -43,7 +43,7 @@ public class SensorEventControllerTests {
     @Test
     void testSendStationAndSensorData() throws Exception {
         var dto = new SensorEventDTO(1L, 1L, true, OffsetDateTime.now());
-        mockMvc.perform(post("http://localhost:8080/api/sensor-events")
+        mockMvc.perform(post("http://localhost:8080/api/sensors/events")
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated());
