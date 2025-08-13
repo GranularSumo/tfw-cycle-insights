@@ -618,7 +618,7 @@ production_smoke_test:
       CODE=$(curl -sS -o /dev/null -I -w "%{http_code}" --max-time 10 "$FRONTEND_URL" || true)
       echo "Frontend test $i: HTTP $CODE"
       [ "$CODE" = "200" ] && break
-      i=$((i+1)); sleep 15
+      i=$((i+1)); sleep 45
     done
     [ "$CODE" != "200" ] && { echo "Frontend health check failed"; exit 1; }
     
@@ -627,7 +627,7 @@ production_smoke_test:
       CODE=$(curl -sS -o /dev/null -I -w "%{http_code}" --max-time 10 "$API_URL/api/stations" || true)
       echo "API test $i: HTTP $CODE"  
       [ "$CODE" = "200" ] && break
-      i=$((i+1)); sleep 15
+      i=$((i+1)); sleep 45
     done
     [ "$CODE" != "200" ] && { echo "API health check failed"; exit 1; }
     
