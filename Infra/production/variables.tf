@@ -16,7 +16,10 @@ variable "python_image" { type = string }
 variable "calibrator_image" { type = string }
 variable "registry_url" { type = string }
 variable "deploy_user" { type = string }
-variable "deploy_password" { type = string, sensitive = true }
+variable "deploy_password" { 
+  type = string
+  sensitive = true 
+}
 
 variable "api_flavor" {default = "m1.small"}
 variable "frontend_flavor" {default = "m1.small"}
