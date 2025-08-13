@@ -1,4 +1,3 @@
-import SensorItem from "./SensorItem.jsx";
 import "./SensorList.css";
 
 export default function SensorList({ sensors }) {

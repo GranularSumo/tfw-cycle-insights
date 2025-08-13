@@ -22,7 +22,7 @@ function App() {
             <Route path='/' element={<Overview />} />
             <Route path='/stations' element={<StationListView />} />
             <Route path='/stations/:id' element={<Stations />} />
-            <Route path='/stations/sensors/:id' element={<Sensors />} />
+              <Route path="/stations/:stationId/sensors" element={<Sensors />} />
             <Route path='/reports' element={<Reports/>}></Route>
             <Route path='/upload' element={<ImageUpload />} />
             {/*Keeping all admin paths for now to avoid conflicts until dashboard story is started*/}
