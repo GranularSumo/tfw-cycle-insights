@@ -163,7 +163,6 @@ data "cloudinit_config" "api_init" {
       registry_password = var.deploy_password
       spring_image      = var.spring_image
       database_url      = var.database_url
-      lb_private_ip     = openstack_compute_instance_v2.worker_lb_instance.network[0].fixed_ip_v4
     })
   }
 }
@@ -179,8 +178,6 @@ resource "openstack_compute_instance_v2" "api_instance" {
   network {
     name = var.network
   }
-
-  depends_on = [openstack_compute_instance_v2.worker_lb_instance]
 }
 
 data "cloudinit_config" "detector_init" {
@@ -193,8 +190,8 @@ data "cloudinit_config" "detector_init" {
       registry_url      = var.registry_url
       registry_user     = var.deploy_user
       registry_password = var.deploy_password
-      python_image      = var.python_image
-      backend_host      = openstack_compute_instance_v2.api_instance.network[0].fixed_ip_v4
+      yolo_image        = var.python_image
+      api_private_ip    = openstack_compute_instance_v2.api_instance.network[0].fixed_ip_v4
     })
   }
 }
@@ -226,7 +223,7 @@ data "cloudinit_config" "calibrator_init" {
       registry_user     = var.deploy_user
       registry_password = var.deploy_password
       calibrator_image  = var.calibrator_image
-      backend_host      = openstack_compute_instance_v2.api_instance.network[0].fixed_ip_v4
+      api_private_ip    = openstack_compute_instance_v2.api_instance.network[0].fixed_ip_v4
     })
   }
 }
@@ -295,5 +292,6 @@ resource "openstack_compute_floatingip_associate_v2" "api_ip" {
   floating_ip = openstack_networking_floatingip_v2.api_floating_ip.address
   instance_id = openstack_compute_instance_v2.api_instance.id
 }
+
 
 

@@ -37,8 +37,8 @@ docker run -d \
     -e SPRING_SQL_INIT_MODE="never" \
     -e SPRING_DATASOURCE_USERNAME="root" \
     -e SPRING_DATASOURCE_PASSWORD="comsc" \
-    -e FASTAPI_URL="http://${lb_private_ip}:8000/detect" \
-    -e FASTAPI_CALIBRATION_URL="http://${lb_private_ip}:8001/calibrate" \
+    -e FASTAPI_URL="http://production-worker-load-balancer:8000/detect" \
+    -e FASTAPI_CALIBRATION_URL="http://production-worker-load-balancer:8001/calibrate" \
     ${spring_image}
 
 echo "API deployment completed successfully"
