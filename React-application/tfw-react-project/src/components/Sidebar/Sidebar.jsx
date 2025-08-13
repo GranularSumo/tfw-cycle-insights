@@ -47,6 +47,15 @@ export default function Sidebar() {
         </NavLink>
 
         <NavLink
+          to="/upload"
+          className={({ isActive }) =>
+            isActive ? styles.activeView : undefined
+          }
+        >
+          Upload
+        </NavLink>
+
+        <NavLink
           to="/admin"
           className={({ isActive }) =>
             isActive ? styles.activeView : undefined

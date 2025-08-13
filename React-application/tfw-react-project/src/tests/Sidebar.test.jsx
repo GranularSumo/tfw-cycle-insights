@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
 import Sidebar from "../components/Sidebar/Sidebar";
-import { describe, it, expect } from "vitest";
 import styles from "../components/Sidebar/Sidebar.module.css";
 
 describe("<Sidebar />", () => {
@@ -11,8 +11,7 @@ describe("<Sidebar />", () => {
     "Stations",
     "Reports",
     "Upload",
-    "Help",
-    "Logout",
+    "Admin"
   ];
 
   it("renders all navigation links", () => {
@@ -53,9 +52,9 @@ describe("<Sidebar />", () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    const helpLink = screen.getByText("Help");
-    await userEvent.click(helpLink);
+    const adminLink = screen.getByText("Admin");
+    await userEvent.click(adminLink);
 
-    expect(helpLink).toHaveClass(styles.activeView);
+    expect(adminLink).toHaveClass(styles.activeView);
   });
 });
