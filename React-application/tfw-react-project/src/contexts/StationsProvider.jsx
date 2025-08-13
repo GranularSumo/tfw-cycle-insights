@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { StationsContext } from "./StationsContext";
+import { useCallback, useEffect, useState } from "react";
 import { ENDPOINTS } from "../api.js";
+import { StationsContext } from "./StationsContext";
 
 export default function StationsProvider({ children }) {
   const [stations, setStations] = useState([]);
@@ -8,7 +8,7 @@ export default function StationsProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  const fetchData = useCallback(() => {
     setLoading(true);
     Promise.all([
       fetch(ENDPOINTS.STATION).then((r) =>
@@ -27,8 +27,12 @@ export default function StationsProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   return (
-    <StationsContext.Provider value={{ stations, details, loading, error }}>
+    <StationsContext.Provider value={{ stations, details, loading, error, refreshStations: fetchData }}>
       {children}
     </StationsContext.Provider>
   );
