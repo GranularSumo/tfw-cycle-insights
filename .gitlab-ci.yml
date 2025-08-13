@@ -266,12 +266,15 @@ docker-build-spring:
     CONTEXT_DIR:     $SPRING_APP_DIR
     DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
     IMAGE_NAME:      spring
+  needs:
+    - job: java-lint
+      optional: true
+    - job: java-test
+      optional: true
   rules:
     - if: '$FORCE_BUILD == "true"'
       when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
     - when: never
 
@@ -282,14 +285,11 @@ docker-build-python:
     CONTEXT_DIR:     python_applications
     DOCKERFILE_PATH: python_applications/Dockerfile.yolo
     IMAGE_NAME:      yolo
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - python_applications/**/*
-      when: on_success
-    - when: never
+  needs:
+    - job: python-lint
+      optional: true
+    - job: python-test
+      optional: true
 
 
 docker-build-react:
@@ -298,14 +298,11 @@ docker-build-react:
     CONTEXT_DIR:     $REACT_APP_DIR
     DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
     IMAGE_NAME:      react
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - React-application/tfw-react-project/**/*
-      when: on_success
-    - when: never
+  needs:
+    - job: react-lint
+      optional: true
+    - job: react-test
+      optional: true
 
 
 docker-build-calibrator:
@@ -314,56 +311,13 @@ docker-build-calibrator:
     CONTEXT_DIR:     python_applications
     DOCKERFILE_PATH: python_applications/Dockerfile.camera.calibrator
     IMAGE_NAME:      calibrator
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $DEFAULT_BRANCH'
-      changes:
-        - python_applications/**/*
-      when: on_success
-    - when: never
-
-
-freeze-staging-images:
-  stage: build
-  image:
-    name: quay.io/skopeo/stable:latest
-    entrypoint: [""]
   needs:
-    - job: docker-build-react
+    - job: python-lint
       optional: true
-    - job: docker-build-python
+    - job: python-test
       optional: true
-    - job: docker-build-spring
-      optional: true
-    - job: docker-build-calibrator
-      optional: true
-  script: |
-    set -e
-    CREDS="${CI_REGISTRY_USER}:${CI_REGISTRY_PASSWORD}"
 
-    backfill() {
-      local name="$1"
-      local repo="docker://${CI_REGISTRY_IMAGE}/${name}"
-      if skopeo inspect --creds "$CREDS" "${repo}:${CI_PIPELINE_IID}" >/dev/null 2>&1; then
-        echo "${name}:${CI_PIPELINE_IID} already exists"
-        return
-      fi
-      echo "Backfilling ${name}:${CI_PIPELINE_IID} from ${name}:staging-latest"
-      skopeo copy --all \
-        --src-creds "$CREDS" --dest-creds "$CREDS" \
-        "${repo}:staging-latest" "${repo}:${CI_PIPELINE_IID}"
-    }
 
-    for img in spring yolo react calibrator; do
-      backfill "$img"
-    done
-  rules:
-    - if: '$FORCE_STAGING == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success
-    - when: never
 
 
 
@@ -411,14 +365,10 @@ staging_deploy:
   stage: deploy-staging
   <<: *staging_tf_common
   needs:
-    - job: docker-build-react
-      optional: true
-    - job: docker-build-python
-      optional: true
-    - job: docker-build-spring
-      optional: true
-    - job: docker-build-calibrator
-      optional: true
+    - docker-build-react
+    - docker-build-python
+    - docker-build-spring
+    - docker-build-calibrator
   script:
     - terraform -chdir="$TERRAFORM_WORKING_DIR" plan -out=plan.tfplan -lock-timeout=5m
     - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve -lock-timeout=5m plan.tfplan
@@ -431,10 +381,6 @@ staging_deploy:
     - if: '$FORCE_STAGING == "true"'
       when: on_success
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      changes:
-        - spring-boot-application/**/*
-        - python_applications/**/*
-        - React-application/tfw-react-project/**/*
       when: on_success
     - when: never
   retry:
