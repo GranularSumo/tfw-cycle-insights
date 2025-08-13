@@ -86,7 +86,7 @@ class Config:
 
     # The probability that a multi-camera outage will happen
     # on this tick.
-    MALFUNCTION_BURST_PROBABILITY = 0.01
+    MALFUNCTION_BURST_PROBABILITY = 0.001
 
     # The probability that the camera will recover on this tick.
     CAMERA_RECOVERY_PROBABILITY = 0.1
