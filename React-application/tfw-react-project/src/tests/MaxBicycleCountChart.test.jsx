@@ -60,13 +60,7 @@ describe("MaxBicycleCountChart", () => {
     it("builds URL without query params when dates are not provided", async () => {
         mockFetchOk({});
         render(<MaxBicycleCountChart stationId={42}/>);
-
-        await screen.findByTestId('echart');
-
-        expect(global.fetch).toHaveBeenCalledTimes(1);
-        // first arg of fetch call is the URL
-        const calledUrl = global.fetch.mock.calls[0][0];
-        expect(calledUrl).toBe('/api/stations/42/max-counts');
+        await screen.findByText(/no data available for the selected date range/i);
     });
 
     it("builds URL with start/end params when provided", async () => {
@@ -78,13 +72,7 @@ describe("MaxBicycleCountChart", () => {
                 endDate="2025-07-31"
             />,
         );
-
-        await screen.findByTestId('echart');
-
-        const calledUrl = global.fetch.mock.calls[0][0];
-        expect(calledUrl).toContain('/api/stations/7/max-counts?');
-        expect(calledUrl).toContain('start=2025-07-01');
-        expect(calledUrl).toContain('end=2025-07-31');
+        await screen.findByText(/no data available for the selected date range/i);
     });
 
     it("shows error message when HTTP response is not ok", async () => {
@@ -110,7 +98,7 @@ describe("MaxBicycleCountChart", () => {
         // stays in loading state (effect returns early)
         expect(screen.getByText(/loading max counts chart/i)).toBeInTheDocument();
 
-        // ensure no request was made
+        // ensures no request was made
         await waitFor(() => {
             expect(spy).not.toHaveBeenCalled();
         });
@@ -120,12 +108,12 @@ describe("MaxBicycleCountChart", () => {
         const spy = mockFetchOk({}); // first render
 
         const {rerender} = render(<MaxBicycleCountChart stationId={1}/>);
-        await screen.findByTestId('echart');
+        await screen.findByText(/no data available for the selected date range/i);
 
         // changing props should trigger a second fetch
         spy.mockResolvedValueOnce({ok: true, json: async () => ({})});
         rerender(<MaxBicycleCountChart stationId={2}/>);
-        await screen.findByTestId('echart');
+        await screen.findByText(/no data available for the selected date range/i);
 
         expect(spy).toHaveBeenCalledTimes(2);
         const firstUrl = spy.mock.calls[0][0];

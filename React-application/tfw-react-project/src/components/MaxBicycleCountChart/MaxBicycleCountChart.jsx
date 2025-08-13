@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import ReactECharts from "echarts-for-react";
+import {ENDPOINTS} from "../../api";
 import "./MaxBicycleCountChart.css";
 
 export default function MaxBicycleCountChart({
@@ -17,8 +18,8 @@ export default function MaxBicycleCountChart({
         if (startDate) params.append("start", startDate);
         if (endDate) params.append("end", endDate);
         const url = params.toString()
-            ? `/api/stations/${stationId}/max-counts?${params}`
-            : `/api/stations/${stationId}/max-counts`;
+            ? `${ENDPOINTS.MAX_COUNTS(stationId)}?${params}`
+            : ENDPOINTS.MAX_COUNTS(stationId);
         setLoading(true);
         setError(null);
 
@@ -42,6 +43,11 @@ export default function MaxBicycleCountChart({
 
     const labels = Object.keys(rawData);
     const seriesData = Object.values(rawData);
+
+    // This gets displayed when no data is available, instead of an empty graph.
+    if (labels.length === 0) {
+        return <div>No data available for the selected date range.</div>;
+    }
 
     const option = {
         title: {text: "Maximum Bicycle Counts per Day", left: "center"},
@@ -72,7 +78,7 @@ export default function MaxBicycleCountChart({
         grid: {
             left: "3%",
             right: "4%",
-            bottom: "15%",
+            bottom: "20%",
             containLabel: true
         }
     };
