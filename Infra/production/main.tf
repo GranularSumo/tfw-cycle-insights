@@ -77,7 +77,7 @@ resource "openstack_compute_secgroup_v2" "prod_detector_sg" {
     from_port = 8000
     to_port = 8000
     ip_protocol = "tcp"
-    remote_group_id = openstack_compute_secgroup_v2.prod_worker_lb_sg.id
+    cidr = "0.0.0.0/0"
   }
 }
 
@@ -96,7 +96,7 @@ resource "openstack_compute_secgroup_v2" "prod_calibrator_sg" {
     from_port = 8001
     to_port = 8001
     ip_protocol = "tcp"
-    remote_group_id = openstack_compute_secgroup_v2.prod_worker_lb_sg.id
+    cidr = "0.0.0.0/0"
   }
 }
 
@@ -115,14 +115,14 @@ resource "openstack_compute_secgroup_v2" "prod_worker_lb_sg" {
     from_port = 8000
     to_port = 8000
     ip_protocol = "tcp"
-    remote_group_id = openstack_compute_secgroup_v2.prod_api_sg.id
+    cidr = "0.0.0.0/0"
   }
 
   rule {
     from_port = 8001
     to_port = 8001
     ip_protocol = "tcp"
-    remote_group_id = openstack_compute_secgroup_v2.prod_api_sg.id
+    cidr = "0.0.0.0/0"
   }
 
 }
