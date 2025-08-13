@@ -1,13 +1,12 @@
-import { Route, Routes } from "react-router";
-import AdminDashboard from "./components/Admin/AdminDashboard.jsx";
-import ImageUpload from "./components/ImageUpload/ImageUpload.jsx";
-import Sensors from "./components/SensorDisplay/SensorDisplay.jsx";
-import StationListView from "./components/StationListView/StationListView.jsx";
-import StationMap from "./components/StationMap/StationMap.jsx";
-import StationsProvider from "./contexts/StationsProvider.jsx";
-import DashboardLayout from "./layouts/DashboardLayout.jsx";
-import Overview from "./pages/Overview/Overview.jsx";
-import Reports from "./pages/Reports/reports.jsx";
+import { Route, Routes } from 'react-router';
+import AdminDashboard from './components/Admin/AdminDashboard.jsx';
+import ImageUpload from './components/ImageUpload/ImageUpload.jsx';
+import Sensors from './components/SensorDisplay/SensorDisplay.jsx';
+import StationListView from './components/StationListView/StationListView.jsx';
+import StationsProvider from './contexts/StationsProvider.jsx';
+import DashboardLayout from './layouts/DashboardLayout.jsx';
+import Overview from './pages/Overview/Overview.jsx';
+import Reports from './pages/Reports/reports.jsx';
 import Stations from "./pages/Stations/Stations.jsx";
 import "./styles/App.css";
 
@@ -16,18 +15,17 @@ function App() {
     <>
       <div id="dashboard-container">
         <StationsProvider>
-          <DashboardLayout>
-            <Routes>
-              <Route path="/" element={<Overview />} />
-              <Route path="/stations" element={<StationListView />} />
-              <Route path="/stations/:id" element={<Stations />} />
-              <Route path="/stations/sensors/:id" element={<Sensors />} />
-              <Route path="/reports" element={<Reports />}></Route>
-              <Route path="/upload" element={<ImageUpload />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/map" element={<StationMap />} />
-            </Routes>
-          </DashboardLayout>
+        <DashboardLayout>
+          <Routes>
+            <Route path='/' element={<Overview />} />
+            <Route path='/stations' element={<StationListView />} />
+            <Route path='/stations/:id' element={<Stations />} />
+            <Route path='/stations/sensors/:id' element={<Sensors />} />
+            <Route path='/reports' element={<Reports/>}></Route>
+            <Route path='/upload' element={<ImageUpload />} />
+            <Route path='/admin' element={<AdminDashboard />} />
+          </Routes>
+        </DashboardLayout>
         </StationsProvider>
       </div>
     </>
