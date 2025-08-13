@@ -549,10 +549,10 @@ docker-build-calibrator-production:
   variables:
     TERRAFORM_WORKING_DIR: "Infra/production"
     
-    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:${CI_COMMIT_TAG:-test-latest}"
-    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:${CI_COMMIT_TAG:-test-latest}"
-    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:${CI_COMMIT_TAG:-test-latest}"
-    TF_VAR_calibrator_image: "$CI_REGISTRY_IMAGE/calibrator:${CI_COMMIT_TAG:-test-latest}"
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:$CI_COMMIT_TAG"
+    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:$CI_COMMIT_TAG"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:$CI_COMMIT_TAG"
+    TF_VAR_calibrator_image: "$CI_REGISTRY_IMAGE/calibrator:$CI_COMMIT_TAG"
     
     TF_VAR_registry_url: "$CI_REGISTRY"
     TF_VAR_deploy_user: "$CI_DEPLOY_USER"
