@@ -6,7 +6,7 @@
 
 ## How to access the app:
 
-[Staging environment frontend](http://10.72.97.238/80)
+[Staging environment frontend](http://10.72.97.238)
 
 [Production Server](http://10.72.99.61)
 
