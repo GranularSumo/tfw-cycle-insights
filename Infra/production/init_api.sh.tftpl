@@ -41,6 +41,7 @@ docker run -d \
     -e SPRING_DATASOURCE_PASSWORD="comsc" \
     -e FASTAPI_URL="http://${worker_lb_ip}:8000/detect" \
     -e FASTAPI_CALIBRATION_URL="http://${worker_lb_ip}:8001/calibrate" \
+    -e SERVER_ADDRESS="0.0.0.0" \
     ${spring_image}
 
 echo "API deployment completed successfully at $(date)"
