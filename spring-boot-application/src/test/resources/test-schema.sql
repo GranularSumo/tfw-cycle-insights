@@ -6,7 +6,6 @@ DROP TABLE IF EXISTS sensor_update_event;
 DROP TABLE IF EXISTS sensor;
 DROP TABLE IF EXISTS station;
 DROP TABLE IF EXISTS local_authority;
-DROP TABLE IF EXISTS station_overflow;
 
 CREATE TABLE station
 (
@@ -68,10 +67,3 @@ CREATE TABLE bicycle_count_update
     bike_count INT
 );
 
-CREATE TABLE station_overflow
-(
-    station_id INT,
-    timestamp  TIMESTAMP,
-    bike_count INT,
-    PRIMARY KEY (station_id, timestamp)
-);
