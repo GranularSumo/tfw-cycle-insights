@@ -8,9 +8,6 @@
 
 [Staging environment frontend](http://10.72.97.238/80)
 
-If there are issues with the staging environment and the app version needs reverting:
+[Production Server](http://10.72.99.61)
 
-1. Find the pipeline id that you want to revert to.
-2. Go to the pipelines page and click new pipeline.
-3. Enter STAGING_IMAGE_TAG as the variable name, and the pipeline id as the value.
-4. Run the pipeline.
+If you want to run the cctv simulator or sensor simulator aginst the server then you have change the BACKEND_URL in the config file for the cctv simulator, and the API_BASE in the sensor simulator to match this: `10.72.99.61` this is actually the frontend ip, I know it's weird but it works so just go with it.
