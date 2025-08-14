@@ -11,16 +11,17 @@ apt-get install nginx -y
 
 echo "Configuring nginx for load balancing..."
 
+# Remove the default site to prevent conflicts
+rm -f /etc/nginx/sites-enabled/default
+
 cat > /etc/nginx/nginx.conf << 'EOF'
 ${nginx_config}
 EOF
 
-# Remove the default site to prevent conflicts
-rm -f /etc/nginx/sites-enabled/default
-
 nginx -t
 
 systemctl enable nginx
+systemctl stop nginx
 systemctl start nginx
 
 echo "Load balancer deployment completed successfully at $(date)"
