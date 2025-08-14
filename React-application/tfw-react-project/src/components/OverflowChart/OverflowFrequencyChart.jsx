@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ReactECharts from "echarts-for-react";
+import { ENDPOINTS } from "../../api.js";
 
 export default function OverflowFrequencyChart({ stationId, start, end }) {
   const [dataset, setDataset] = useState({});
@@ -9,7 +10,7 @@ export default function OverflowFrequencyChart({ stationId, start, end }) {
   useEffect(() => {
     if (!stationId) return;
     const qs = new URLSearchParams({ start, end }).toString();
-    const url = `/api/stations/${stationId}/overflow-frequency?${qs}`;
+    const url = `${ENDPOINTS.OVERFLOW_FREQUENCY(stationId)}?${qs}`;
 
     setLoading(true);
     setError(null);

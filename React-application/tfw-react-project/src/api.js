@@ -9,4 +9,5 @@ export const ENDPOINTS = {
     OCCUPANCY_STREAM: id => `${API_BASE_URL}/stations/${id}/sensors/occupancy/stream`,
     SENSOR_STREAM: (stationId,sensorId) => `${API_BASE_URL}/stations/${stationId}/sensors/${sensorId}/stream`,
     MAX_COUNTS: id => `${API_BASE_URL}/stations/${id}/max-counts`,
+    OVERFLOW_FREQUENCY: id => `${API_BASE_URL}/stations/${id}/overflow-frequency`,
 };
