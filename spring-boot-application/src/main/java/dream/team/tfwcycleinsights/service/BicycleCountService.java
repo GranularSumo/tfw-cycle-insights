@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,7 +28,6 @@ public class BicycleCountService {
     private final StationRepository stationRepository;
     private final List<Integer> counts = new ArrayList<>();
     private final OverflowRepository overflowRepository;
-    private final Map<Integer, Boolean> lastState = new ConcurrentHashMap<>();
     final Map<Integer, Sinks.Many<String>> stationSinks =
             new ConcurrentHashMap<>();
 
@@ -54,17 +52,6 @@ public class BicycleCountService {
         int count = snap.total();
         boolean isOverNow = count > capacity;
 
-        // Only saves when state changes from false to true
-        boolean wasOver = lastState.getOrDefault(stationId, false);
-        if (isOverNow && !wasOver && snap.lastUpdated() != null) {
-            overflowRepository.save(
-                    stationId,
-                    count,
-                    Timestamp.valueOf(snap.lastUpdated())
-            );
-        }
-
-        lastState.put(stationId, isOverNow);
 
         // DTO back to controller
         return new StationUsageDTO(

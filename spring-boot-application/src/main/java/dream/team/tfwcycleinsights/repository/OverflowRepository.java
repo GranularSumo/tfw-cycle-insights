@@ -5,7 +5,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Date;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,26 +17,20 @@ public class OverflowRepository {
 
     // The following inserts one row and ignores duplicates on the same second
 
-    public void save(int stationId, int bikeCount, Timestamp ts) {
-        String sql = """
-                    INSERT INTO station_overflow (station_id, bike_count, timestamp)
-                    VALUES (?,?,?)
-                    ON DUPLICATE KEY UPDATE bike_count = bike_count
-                """;
-        jdbc.update(sql, stationId, bikeCount, ts);
-    }
-
     public Map<String, Integer> frequency(int stationId,
                                           LocalDate start,
                                           LocalDate end) {
 
         String sql = """
-                    SELECT DATE(timestamp) AS day, COUNT(*) AS hits
-                    FROM   station_overflow
-                    WHERE  station_id = ?
-                      AND  DATE(timestamp) BETWEEN ? AND ?
-                    GROUP  BY DATE(timestamp)
-                    ORDER  BY DATE(timestamp)
+                    SELECT DATE(bcu.timestamp) AS day, COUNT(*) AS hits
+                    FROM bicycle_count_update bcu
+                    JOIN station_cameras sc ON bcu.camera_id = sc.camera_id
+                    JOIN station s ON sc.station_id = s.id
+                    WHERE sc.station_id = ?
+                      AND bcu.bike_count > s.capacity
+                      AND DATE(bcu.timestamp) BETWEEN ? AND ?
+                    GROUP BY DATE(bcu.timestamp)
+                    ORDER BY DATE(bcu.timestamp)
                 """;
 
         return jdbc.query(sql,
