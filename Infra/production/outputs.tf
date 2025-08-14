@@ -7,7 +7,7 @@ output "api_public_ip" {
 }
 
 output "worker_lb_public_ip" {
-  value = data.openstack_networking_floatingip_v2.assign_worker_lb_ip.address
+  value = openstack_networking_floatingip_v2.worker_lb_floating_ip.address
 }
 
 output "api_private_ip" {

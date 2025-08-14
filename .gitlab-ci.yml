@@ -565,7 +565,6 @@ docker-build-calibrator-production:
     TF_VAR_openstack_region: "$OS_REGION_NAME"
     
     TF_VAR_frontend_floating_ip: "$PROD_FRONTEND_IP"
-    TF_VAR_worker_lb_floating_ip: "$PROD_WORKER_LB_IP"
     TF_VAR_database_url: "$PROD_DATABASE_URL"
 
     TF_HTTP_ADDRESS: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/production"
