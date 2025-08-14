@@ -171,7 +171,7 @@ data "cloudinit_config" "api_init" {
       registry_password = var.deploy_password
       spring_image      = var.spring_image
       database_url      = var.database_url
-      worker_lb_ip      = openstack_compute_instance_v2.worker_lb_instance.network[0].fixed_ip_v4
+      worker_lb_ip      = var.worker_lb_floating_ip
     })
   }
 }
@@ -188,7 +188,6 @@ resource "openstack_compute_instance_v2" "api_instance" {
     name = var.network
   }
 
-  depends_on = [openstack_compute_instance_v2.worker_lb_instance]
 }
 
 data "cloudinit_config" "detector_init" {
@@ -292,6 +291,10 @@ data "openstack_networking_floatingip_v2" "assign_frontend_ip" {
   address = var.frontend_floating_ip
 }
 
+data "openstack_networking_floatingip_v2" "assign_worker_lb_ip" {
+  address = var.worker_lb_floating_ip
+}
+
 resource "openstack_networking_floatingip_v2" "api_floating_ip" {
   pool = var.pool
 }
@@ -304,6 +307,11 @@ resource "openstack_compute_floatingip_associate_v2" "frontend_ip" {
 resource "openstack_compute_floatingip_associate_v2" "api_ip" {
   floating_ip = openstack_networking_floatingip_v2.api_floating_ip.address
   instance_id = openstack_compute_instance_v2.api_instance.id
+}
+
+resource "openstack_compute_floatingip_associate_v2" "worker_lb_ip" {
+  floating_ip = data.openstack_networking_floatingip_v2.assign_worker_lb_ip.address
+  instance_id = openstack_compute_instance_v2.worker_lb_instance.id
 }
 
 

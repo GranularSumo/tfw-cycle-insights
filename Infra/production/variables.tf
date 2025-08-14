@@ -29,4 +29,5 @@ variable "calibrator_worker_count" {default = 1}
 
 variable "database_url" {default = "10.72.96.139:3306"}
 variable "frontend_floating_ip" {default = "10.72.99.61"}
+variable "worker_lb_floating_ip" {default = "10.72.100.199"}
 variable "pool" {default = "cscloud_private_floating"}

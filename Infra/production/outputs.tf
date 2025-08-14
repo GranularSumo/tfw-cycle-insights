@@ -6,6 +6,10 @@ output "api_public_ip" {
   value = openstack_networking_floatingip_v2.api_floating_ip.address
 }
 
+output "worker_lb_public_ip" {
+  value = data.openstack_networking_floatingip_v2.assign_worker_lb_ip.address
+}
+
 output "api_private_ip" {
   value = openstack_compute_instance_v2.api_instance.network[0].fixed_ip_v4
 }
