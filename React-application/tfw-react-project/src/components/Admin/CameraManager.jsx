@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -26,7 +27,7 @@ function CameraManager() {
 
   const [allCameras, setAllCameras] = useState([]);
 
-  const fetchAllCameras = async () => {
+  const fetchAllCameras = useCallback(async () => {
     try {
       const promises = stations.map((station) =>
         fetch(`/api/stations/${station.id}/cameras`)
@@ -40,7 +41,7 @@ function CameraManager() {
       console.error("Error fetching all cameras:", err);
       setAllCameras([]);
     }
-  };
+  }, [stations]);
 
   useEffect(() => {
     if (stations.length > 0) {
@@ -125,6 +126,7 @@ function CameraManager() {
       }
       if (trimmed.length > MAX_NAME_LENGTH) {
         alert(`Camera name cannot exceed ${MAX_NAME_LENGTH} characters.`);
+        continue;
       }
 
       nameInput = trimmed;

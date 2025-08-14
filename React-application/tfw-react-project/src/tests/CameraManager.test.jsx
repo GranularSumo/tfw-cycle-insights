@@ -58,6 +58,8 @@ vi.mock("../components/DropdownFilter/DropdownFilter", () => ({
 }));
 
 beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+
   global.fetch = vi.fn((url) => {
     if (url === "/api/stations/1/cameras") {
       return Promise.resolve({
