@@ -15,6 +15,9 @@ cat > /etc/nginx/nginx.conf << 'EOF'
 ${nginx_config}
 EOF
 
+# Remove the default site to prevent conflicts
+rm -f /etc/nginx/sites-enabled/default
+
 nginx -t
 
 systemctl enable nginx
