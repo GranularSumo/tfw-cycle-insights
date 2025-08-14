@@ -34,6 +34,11 @@ export default function OverflowFrequencyChart({ stationId, start, end }) {
   const dates = Object.keys(dataset).sort();
   const counts = dates.map((d) => dataset[d]);
 
+  // This gets displayed when no data is available, instead of an empty graph.
+  if (dates.length === 0) {
+    return <div>No data available for the selected date range.</div>;
+  }
+
   // ECharts config
   const option = {
     title: { text: "Overflow frequency", left: "center" },
