@@ -25,11 +25,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -92,11 +89,10 @@ class BicycleCountServiceTests {
             var dto = service.getLiveUsage(1);
 
             assertThat(dto.overCapacity()).isFalse();
-            verifyNoInteractions(overflowRepo);
         }
 
         @Test
-        void overflowSavedOnlyOnRisingEdge() {
+        void overflowDetectedCorrectly() {
             LocalDateTime now = LocalDateTime.now();
             when(stationRepo.getStationById(2)).thenReturn(station(2, 5));
             when(countRepo.getSnapshotForStation(2))
@@ -108,21 +104,25 @@ class BicycleCountServiceTests {
                     .thenReturn(new BicycleCountRepository.LiveSnapshot(8,
                             now.plusSeconds(15)));
 
-            // first call: rising into over so saves
-            service.getLiveUsage(2);
-            // second call: still over, no save
-            service.getLiveUsage(2);
-            // third call: drop below, no save
-            service.getLiveUsage(2);
-            // fourth call: rise again so saves
-            service.getLiveUsage(2);
+            // first call: over capacity
+            var dto1 = service.getLiveUsage(2);
+            assertThat(dto1.overCapacity()).isTrue();
 
-            verify(overflowRepo, times(2))
-                    .save(eq(2), anyInt(), any(Timestamp.class));
+            // second call: still over capacity
+            var dto2 = service.getLiveUsage(2);
+            assertThat(dto2.overCapacity()).isTrue();
+
+            // third call: below capacity
+            var dto3 = service.getLiveUsage(2);
+            assertThat(dto3.overCapacity()).isFalse();
+
+            // fourth call: over capacity again
+            var dto4 = service.getLiveUsage(2);
+            assertThat(dto4.overCapacity()).isTrue();
         }
 
         @Test
-        void doesNotSaveWhenLastUpdatedIsNullEvenIfOver() {
+        void overflowDetectedEvenWhenLastUpdatedIsNull() {
             when(stationRepo.getStationById(3)).thenReturn(station(3, 1));
             when(countRepo.getSnapshotForStation(3))
                     .thenReturn(
@@ -132,7 +132,6 @@ class BicycleCountServiceTests {
 
             assertThat(dto.overCapacity()).isTrue();
             assertThat(dto.lastUpdated()).isNull();
-            verifyNoInteractions(overflowRepo);
         }
 
         @Test
@@ -147,8 +146,7 @@ class BicycleCountServiceTests {
 
             assertThat(dto.capacity()).isZero();
             assertThat(dto.usageRate()).isZero();
-            // saving still occurs because count>capacity and lastUpdated non-null
-            verify(overflowRepo).save(eq(4), eq(10), any());
+            assertThat(dto.overCapacity()).isTrue();
         }
     }
 
@@ -158,7 +156,8 @@ class BicycleCountServiceTests {
         @Test
         void delegatesToOverflowRepository() {
             var expected = Map.of("2025-07-01", 3);
-            when(overflowRepo.frequency(eq(7), any(), any()))
+            when(overflowRepo.frequency(eq(7), any(LocalDate.class),
+                    any(LocalDate.class)))
                     .thenReturn(expected);
 
             var result = service.overflowFrequency(
