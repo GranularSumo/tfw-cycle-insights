@@ -1,6 +1,7 @@
 package dream.team.tfwcycleinsights.repository;
 
 import dream.team.tfwcycleinsights.object.Camera;
+import dream.team.tfwcycleinsights.object.Station;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -21,6 +22,11 @@ public class CameraRepository {
         String stationSql = "INSERT INTO station_cameras (station_id, " +
                 "camera_id) VALUES (?, ?)";
         jdbc.update(stationSql, camera.getStationId(), generatedCameraId);
+    }
+
+    public void updateCamera(Camera camera) {
+        String sql = "UPDATE camera SET name = ? WHERE id = ?";
+        jdbc.update(sql, camera.getName(), camera.getId());
     }
 
     public void removeCamera(int cameraId) {

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,6 +27,14 @@ public class CameraController {
     @PostMapping("/cameras")
     public ResponseEntity<Void> addCamera(@RequestBody Camera camera) {
         cameraService.addCamera(camera);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/cameras/{id}")
+    public ResponseEntity<Void> updateCameraName(@PathVariable int id,
+                                                 @RequestBody Camera camera) {
+        camera.setId(id);
+        cameraService.updateCamera(camera);
         return ResponseEntity.ok().build();
     }
 
