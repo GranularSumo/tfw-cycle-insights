@@ -1,13 +1,17 @@
-import {useEffect, useMemo, useContext, useRef} from "react";
+import { useEffect, useMemo, useContext, useRef } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import * as echarts from "echarts";
 import "./OverviewWidget.css";
 import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 
 export default function OverviewWidget() {
-  const { stations, loading, error : stationsError} = useContext(StationsContext);
+  const {
+    stations,
+    loading,
+    error: stationsError,
+  } = useContext(StationsContext);
   const chartRef = useRef(null);
-  const { occupiedCount , error } = useOverviewStream();
+  const { occupiedCount, error } = useOverviewStream();
 
   const totalSpaces = useMemo(
     () =>
@@ -20,7 +24,7 @@ export default function OverviewWidget() {
   );
 
   const availableSpaces =
-      occupiedCount !== null ? totalSpaces - occupiedCount : null;
+    occupiedCount !== null ? totalSpaces - occupiedCount : null;
 
   const usageRate =
     occupiedCount !== null && totalSpaces > 0
@@ -28,11 +32,7 @@ export default function OverviewWidget() {
       : null;
 
   useEffect(() => {
-    if (
-        occupiedCount === null ||
-        availableSpaces === null ||
-        !chartRef.current
-    )
+    if (occupiedCount === null || availableSpaces === null || !chartRef.current)
       return;
 
     const chart = echarts.init(chartRef.current);
@@ -96,14 +96,12 @@ export default function OverviewWidget() {
   }, [occupiedCount, availableSpaces, totalSpaces]);
 
   if (loading) return <div>Loading dashboard…</div>;
-  if (error || stationsError) return <div className="error">Error: {error || stationsError}</div>;
+  if (error || stationsError)
+    return <div className="error">Error: {error || stationsError}</div>;
 
   return (
-      <div className="overview-widget">
-        <div
-            className="chart-container"
-            ref={chartRef}
-        />
-      </div>
+    <div className="overview-widget">
+      <div className="chart-container" ref={chartRef} />
+    </div>
   );
 }

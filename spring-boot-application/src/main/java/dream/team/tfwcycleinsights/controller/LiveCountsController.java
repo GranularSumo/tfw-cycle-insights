@@ -1,6 +1,5 @@
 package dream.team.tfwcycleinsights.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.dto.LiveCountEventDTO;
 import dream.team.tfwcycleinsights.object.BicycleCount;
@@ -39,13 +38,12 @@ public class LiveCountsController {
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload) {
         Map<String, Object> deltaEvent =
                 bicycleCountService.processBicycleCount(payload);
-        
         LiveCountEventDTO eventDTO = new LiveCountEventDTO(
                 (Integer) deltaEvent.get("stationId"),
                 (Integer) deltaEvent.get("delta"),
                 OffsetDateTime.now()
         );
-        
+
         sink.tryEmitNext(eventDTO);
         System.out.println("Emitting delta event: " + eventDTO);
         return ResponseEntity.ok(Collections.singletonMap("status", "received"));
@@ -54,29 +52,28 @@ public class LiveCountsController {
     @GetMapping(value = "/overview/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<LiveCountEventDTO>> streamData() {
         Flux<LiveCountEventDTO> initialState = Flux.just(getCurrentInitialCount());
-        
+
         Flux<LiveCountEventDTO> liveUpdates = sink.asFlux();
-        
+
         Flux<LiveCountEventDTO> combined = Flux.concat(initialState, liveUpdates)
                 .doOnSubscribe(s -> System.out.println("→ [SSE] overview subscriber connected"))
                 .doOnNext(dto -> System.out.println("→ [SSE] emitting overview event: " + dto))
                 .doOnError(err -> System.err.println("→ [SSE] overview flux error: " + err.getMessage()))
                 .doOnCancel(() -> System.out.println("→ [SSE] overview subscriber cancelled"));
-        
         Flux<ServerSentEvent<LiveCountEventDTO>> dataEvents = combined
                 .map(dto -> ServerSentEvent.<LiveCountEventDTO>builder()
                         .data(dto)
                         .build());
-        
+
         Flux<ServerSentEvent<LiveCountEventDTO>> keepAlive =
                 Flux.interval(Duration.ofSeconds(15))
                         .map(i -> ServerSentEvent.<LiveCountEventDTO>builder()
                                 .comment("ping")
                                 .build());
-        
+
         return Flux.merge(keepAlive, dataEvents);
     }
-    
+
     private LiveCountEventDTO getCurrentInitialCount() {
         var snapshot = bicycleCountService.getTotalUsageAcrossAllStations();
         return new LiveCountEventDTO(
@@ -100,8 +97,12 @@ public class LiveCountsController {
         return bicycleCountService.getStationStream(stationId)
                 .doOnSubscribe(s -> System.out.println("→ [SSE] station " + stationId + " subscriber connected"))
                 .doOnNext(data -> System.out.println("→ [SSE] emitting station " + stationId + " event: " + data))
-                .doOnError(err -> System.err.println("→ [SSE] station " + stationId + " flux error: " + err.getMessage()))
-                .doOnCancel(() -> System.out.println("→ [SSE] station " + stationId + " subscriber cancelled"))
+                .doOnError(err -> System.err.println(
+                        "→ [SSE] station " + stationId + " flux error: " + err.getMessage()
+                ))
+                .doOnCancel(() -> System.out.println(
+                        "→ [SSE] station " + stationId + " subscriber cancelled"
+                ))
                 .map(data -> ServerSentEvent.builder(data)
                         .event("stationUpdate")
                         .build());
