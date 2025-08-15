@@ -65,7 +65,6 @@ public class LiveCountsController {
         
         Flux<ServerSentEvent<LiveCountEventDTO>> dataEvents = combined
                 .map(dto -> ServerSentEvent.<LiveCountEventDTO>builder()
-                        .event("liveCount")
                         .data(dto)
                         .build());
         

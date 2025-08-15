@@ -26,7 +26,6 @@ export default function OverviewWidget() {
     occupiedCount !== null && totalSpaces > 0
       ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
       : null;
-  console.log(usageRate);
 
   useEffect(() => {
     if (
