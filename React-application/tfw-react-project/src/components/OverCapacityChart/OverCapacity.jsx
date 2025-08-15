@@ -92,9 +92,6 @@ export default function StationsOverCapacityDonut() {
                     fontSize: 20,
                     fontWeight: "bold",
                 },
-                emphasis: {
-                    label: { show: true, fontSize: 22, fontWeight: "bold" },
-                },
                 labelLine: { show: false },
                 data: [
                     { value: overCapacityCount, name: "Over Capacity", itemStyle: { color: "#ff0000" } },

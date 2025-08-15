@@ -1,12 +1,11 @@
 import {useEffect, useState, useMemo, useContext, useRef} from "react";
 import { StationsContext } from "../../contexts/StationsContext";
-import * as echarts from "echarts";
+import ReactECharts from "echarts-for-react";
 import "./OverviewWidget.css";
 
 export default function OverviewWidget() {
   const { stations, loading, error } = useContext(StationsContext);
   const [occupiedCount, setOccupiedCount] = useState(null);
-  const chartRef = useRef(null);
 
   const totalSpaces = useMemo(
     () =>
@@ -70,17 +69,12 @@ export default function OverviewWidget() {
       : null;
   console.log(usageRate);
 
-  useEffect(() => {
-    if (
-        occupiedCount === null ||
-        availableSpaces === null ||
-        !chartRef.current
-    )
-      return;
+  const chartOption = useMemo(() => {
+    if (occupiedCount === null || availableSpaces === null) {
+      return {};
+    }
 
-    const chart = echarts.init(chartRef.current);
-
-    chart.setOption({
+    return {
       tooltip: {
         trigger: "item",
         formatter: "{b}: {d}%",
@@ -96,7 +90,7 @@ export default function OverviewWidget() {
             left: "center",
             top: "center",
             style: {
-              text: `Total spaces\n${totalSpaces}`,
+              text: `Total Spaces\n${totalSpaces}`,
               fontSize: 20,
               fontWeight: "bold",
               lineHeight: 28,
@@ -131,21 +125,18 @@ export default function OverviewWidget() {
           color: ["#ff0000", "#4caf50"],
         },
       ],
-    });
-
-    return () => {
-      chart.dispose();
     };
   }, [occupiedCount, availableSpaces, totalSpaces]);
+
 
   if (loading) return <div>Loading dashboard…</div>;
   if (error) return <div className="error">Error: {error}</div>;
 
   return (
       <div className="overview-widget">
-        <div
-            className="chart-container"
-            ref={chartRef}
+        <ReactECharts
+          option={chartOption}
+          style={{width: "420px", height: "350px"}}
         />
       </div>
   );
