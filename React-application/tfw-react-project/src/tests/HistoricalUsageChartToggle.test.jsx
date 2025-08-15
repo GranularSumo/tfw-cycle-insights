@@ -9,15 +9,30 @@ vi.mock("react-router", () => ({
 
 vi.mock("react-datepicker", () => ({
   __esModule: true,
-  default: ({ selected, onChange, ...rest }) => (
-    <input
-      {...rest}
-      data-testid="datepicker"
-      type="date"
-      value={selected ? selected.toLocaleDateString("sv-SE") : ""}
-      onChange={(e) => onChange(new Date(e.target.value))}
-    />
-  ),
+  default: ({ selected, onChange, className, placeholder, disabled, ...htmlProps }) => {
+    // Only pass through valid HTML input props, filter out DatePicker-specific props
+    const validProps = {};
+    const validInputProps = ['id', 'name', 'required', 'autoComplete', 'tabIndex'];
+    
+    validInputProps.forEach(prop => {
+      if (htmlProps[prop] !== undefined) {
+        validProps[prop] = htmlProps[prop];
+      }
+    });
+
+    return (
+      <input
+        {...validProps}
+        data-testid="datepicker"
+        type="date"
+        className={className}
+        placeholder={placeholder}
+        disabled={disabled}
+        value={selected ? selected.toLocaleDateString("sv-SE") : ""}
+        onChange={(e) => onChange(new Date(e.target.value))}
+      />
+    );
+  },
 }));
 
 vi.mock("echarts-for-react", () => ({

@@ -97,7 +97,7 @@ export default function OverviewWidget() {
 
   if (loading) return <div>Loading dashboard…</div>;
   if (error || stationsError)
-    return <div className="error">Error: {error || stationsError}</div>;
+    return <div className="error">Error: {(error || stationsError)?.message || error || stationsError}</div>;
 
   return (
     <div className="overview-widget">
