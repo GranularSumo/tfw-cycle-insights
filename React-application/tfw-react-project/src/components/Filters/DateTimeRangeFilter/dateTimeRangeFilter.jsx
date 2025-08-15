@@ -44,9 +44,9 @@ export default function DateTimeRangeFilter({ value, onChange }) {
 
   const { start, end } = range;
 
-    useEffect(() => {
-        onChange(range);
-    }, [range, onChange]);
+  useEffect(() => {
+    onChange(range);
+  }, [range, onChange]);
 
   return (
     <fieldset className="date-time-range-filter">

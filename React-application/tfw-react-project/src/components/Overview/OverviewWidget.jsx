@@ -1,4 +1,4 @@
-import {useEffect, useState, useMemo, useContext, useRef} from "react";
+import { useEffect, useState, useMemo, useContext, useRef } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import * as echarts from "echarts";
 import "./OverviewWidget.css";
@@ -71,11 +71,7 @@ export default function OverviewWidget() {
   console.log(usageRate);
 
   useEffect(() => {
-    if (
-        occupiedCount === null ||
-        availableSpaces === null ||
-        !chartRef.current
-    )
+    if (occupiedCount === null || availableSpaces === null || !chartRef.current)
       return;
 
     const chart = echarts.init(chartRef.current);
@@ -142,11 +138,8 @@ export default function OverviewWidget() {
   if (error) return <div className="error">Error: {error}</div>;
 
   return (
-      <div className="overview-widget">
-        <div
-            className="chart-container"
-            ref={chartRef}
-        />
-      </div>
+    <div className="overview-widget">
+      <div className="chart-container" ref={chartRef} />
+    </div>
   );
 }
