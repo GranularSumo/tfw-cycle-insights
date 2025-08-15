@@ -1,37 +1,31 @@
 import React from "react";
 import { NavLink } from "react-router";
+import tfwLogo from "../../assets/tfw_logo.jpg";
 import styles from "./Sidebar.module.css";
 
 export default function Sidebar() {
   return (
     <div id={styles.sidebar}>
       <div id={styles.mainBranding}>
-        <h1>
-          Transport
-          <br />
-          for
-          <br />
-          Wales
-        </h1>
+        <img src={tfwLogo} alt="Transport for Wales" className={styles.logoImage} />
       </div>
 
       <div className={styles.separator} />
-      <div className="separator"></div>
-      &nbsp;
-      <div id={styles.topNav}>
+
+      <nav id={styles.topNav}>
         <NavLink
           to="/"
           className={({ isActive }) =>
-            isActive ? styles.activeView : undefined
+            isActive ? `${styles.navLink} ${styles.activeView}` : styles.navLink
           }
         >
-          Overview
+          Dashboard
         </NavLink>
 
         <NavLink
           to="/stations"
           className={({ isActive }) =>
-            isActive ? styles.activeView : undefined
+            isActive ? `${styles.navLink} ${styles.activeView}` : styles.navLink
           }
         >
           Stations
@@ -40,7 +34,7 @@ export default function Sidebar() {
         <NavLink
           to="/reports"
           className={({ isActive }) =>
-            isActive ? styles.activeView : undefined
+            isActive ? `${styles.navLink} ${styles.activeView}` : styles.navLink
           }
         >
           Reports
@@ -49,17 +43,15 @@ export default function Sidebar() {
         <NavLink
           to="/admin"
           className={({ isActive }) =>
-            isActive ? styles.activeView : undefined
+            isActive ? `${styles.navLink} ${styles.activeView}` : styles.navLink
           }
         >
           Admin
         </NavLink>
-        &nbsp;
-      </div>
+      </nav>
 
       <div className={styles.separator} />
-
-      <div className={styles.branding}>Bicycle Capacity Tracking</div>
+      <div className={styles.bottomText}>Bicycle Capacity Tracker</div>
     </div>
   );
 }
