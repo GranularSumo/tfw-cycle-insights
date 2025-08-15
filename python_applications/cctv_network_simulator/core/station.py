@@ -49,7 +49,7 @@ class Station:
             "operational": operational,
             "malfunctioning": malfunctioning,
             "recovering": recovering,
-            "operational_percentage": (operational / total_cameras) * 100
+            "operational_percentage": (operational / total_cameras) * 100 if total_cameras > 0 else 0
         }
 
     def start_cameras(self):
