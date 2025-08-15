@@ -3,11 +3,8 @@ import { vi } from "vitest";
 import OverviewWidget from "../components/Overview/OverviewWidget.jsx";
 import { StationsContext } from "../contexts/StationsContext";
 
-vi.mock("echarts", () => ({
-  init: vi.fn(() => ({
-    setOption: vi.fn(),
-    dispose: vi.fn(),
-  })),
+vi.mock("echarts-for-react", () => ({
+  default: vi.fn(() => <div data-testid="react-echarts-mock" />),
 }));
 
 class MockEventSource {

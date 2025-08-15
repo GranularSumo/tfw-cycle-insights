@@ -1,13 +1,12 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useState, useMemo } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
-import * as echarts from "echarts";
+import ReactECharts from "echarts-for-react";
 import { useNavigate } from "react-router-dom";
 import "./LiveLeaderboard.css";
 
 const LiveLeaderboard = () => {
   const { stations } = useContext(StationsContext);
   const [topStations, setTopStations] = useState([]);
-  const chartRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -44,13 +43,19 @@ const LiveLeaderboard = () => {
     fetchUsageRates();
   }, [stations]);
 
-  useEffect(() => {
-    if (!topStations.length) return;
+  const chartOption = useMemo(() => {
+    if (!topStations.length) {
+      return {
+        title: {
+          text: "Loading Top 5 Stations...",
+          left: "center",
+        },
+      };
+    }
 
-    const chart = echarts.init(chartRef.current);
     const data = [...topStations];
 
-    chart.setOption({
+    return {
       title: {
         text: "Top 5 Stations by Usage",
         left: "center",
@@ -93,23 +98,28 @@ const LiveLeaderboard = () => {
           barWidth: "30%",
         },
       ],
-    });
-
-    chart.on("click", (params) => {
-      const station = data.find((s) => s.name === params.name);
-      if (station?.id) {
-        navigate(`/stations/${station.id}`);
-      }
-    });
-
-    return () => {
-      chart.dispose();
     };
-  }, [navigate, topStations]);
+  }, [topStations]);
+
+  const handleChartClick = (params) => {
+    const station = topStations.find((s) => s.name === params.name);
+    if (station?.id) {
+      navigate(`/stations/${station.id}`);
+    }
+  };
+
+  const chartEvents = {
+    click: handleChartClick,
+  };
 
   return (
     <div className="leaderboard">
-      <div className="bar-chart" ref={chartRef} />
+      <ReactECharts
+        option={chartOption}
+        onEvents={chartEvents}
+        style={{ width: "100%", height: "100%" }}
+        className="bar-chart"
+      />
     </div>
   );
 };

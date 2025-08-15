@@ -80,6 +80,8 @@ const StationMap = () => {
           id: station.id,
           itemStyle: {
             color: colour,
+            borderColor: '#000000',
+            borderWidth: 2,
           },
         };
       });
@@ -95,12 +97,16 @@ const StationMap = () => {
       },
       geo: {
         map: "tfw-map",
-        roam: true,
-        zoom: 1.2,
+        roam: 'scale',
+        left: 1,
+        right: 1,
+        top: 1,
+        bottom: 1,
+        zoom: 1.0,
         centre: [415, 415],
         scaleLimit: {
-          min: 0.8,
-          max: 2.5,
+          min: 1.0,
+          max: 3.0,
         },
         silent: true,
       },
@@ -110,7 +116,8 @@ const StationMap = () => {
           coordinateSystem: "geo",
           geoIndex: 0,
           symbolSize: function (params) {
-            return params[2] * 15 + 7;
+            const calculated = params[2] * 23 + 13;
+            return Math.min(calculated, 45); // Cap at 45 pixels
           },
           data: seriesData,
         },
@@ -124,10 +131,63 @@ const StationMap = () => {
       }
     });
 
+    // Add pan constraints based on zoom level
+    chart.on('georoam', function () {
+      const option = chart.getOption();
+      const currentZoom = option.geo[0].zoom || 1.0;
+      const currentCenter = option.geo[0].center || [415, 415];
+      
+      if (currentZoom <= 1.0) {
+        // At default zoom or below, reset to center and prevent panning
+        chart.setOption({
+          geo: {
+            center: [415, 415],
+            zoom: Math.max(currentZoom, 1.0), // Ensure zoom doesn't go below 1.0
+            roam: 'scale' // Only allow scaling when at minimum zoom
+          }
+        }, false);
+      } else {
+        // When zoomed in, allow panning but constrain to map boundaries
+        // Map SVG bounds are roughly 0-830 for both X and Y
+        const mapSize = 830;
+        const centerX = currentCenter[0];
+        const centerY = currentCenter[1];
+        
+        // Calculate visible area based on zoom - higher zoom means smaller visible area
+        const visibleArea = mapSize / currentZoom;
+        const halfVisible = visibleArea / 2;
+        
+        // Constrain center so that the visible area doesn't go outside map bounds
+        const minCenter = halfVisible;
+        const maxCenter = mapSize - halfVisible;
+        
+        const constrainedX = Math.max(minCenter, Math.min(maxCenter, centerX));
+        const constrainedY = Math.max(minCenter, Math.min(maxCenter, centerY));
+        
+        // Only update if position changed (to avoid infinite loops)
+        if (Math.abs(constrainedX - centerX) > 1 || Math.abs(constrainedY - centerY) > 1) {
+          chart.setOption({
+            geo: {
+              center: [constrainedX, constrainedY],
+              zoom: currentZoom,
+              roam: true // Allow both panning and scaling when zoomed in
+            }
+          }, false);
+        } else {
+          // Just ensure roam is enabled without changing position
+          chart.setOption({
+            geo: {
+              roam: true
+            }
+          }, false);
+        }
+      }
+    });
+
     return () => chart.dispose();
   }, [navigate, stationsWithUsage]);
 
-  return <div style={{ width: "100vh", height: "100vh" }} ref={chartRef}></div>;
+  return <div style={{ width: "100%", height: "100%" }} ref={chartRef}></div>;
 };
 
 export default StationMap;
