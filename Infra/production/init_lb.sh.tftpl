@@ -1,0 +1,28 @@
+#!/bin/bash
+set -eux
+
+exec > >(tee -a /var/log/cloud-init-lb.log) 2>&1
+echo "Starting load balancer setup at $(date)"
+
+apt-get update -y
+
+echo "Installing nginx..."
+apt-get install nginx -y
+
+echo "Configuring nginx for load balancing..."
+
+# Remove the default site to prevent conflicts
+rm -f /etc/nginx/sites-enabled/default
+
+cat > /etc/nginx/nginx.conf << 'EOF'
+${nginx_config}
+EOF
+
+nginx -t
+
+systemctl enable nginx
+systemctl stop nginx
+systemctl start nginx
+
+echo "Load balancer deployment completed successfully at $(date)"
+echo "Nginx is running on ports 8000 (YOLO) and 8001 (Calibrator)"

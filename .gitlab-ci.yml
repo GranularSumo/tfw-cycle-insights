@@ -7,6 +7,9 @@ stages:
   - build
   - deploy-staging
   - staging
+  - build-production
+  - deploy-production
+  - production
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -17,8 +20,8 @@ variables:
   DEFAULT_BRANCH: "$CI_DEFAULT_BRANCH"
 
   # flags to bypass rules for testing.
-  FORCE_BUILD: "false"   # set to "true" to build images on a branch that isn't main
-  FORCE_STAGING: "false" # set to "true" to run staging plan/apply/smoke on a branch that isn't main
+  FORCE_BUILD: "false"       # set to "true" to build images on a branch that isn't main
+  FORCE_STAGING: "false"     # set to "true" to run staging plan/apply/smoke on a branch that isn't main
 
 # ==================================================================================
 # Python
@@ -258,7 +261,14 @@ react-lint:
       --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}" \
       --destination "${DEST_BASE}:${CI_PIPELINE_IID}" \
       --destination "${DEST_BASE}:staging-latest"
-
+  rules:
+    - if: '$FORCE_BUILD == "true"'
+      when: on_success
+    - if: '$CI_COMMIT_TAG'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+    - when: never
 
 docker-build-spring:
   <<: *build-via-kaniko
@@ -271,12 +281,7 @@ docker-build-spring:
       optional: true
     - job: java-test
       optional: true
-  rules:
-    - if: '$FORCE_BUILD == "true"'
-      when: on_success
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success
-    - when: never
+
 
 
 docker-build-python:
@@ -437,3 +442,195 @@ staging_teardown:
       when: manual
     - when: never
   timeout: 10m
+
+# ==================================================================================
+# Production Build
+
+.production_rules: &production_rules
+  - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+    when: on_success
+  - when: never
+
+.build-via-kaniko-production: &build-via-kaniko-production
+  stage: build-production
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  variables:
+    DOCKER_CONFIG: /kaniko/.docker
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - |
+      cat > /kaniko/.docker/config.json <<EOF
+      {
+        "auths": {
+          "${CI_REGISTRY}": {
+            "username": "${CI_REGISTRY_USER}",
+            "password": "${CI_REGISTRY_PASSWORD}"
+          }
+        }
+      }
+      EOF
+  script: |
+    DEST_BASE="${CI_REGISTRY_IMAGE}/${IMAGE_NAME}"
+    if [ -n "$CI_COMMIT_TAG" ]; then
+      # Use git tag as version for normal production deployments
+      TAG="$CI_COMMIT_TAG"
+    else
+      # Use "test-latest" for override deployments
+      TAG="test-latest"
+    fi
+    /kaniko/executor \
+      --context "${CI_PROJECT_DIR}/${CONTEXT_DIR}" \
+      --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}" \
+      --destination "${DEST_BASE}:${TAG}"
+
+docker-build-spring-production:
+  <<: *build-via-kaniko-production
+  variables:
+    CONTEXT_DIR: $SPRING_APP_DIR
+    DOCKERFILE_PATH: $SPRING_APP_DIR/Dockerfile
+    IMAGE_NAME: spring
+  needs:
+    - job: java-lint
+      optional: true
+    - job: java-test
+      optional: true
+  rules: *production_rules
+
+docker-build-react-production:
+  <<: *build-via-kaniko-production
+  variables:
+    CONTEXT_DIR: $REACT_APP_DIR
+    DOCKERFILE_PATH: $REACT_APP_DIR/Dockerfile
+    IMAGE_NAME: react
+  needs:
+    - job: react-lint
+      optional: true
+    - job: react-test
+      optional: true
+  rules: *production_rules
+
+docker-build-python-production:
+  <<: *build-via-kaniko-production
+  variables:
+    CONTEXT_DIR: python_applications
+    DOCKERFILE_PATH: python_applications/Dockerfile.yolo
+    IMAGE_NAME: yolo
+  needs:
+    - job: python-lint
+      optional: true
+    - job: python-test
+      optional: true
+  rules: *production_rules
+
+docker-build-calibrator-production:
+  <<: *build-via-kaniko-production
+  variables:
+    CONTEXT_DIR: python_applications
+    DOCKERFILE_PATH: python_applications/Dockerfile.camera.calibrator
+    IMAGE_NAME: calibrator
+  needs:
+    - job: python-lint
+      optional: true
+    - job: python-test
+      optional: true
+  rules: *production_rules
+
+# ==================================================================================
+# Production Deploy
+
+.production_tf_common: &production_tf_common
+  image:
+    name: hashicorp/terraform:light
+    entrypoint: [""]
+  resource_group: production
+  interruptible: false
+  variables:
+    TERRAFORM_WORKING_DIR: "Infra/production"
+    
+    TF_VAR_spring_image: "$CI_REGISTRY_IMAGE/spring:$CI_COMMIT_TAG"
+    TF_VAR_react_image: "$CI_REGISTRY_IMAGE/react:$CI_COMMIT_TAG"
+    TF_VAR_python_image: "$CI_REGISTRY_IMAGE/yolo:$CI_COMMIT_TAG"
+    TF_VAR_calibrator_image: "$CI_REGISTRY_IMAGE/calibrator:$CI_COMMIT_TAG"
+    
+    TF_VAR_registry_url: "$CI_REGISTRY"
+    TF_VAR_deploy_user: "$CI_DEPLOY_USER"
+    TF_VAR_deploy_password: "$CI_DEPLOY_PASSWORD"
+    
+    TF_VAR_openstack_auth_url: "$OS_AUTH_URL"
+    TF_VAR_openstack_project_name: "$OS_PROJECT_NAME"
+    TF_VAR_openstack_user_name: "$OS_USERNAME"
+    TF_VAR_openstack_password: "$OS_PASSWORD"
+    TF_VAR_openstack_region: "$OS_REGION_NAME"
+    
+    TF_VAR_frontend_floating_ip: "$PROD_FRONTEND_IP"
+    TF_VAR_database_url: "$PROD_DATABASE_URL"
+
+    TF_HTTP_ADDRESS: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/production"
+    TF_HTTP_LOCK_ADDRESS: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/production/lock"
+    TF_HTTP_UNLOCK_ADDRESS: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/production/lock"
+    TF_HTTP_LOCK_METHOD: "POST"
+    TF_HTTP_UNLOCK_METHOD: "DELETE"
+    TF_HTTP_RETRY_WAIT_MIN: "5"
+    TF_HTTP_USERNAME: "gitlab-ci-token"
+    TF_HTTP_PASSWORD: "$CI_JOB_TOKEN"
+  before_script:
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" init -input=false -reconfigure
+
+production_deploy:
+  stage: deploy-production
+  <<: *production_tf_common
+  needs:
+    - docker-build-react-production
+    - docker-build-python-production
+    - docker-build-spring-production
+    - docker-build-calibrator-production
+  script:
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" plan -out=plan.tfplan -lock-timeout=10m
+    - terraform -chdir="$TERRAFORM_WORKING_DIR" apply -auto-approve -lock-timeout=10m plan.tfplan
+    - echo "FRONTEND_URL=http://$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw frontend_public_ip)" > Infra/production/deploy.env
+    - echo "API_URL=http://$(terraform -chdir="$TERRAFORM_WORKING_DIR" output -raw api_public_ip):8080" >> Infra/production/deploy.env
+  artifacts:
+    reports:
+      dotenv: "Infra/production/deploy.env"
+  rules: *production_rules
+  timeout: 30m
+
+production_smoke_test:
+  stage: production
+  image: curlimages/curl:latest
+  resource_group: production
+  needs:
+    - job: production_deploy
+      artifacts: true
+  environment:
+    name: production
+    url: $FRONTEND_URL
+  script: |
+    echo "FRONTEND_URL=${FRONTEND_URL:-<empty>}"
+    echo "API_URL=${API_URL:-<empty>}"
+    [ -z "$FRONTEND_URL" ] && { echo "Frontend URL missing"; exit 1; }
+    [ -z "$API_URL" ] && { echo "API URL missing"; exit 1; }
+    
+    # Test frontend
+    i=1; while [ $i -le 20 ]; do
+      CODE=$(curl -sS -o /dev/null -I -w "%{http_code}" --max-time 10 "$FRONTEND_URL" || true)
+      echo "Frontend test $i: HTTP $CODE"
+      [ "$CODE" = "200" ] && break
+      i=$((i+1)); sleep 45
+    done
+    [ "$CODE" != "200" ] && { echo "Frontend health check failed"; exit 1; }
+    
+    # Test API
+    i=1; while [ $i -le 20 ]; do
+      CODE=$(curl -sS -o /dev/null -I -w "%{http_code}" --max-time 10 "$API_URL/api/stations" || true)
+      echo "API test $i: HTTP $CODE"  
+      [ "$CODE" = "200" ] && break
+      i=$((i+1)); sleep 45
+    done
+    [ "$CODE" != "200" ] && { echo "API health check failed"; exit 1; }
+    
+    echo "Production deployment is healthy!"
+  rules: *production_rules
+  timeout: 20m
