@@ -46,7 +46,7 @@ function CameraManager() {
     if (stations.length > 0) {
       fetchAllCameras();
     }
-  }, [stations]);
+  }, [fetchAllCameras, stations]);
 
   const MAX_NAME_LENGTH = 50;
 
