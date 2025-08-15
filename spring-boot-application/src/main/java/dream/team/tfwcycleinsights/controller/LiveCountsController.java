@@ -47,7 +47,7 @@ public class LiveCountsController {
         return ResponseEntity.ok(Collections.singletonMap("status", "received"));
     }
 
-    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping(value = "/overview/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<String>> streamData() {
         return sink.asFlux()
                 .doOnSubscribe(s -> System.out.println("→ [SSE] subscriber connected"))
