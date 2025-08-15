@@ -4,6 +4,7 @@ import {
   useState,
   useRef,
   useLayoutEffect,
+  useCallback,
 } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import DropdownFilter from "../DropdownFilter/DropdownFilter";
@@ -26,7 +27,7 @@ function CameraManager() {
 
   const [allCameras, setAllCameras] = useState([]);
 
-  const fetchAllCameras = async () => {
+  const fetchAllCameras = useCallback(async () => {
     try {
       const promises = stations.map((station) =>
         fetch(`/api/stations/${station.id}/cameras`)
@@ -40,7 +41,7 @@ function CameraManager() {
       console.error("Error fetching all cameras:", err);
       setAllCameras([]);
     }
-  };
+  }, [stations]);
 
   useEffect(() => {
     if (stations.length > 0) {
