@@ -26,10 +26,10 @@ export default function OverviewWidget() {
   const availableSpaces =
     occupiedCount !== null ? totalSpaces - occupiedCount : null;
 
-  const usageRate =
-    occupiedCount !== null && totalSpaces > 0
-      ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
-      : null;
+  // const usageRate =
+  //   occupiedCount !== null && totalSpaces > 0
+  //     ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
+  //     : null;
 
   useEffect(() => {
     if (occupiedCount === null || availableSpaces === null || !chartRef.current)
