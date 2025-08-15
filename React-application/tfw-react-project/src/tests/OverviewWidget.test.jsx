@@ -66,7 +66,7 @@ describe("OverviewWidget", () => {
     });
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith("api/overview/current-count");
+      expect(mockFetch).toHaveBeenCalledWith("/api/overview/current-count");
     });
   });
 
@@ -151,8 +151,8 @@ describe("OverviewWidget", () => {
       json: async () => ({ count: 5 }),
     });
 
-    const consoleErrorSpy = vi
-      .spyOn(console, "error")
+    const consoleWarnSpy = vi
+      .spyOn(console, "warn")
       .mockImplementation(() => {});
 
     renderWithStations({
@@ -169,9 +169,9 @@ describe("OverviewWidget", () => {
       MockEventSource.instances[0].onerror("test-error");
     });
 
-    expect(consoleErrorSpy).toHaveBeenCalled();
+    expect(consoleWarnSpy).toHaveBeenCalled();
 
-    consoleErrorSpy.mockRestore();
+    consoleWarnSpy.mockRestore();
   });
 
   it("cleans up EventSource on unmount", async () => {
