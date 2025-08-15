@@ -1,70 +1,68 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useRef } from "react";
 import ReactECharts from "echarts-for-react";
 import { StationsContext } from "../../contexts/StationsContext.js";
-import "./OverCapacity.css"
+import "./OverCapacity.css";
+import { ENDPOINTS } from "../../api.js";
 
 export default function StationsOverCapacityDonut() {
-    const { stations } = useContext(StationsContext);
-    const [overCapacityCount, setOverCapacityCount] = useState(0);
+  const { stations } = useContext(StationsContext);
+  const [overCapacityCount, setOverCapacityCount] = useState(0);
+  const stationsStateRef = useRef(new Map());
 
-    useEffect(() => {
-        let isMounted = true;
+  useEffect(() => {
+    const initializeStationStates = async () => {
+      const stationStates = new Map();
 
-        const fetchInitialCounts = async () => {
-            try {
-                const results = await Promise.all(
-                    stations.map(async (station) => {
-                        const res = await fetch(`/api/stations/${station.id}/current-usage`);
-                        const usage = await res.json();
-                        return usage.currentCount > station.capacity;
-                    })
-                );
-                if (isMounted) {
-                    setOverCapacityCount(results.filter(Boolean).length);
-                }
-            } catch (err) {
-                console.error("Failed to fetch over capacity data:", err);
+      const results = await Promise.all(
+        stations.map(async (station) => {
+          const res = await fetch(ENDPOINTS.STATION_CURRENT_USAGE(station.id));
+          const usage = await res.json();
+          const isOver = usage.currentCount > station.capacity;
+          stationStates.set(station.id, isOver);
+          return isOver;
+        }),
+      );
+      stationsStateRef.current = stationStates;
+      setOverCapacityCount(results.filter(Boolean).length);
+    };
+
+    initializeStationStates();
+
+    // SSE global listener
+    const es = new EventSource(ENDPOINTS.OVERVIEW_STREAM());
+    es.onmessage = (e) => {
+      try {
+        const { stationId } = JSON.parse(e.data);
+
+        fetch(ENDPOINTS.STATION_CURRENT_USAGE(stationId))
+          .then((res) => res.json())
+          .then((usage) => {
+            const station = stations.find((s) => s.id === stationId);
+            if (!station) return;
+
+            const isOverNow = usage.currentCount > station.capacity;
+            const wasOver = stationsStateRef.current.get(stationId) || false;
+
+            stationsStateRef.current.set(stationId, isOverNow);
+
+            if (isOverNow && !wasOver) {
+              setOverCapacityCount((prev) => prev + 1);
+            } else if (!isOverNow && wasOver) {
+              setOverCapacityCount((prev) => prev - 1);
             }
-        };
+          });
+      } catch (err) {
+        console.error("Invalid SSE JSON: " + err);
+      }
+    };
 
-        fetchInitialCounts();
+    return () => {
+      es.close();
+    };
+  }, [stations]);
 
-        // SSE global listener
-        const es = new EventSource(`/api/stream`);
-        es.onmessage = (e) => {
-            try {
-                const { delta, stationId } = JSON.parse(e.data);
-                console.log(delta);
-                setOverCapacityCount((prevCount) => {
-                    const station = stations.find((s) => s.id === stationId);
-                    if (!station) return prevCount;
-
-                    fetch(`/api/stations/${stationId}/current-usage`)
-                        .then((res) => res.json())
-                        .then((usage) => {
-                            setOverCapacityCount((current) => {
-                                const isOver = usage.currentCount > station.capacity;
-                                const wasOver = station.currentCount > station.capacity;
-                                if (isOver && !wasOver) return current + 1;
-                                if (!isOver && wasOver) return current - 1;
-                                return current;
-                            });
-                        });
-                    return prevCount;
-                });
-            } catch (err) {
-                console.error("Invalid SSE JSON: " + err);
-            }
-        };
-
-        return () => {
-            isMounted = false;
-            es.close();
-        };
-    }, [stations]);
-
-    const totalStations = stations.length;
-    const underCapacityCount = totalStations - overCapacityCount;
+  const totalStations = stations.length;
+  const underCapacityCount = totalStations - overCapacityCount;
 
     const option = {
         title: {
@@ -94,16 +92,21 @@ export default function StationsOverCapacityDonut() {
                 },
                 labelLine: { show: false },
                 data: [
-                    { value: overCapacityCount, name: "Over Capacity", itemStyle: { color: "#ff0000" } },
-                    { value: underCapacityCount, name: "Under Capacity", itemStyle: { color: "#4caf50" } },
-                ],
-            },
+                    { value: overCapacityCount, name: "Over Capacity", itemStyle: { color: "#ff0000" } ,
+          },
+          {
+            value: underCapacityCount,
+            name: "Under Capacity",
+            itemStyle: { color: "#4caf50" },
+          },
         ],
-    };
+      },
+    ],
+  };
 
-    return (
-        <div className="donut-chart-container">
-            <ReactECharts option={option} />
-        </div>
-    );
+  return (
+    <div className="donut-chart-container">
+      <ReactECharts option={option} />
+    </div>
+  );
 }

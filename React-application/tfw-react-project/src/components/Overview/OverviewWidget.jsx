@@ -1,11 +1,16 @@
-import {useEffect, useState, useMemo, useContext, useRef} from "react";
+import { useMemo, useContext } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import ReactECharts from "echarts-for-react";
 import "./OverviewWidget.css";
+import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 
 export default function OverviewWidget() {
-  const { stations, loading, error } = useContext(StationsContext);
-  const [occupiedCount, setOccupiedCount] = useState(null);
+  const {
+    stations,
+    loading,
+    error: stationsError,
+  } = useContext(StationsContext);
+  const { occupiedCount, error } = useOverviewStream();
 
   const totalSpaces = useMemo(
     () =>
@@ -17,61 +22,22 @@ export default function OverviewWidget() {
     [stations],
   );
 
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadInitialCount = async () => {
-      try {
-        const res = await fetch("api/overview/current-count");
-        if (!res.ok) throw new Error(res.statusText);
-        const data = await res.json();
-        if (isMounted && typeof data.count === "number") {
-          setOccupiedCount(data.count);
-        }
-      } catch (error) {
-        console.error("Initial DB fetch failed", error);
-      }
-    };
-
-    loadInitialCount();
-
-    const es = new EventSource("/api/stream");
-
-    es.onmessage = (e) => {
-      try {
-        const { delta } = JSON.parse(e.data);
-        if (isMounted && typeof delta === "number") {
-          setOccupiedCount((prev) => (prev !== null ? prev + delta : delta));
-          console.log("Delta received: ", delta);
-        }
-      } catch (err) {
-        console.error("Invalid SSE JSON or missing delta:", err);
-      }
-    };
-
-    es.onerror = (err) => {
-      console.error("SSE connection error:", err);
-      es.close();
-    };
-
-    return () => {
-      isMounted = false;
-      es.close();
-      console.log("SSE connection closed.");
-    };
-  }, []);
-
   const availableSpaces =
     occupiedCount !== null ? totalSpaces - occupiedCount : null;
-  const usageRate =
-    occupiedCount !== null && totalSpaces > 0
-      ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
-      : null;
-  console.log(usageRate);
+
+  // const usageRate =
+  //   occupiedCount !== null && totalSpaces > 0
+  //     ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
+  //     : null;
 
   const chartOption = useMemo(() => {
     if (occupiedCount === null || availableSpaces === null) {
-      return {};
+      return {
+        title: {
+          text: "Loading...",
+          left: "center",
+        },
+      };
     }
 
     return {
@@ -130,7 +96,8 @@ export default function OverviewWidget() {
 
 
   if (loading) return <div>Loading dashboard…</div>;
-  if (error) return <div className="error">Error: {error}</div>;
+  if (error || stationsError)
+    return <div className="error">Error: {(error || stationsError)?.message || error || stationsError}</div>;
 
   return (
       <div className="overview-widget">

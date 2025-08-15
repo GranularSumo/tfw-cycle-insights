@@ -27,8 +27,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class BicycleCountService {
     private final BicycleCountRepository bicycleCountRepository;
     private final StationRepository stationRepository;
-    private final List<Integer> counts = new ArrayList<>();
     private final OverflowRepository overflowRepository;
+    private final ObjectMapper objectMapper;
+    private final List<Integer> counts = new ArrayList<>();
     private final Map<Integer, Boolean> lastState = new ConcurrentHashMap<>();
     final Map<Integer, Sinks.Many<String>> stationSinks =
             new ConcurrentHashMap<>();
@@ -114,7 +115,7 @@ public class BicycleCountService {
 
     private void emitToStation(int stationId, Map<String, Object> event) {
         try {
-            String json = new ObjectMapper().writeValueAsString(event);
+            String json = objectMapper.writeValueAsString(event);
             Sinks.Many<String> sink = stationSinks.get(stationId);
             if (sink != null) {
                 sink.tryEmitNext(json);

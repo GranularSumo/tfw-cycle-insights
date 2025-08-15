@@ -36,14 +36,14 @@ class LiveCountsControllerTest {
         objectMapper = new ObjectMapper();
 
         LiveCountsController controller =
-                new LiveCountsController(jdbcTemplate, objectMapper, bicycleCountService);
+                new LiveCountsController(objectMapper, bicycleCountService);
         webTestClient = WebTestClient.bindToController(controller).build();
     }
 
     @Test
     void testHandleUpload() throws Exception {
         BicycleCount payload = new BicycleCount();
-        Map<String, Object> mockResponse = Map.of("delta", 5);
+        Map<String, Object> mockResponse = Map.of("stationId", 1, "delta", 5);
 
         when(bicycleCountService.processBicycleCount(any())).thenReturn(mockResponse);
 
@@ -61,19 +61,12 @@ class LiveCountsControllerTest {
 
     @Test
     void testStreamData() {
-        BicycleCount payload = new BicycleCount();
-        Map<String, Object> mockResponse = Map.of("delta", 2);
-        when(bicycleCountService.processBicycleCount(any())).thenReturn(mockResponse);
-
-        webTestClient.post()
-                .uri("/api/upload")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(BodyInserters.fromValue(payload))
-                .exchange()
-                .expectStatus().isOk();
+        var snapshot = new BicycleCountRepository
+                .LiveSnapshot(42, LocalDateTime.of(2025, 8, 6, 12, 0));
+        when(bicycleCountService.getTotalUsageAcrossAllStations()).thenReturn(snapshot);
 
         webTestClient.get()
-                .uri("/api/stream")
+                .uri("/api/overview/stream")
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .exchange()
                 .expectStatus().isOk()
