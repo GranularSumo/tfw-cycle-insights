@@ -29,4 +29,14 @@ public class HistoricalDataController {
         return historicalDataService.getDailyAveragesByStation(id, start,
                 end);
     }
+
+    @GetMapping("/stations/{id}/max-counts")
+    public Map<String, Integer> getMaxCounts(
+            @PathVariable int id,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
+        return historicalDataService.getMaxCountsByStation(id, start, end);
+    }
 }
