@@ -13,12 +13,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -49,8 +51,26 @@ class CameraControllerTests {
     }
 
     @Test
-    void testRemoveCamera() throws Exception {
+    void testUpdateCamera() throws Exception {
+        doNothing().when(cameraService).updateCamera(any(Camera.class));
 
+        mockMvc.perform(put("/api/cameras/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                              "name": "Test"
+                            }
+                            """))
+                .andExpect(status().isOk());
+
+        verify(cameraService).updateCamera(argThat(camera ->
+                camera.getId() == 1 &&
+                        "Test".equals(camera.getName())
+        ));
+    }
+
+    @Test
+    void testRemoveCamera() throws Exception {
         doNothing().when(cameraService).removeCamera(5);
 
         mockMvc.perform(delete("/api/cameras/5"))

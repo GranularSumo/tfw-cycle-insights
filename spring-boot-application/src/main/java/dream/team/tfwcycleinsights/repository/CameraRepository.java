@@ -1,7 +1,6 @@
 package dream.team.tfwcycleinsights.repository;
 
 import dream.team.tfwcycleinsights.object.Camera;
-import dream.team.tfwcycleinsights.object.Station;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;

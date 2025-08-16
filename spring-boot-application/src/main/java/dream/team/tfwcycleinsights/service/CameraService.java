@@ -1,7 +1,6 @@
 package dream.team.tfwcycleinsights.service;
 
 import dream.team.tfwcycleinsights.object.Camera;
-import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.CameraRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
