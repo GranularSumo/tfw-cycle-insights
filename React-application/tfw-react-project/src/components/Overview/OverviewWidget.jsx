@@ -57,7 +57,7 @@ export default function OverviewWidget() {
             top: "center",
             style: {
               text: `Total Spaces\n${totalSpaces}`,
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: "bold",
               lineHeight: 28,
               textAlign: "center",
@@ -85,10 +85,25 @@ export default function OverviewWidget() {
             length2: 15,
           },
           data: [
-            { value: occupiedCount, name: "Occupied" },
-            { value: availableSpaces, name: "Available" },
+            { 
+              value: occupiedCount, 
+              name: "Occupied",
+              itemStyle: {
+                color: "#ff0000",
+                borderColor: "#000",
+                borderWidth: 1
+              }
+            },
+            { 
+              value: availableSpaces, 
+              name: "Available",
+              itemStyle: {
+                color: "#4caf50",
+                borderColor: "#000",
+                borderWidth: 1
+              }
+            },
           ],
-          color: ["#ff0000", "#4caf50"],
         },
       ],
     };

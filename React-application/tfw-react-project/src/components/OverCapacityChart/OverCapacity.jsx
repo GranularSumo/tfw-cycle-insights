@@ -17,7 +17,7 @@ export default function StationsOverCapacityDonut() {
         stations.map(async (station) => {
           const res = await fetch(ENDPOINTS.STATION_CURRENT_USAGE(station.id));
           const usage = await res.json();
-          const isOver = usage.currentCount > station.capacity;
+          const isOver = station.capacity > 0 && usage.currentCount >= station.capacity;
           stationStates.set(station.id, isOver);
           return isOver;
         }),
@@ -40,7 +40,7 @@ export default function StationsOverCapacityDonut() {
             const station = stations.find((s) => s.id === stationId);
             if (!station) return;
 
-            const isOverNow = usage.currentCount > station.capacity;
+            const isOverNow = station.capacity > 0 && usage.currentCount >= station.capacity;
             const wasOver = stationsStateRef.current.get(stationId) || false;
 
             stationsStateRef.current.set(stationId, isOverNow);
@@ -86,20 +86,31 @@ export default function StationsOverCapacityDonut() {
                 label: {
                     show: true,
                     position: "center",
-                    formatter: `${overCapacityCount} / ${totalStations}`,
-                    fontSize: 20,
+                    formatter: `Over Capacity\n${overCapacityCount} / ${totalStations}`,
+                    fontSize: 18,
                     fontWeight: "bold",
                 },
                 labelLine: { show: false },
                 data: [
-                    { value: overCapacityCount, name: "Over Capacity", itemStyle: { color: "#ff0000" } ,
-          },
-          {
-            value: underCapacityCount,
-            name: "Under Capacity",
-            itemStyle: { color: "#4caf50" },
-          },
-        ],
+                    { 
+                      value: overCapacityCount, 
+                      name: "Over Capacity", 
+                      itemStyle: { 
+                        color: "#ff0000",
+                        borderColor: "#000",
+                        borderWidth: 1
+                      }
+                    },
+                    {
+                      value: underCapacityCount,
+                      name: "Under Capacity",
+                      itemStyle: { 
+                        color: "#4caf50",
+                        borderColor: "#000",
+                        borderWidth: 1
+                      }
+                    },
+                ],
       },
     ],
   };

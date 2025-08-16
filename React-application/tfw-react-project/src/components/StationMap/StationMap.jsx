@@ -71,7 +71,7 @@ const StationMap = () => {
         const usage = station.usageRate ?? 0;
 
         let colour = "#ffeb3b";
-        if (usage > 0.75 && usage < 1) colour = "#ff9800";
+        if (usage > 0.5 && usage < 1) colour = "#ff9800";
         else if (usage >= 1) colour = "#f44336";
 
         return {
@@ -81,7 +81,7 @@ const StationMap = () => {
           itemStyle: {
             color: colour,
             borderColor: '#000000',
-            borderWidth: 2,
+            borderWidth: 1,
           },
         };
       });
@@ -116,7 +116,7 @@ const StationMap = () => {
           coordinateSystem: "geo",
           geoIndex: 0,
           symbolSize: function (params) {
-            const calculated = params[2] * 23 + 13;
+            const calculated = params[2] * 23 + 10;
             return Math.min(calculated, 45); // Cap at 45 pixels
           },
           data: seriesData,

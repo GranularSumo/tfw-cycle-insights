@@ -1,126 +1,188 @@
-import React, { useContext, useEffect, useState, useMemo } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import ReactECharts from "echarts-for-react";
 import { useNavigate } from "react-router-dom";
 import "./LiveLeaderboard.css";
+import { ENDPOINTS } from "../../api.js";
 
 const LiveLeaderboard = () => {
   const { stations } = useContext(StationsContext);
-  const [topStations, setTopStations] = useState([]);
   const navigate = useNavigate();
+
+  const [usageById, setUsageById] = useState(() => new Map());
+
+  const prevTopOrderRef = useRef([]);
 
   useEffect(() => {
     if (!stations.length) return;
 
-    async function fetchUsageRates() {
+    let cancelled = false;
+
+    (async () => {
       try {
-        const enrichedStations = await Promise.all(
-          stations.map(async (station) => {
-            try {
-              const res = await fetch(
-                `/api/stations/${station.id}/current-usage`,
-              );
-              const usage = await res.json();
-              return { ...station, usageRate: usage.usageRate };
-            } catch (err) {
-              console.error(`Error fetching usage for ${station.name}:`, err);
-              return { ...station, usageRate: 0 };
-            }
-          }),
+        const enriched = await Promise.all(
+            stations.map(async (s) => {
+              try {
+                const res = await fetch(ENDPOINTS.STATION_CURRENT_USAGE(s.id));
+                const usage = await res.json();
+                return [s.id, usage?.usageRate ?? 0];
+              } catch {
+                return [s.id, 0];
+              }
+            })
         );
 
-        const topFive = enrichedStations
-          .filter((s) => typeof s.usageRate === "number")
-          .sort((a, b) => b.usageRate - a.usageRate)
-          .slice(0, 5);
+        if (cancelled) return;
 
-        setTopStations(topFive);
-      } catch (err) {
-        console.error("Error fetching station usage rates:", err);
+        setUsageById(new Map(enriched));
+      } catch (e) {
+        console.error("Error fetching initial usage rates:", e);
       }
-    }
+    })();
 
-    fetchUsageRates();
+    const es = new EventSource(ENDPOINTS.OVERVIEW_STREAM());
+    es.onmessage = async (e) => {
+      try {
+        const { stationId } = JSON.parse(e.data);
+        const res = await fetch(ENDPOINTS.STATION_CURRENT_USAGE(stationId));
+        const usage = await res.json();
+        const rate = usage?.usageRate ?? 0;
+
+        setUsageById((prev) => {
+          const next = new Map(prev);
+          next.set(stationId, rate);
+          return next;
+        });
+      } catch (err) {
+        console.error("SSE update error:", err);
+      }
+    };
+    es.onerror = (evt) => {
+      console.warn("SSE connection error:", evt);
+    };
+
+    return () => {
+      cancelled = true;
+      es.close();
+    };
   }, [stations]);
 
-  const chartOption = useMemo(() => {
-    if (!topStations.length) {
-      return {
-        title: {
-          text: "Loading Top 5 Stations...",
-          left: "center",
-        },
-      };
+  const topFiveStations = useMemo(() => {
+    if (!stations.length) return [];
+
+    const ranked = stations
+        .map((s) => ({ id: s.id, name: s.name, usage: usageById.get(s.id) ?? 0 }))
+        .sort((a, b) => (b.usage ?? 0) - (a.usage ?? 0));
+
+    const topIds = new Set(ranked.slice(0, 5).map((r) => r.id));
+
+    const prevOrder = prevTopOrderRef.current;
+    const current = stations
+        .filter((s) => topIds.has(s.id))
+        .map((s) => ({ id: s.id, name: s.name, usage: usageById.get(s.id) ?? 0 }));
+
+    const prevIndex = new Map(prevOrder.map((id, idx) => [id, idx]));
+    current.sort((a, b) => {
+      const ia = prevIndex.has(a.id) ? prevIndex.get(a.id) : Number.POSITIVE_INFINITY;
+      const ib = prevIndex.has(b.id) ? prevIndex.get(b.id) : Number.POSITIVE_INFINITY;
+      return ia - ib;
+    });
+
+    prevTopOrderRef.current = current.map((c) => c.id);
+
+    return current;
+  }, [stations, usageById]);
+
+  const option = useMemo(() => {
+    if (!topFiveStations.length) {
+      return { title: { text: "Loading Top 5 Stations...", left: "center" } };
     }
 
-    const data = [...topStations];
+    const source = topFiveStations.map((s) => ({
+      id: s.id,
+      name: s.name,
+      value: Math.round((s.usage ?? 0) * 100), // percentage
+    }));
 
     return {
-      title: {
-        text: "Top 5 Stations by Usage",
-        left: "center",
-      },
+      title: { text: "Top 5 Stations by Usage", left: "center" },
+      grid: { top: 60, bottom: 30, left: 150, right: 100 },
       tooltip: {
-        trigger: "axis",
-        axisPointer: {
-          type: "shadow",
-        },
-        formatter: "{b}: {c}%",
-      },
+        trigger: "item",
+        formatter: (params) => `${params.data.name}: ${params.data.value}%` },
+
+      dataset: { source },
+
       xAxis: {
-        type: "category",
-        data: data.map((station) => station.name),
-        axisLabel: {
-          fontsize: 10,
-          formatter: function (value) {
-            return value.replace(/ /g, "\n");
-          },
-        },
+        type: "value",
+        max: Math.ceil((Math.max(...source.map(s => s.value)) + 20) / 20) * 20,
+        axisLabel: { formatter:  "{value}%" },
       },
       yAxis: {
-        type: "value",
-        axisLabel: {
-          formatter: "{value}%",
-        },
-        max: 120,
+        type: "category",
+        inverse: true,
+        max: 4,
+        axisLabel: { show: true, fontSize: 12 },
+        axisLine: { show: true, lineStyle: { color: "#333", width: 1 } },
+        animationDuration: 500,
+        animationDurationUpdate: 300,
+        animationEasingUpdate: "cubicOut",
       },
+
       series: [
         {
-          data: data.map((s) => Math.round(s.usageRate * 100)),
+          id: "usage",
           type: "bar",
+          realtimeSort: true,
+          seriesLayoutBy: "column",
+          encode: { x: "value", y: "name" },
+          label: {
+            show: true,
+            position: "right",
+            valueAnimation: true,
+            formatter: (params) => `${params.data.value}%`,
+          },
           itemStyle: {
-            color: (params) => {
-              if (params.value > 100) return "#ff0000";
-              if (params.value >= 75) return "#ff9800";
+            borderColor: "#333",
+            borderWidth: 1,
+            color: (p) => {
+              const v = p.data.value;
+              if (v >= 100) return "#ff0000";
+              if (v >= 50) return "#ff9800";
               return "#ffeb3b";
             },
           },
-          barWidth: "30%",
+          z: 1,
         },
       ],
+
+      animationDuration: 300,
+      // animationDurationUpdate: 500,
+      animationEasing: "cubicOut",
+      animationEasingUpdate: "cubicOut",
     };
-  }, [topStations]);
+  }, [topFiveStations]);
 
-  const handleChartClick = (params) => {
-    const station = topStations.find((s) => s.name === params.name);
-    if (station?.id) {
-      navigate(`/stations/${station.id}`);
-    }
-  };
-
-  const chartEvents = {
-    click: handleChartClick,
-  };
+  const onEvents = useMemo(
+      () => ({
+        click: (params) => {
+          const name = params?.name;
+          const s = stations.find((st) => st.name === name);
+          if (s?.id) navigate(`/stations/${s.id}`);
+        },
+      }),
+      [stations, navigate]
+  );
 
   return (
-    <div className="leaderboard">
-      <ReactECharts
-        option={chartOption}
-        onEvents={chartEvents}
-        style={{ width: "100%", height: "100%" }}
-        className="bar-chart"
-      />
-    </div>
+      <div className="leaderboard">
+        <ReactECharts
+            option={option}
+            onEvents={onEvents}
+            style={{ width: "100%", height: "100%" }}
+            className="bar-chart"
+        />
+      </div>
   );
 };
 
