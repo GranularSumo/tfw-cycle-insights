@@ -275,6 +275,281 @@ describe("CameraManager Component", () => {
     });
   });
 
+  test("enterEditMode", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText("Enter camera name")).toBeInTheDocument();
+      expect(screen.getByTitle("Save changes")).toBeInTheDocument();
+      expect(screen.getByTitle("Cancel editing")).toBeInTheDocument();
+      expect(screen.getByDisplayValue("Camera 1")).toBeInTheDocument();
+    });
+  });
+
+  test("cancelEditMode", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    await waitFor(() => {
+      const nameInput = screen.getByPlaceholderText("Enter camera name");
+      fireEvent.change(nameInput, { target: { value: "Test" } });
+    });
+
+    const cancelButton = screen.getByTitle("Cancel editing");
+    fireEvent.click(cancelButton);
+
+    await waitFor(() => {
+      expect(screen.queryByPlaceholderText("Enter camera name")).not.toBeInTheDocument();
+      expect(screen.getByTitle("Edit camera name")).toBeInTheDocument();
+      expect(screen.getByText("Currently Selected Camera")).toBeInTheDocument();
+    });
+  });
+
+  test("handleEditCamera", async () => {
+    global.fetch = vi.fn((url, options) => {
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockCameras),
+        });
+      }
+      if (url === "/api/cameras/1" && options.method === "PUT") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ id: 1, name: "Test" }),
+        });
+      }
+      // Return updated cameras after edit
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([
+            { id: 1, name: "Test", stationId: 1, calibrated: true },
+            { id: 2, name: "Camera 2", stationId: 1, calibrated: false }
+          ]),
+        });
+      }
+    });
+
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    await waitFor(() => {
+      const nameInput = screen.getByPlaceholderText("Enter camera name");
+      fireEvent.change(nameInput, { target: { value: "Test" } });
+    });
+
+    const saveButton = screen.getByTitle("Save changes");
+    fireEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith("/api/cameras/1", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Test" }),
+      });
+      expect(global.alert).toHaveBeenCalledWith("Camera name successfully updated");
+    });
+  });
+
+  test("validateEmptyName", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    await waitFor(() => {
+      const nameInput = screen.getByPlaceholderText("Enter camera name");
+      fireEvent.change(nameInput, { target: { value: "  " } });
+    });
+
+    const saveButton = screen.getByTitle("Save changes");
+    fireEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(screen.getByText("Camera name cannot be empty")).toBeInTheDocument();
+      expect(global.fetch).not.toHaveBeenCalledWith("/api/cameras/1", expect.anything());
+    });
+  });
+
+  test("validateNameLength", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    await waitFor(() => {
+      const nameInput = screen.getByPlaceholderText("Enter camera name");
+      const longName = "a".repeat(51); // MAX_NAME_LENGTH is 50
+      fireEvent.change(nameInput, { target: { value: longName } });
+    });
+
+    const saveButton = screen.getByTitle("Save changes");
+    fireEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(screen.getByText("Camera name cannot exceed 50 characters")).toBeInTheDocument();
+      expect(global.fetch).not.toHaveBeenCalledWith("/api/cameras/1", expect.anything());
+    });
+  });
+
+  test("validateDuplicateName", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    await waitFor(() => {
+      const nameInput = screen.getByPlaceholderText("Enter camera name");
+      fireEvent.change(nameInput, { target: { value: "Camera 2" } });
+    });
+
+    const saveButton = screen.getByTitle("Save changes");
+    fireEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(screen.getByText("A camera with this name already exists")).toBeInTheDocument();
+      expect(global.fetch).not.toHaveBeenCalledWith("/api/cameras/1", expect.anything());
+    });
+  });
+
+  test("noChangeDoesNotSave", async () => {
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    // Just save
+    const saveButton = screen.getByTitle("Save changes");
+    fireEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(global.fetch).not.toHaveBeenCalledWith("/api/cameras/1", expect.anything());
+      expect(screen.queryByPlaceholderText("Enter camera name")).not.toBeInTheDocument();
+    });
+  });
+
+  test("handleEditError", async () => {
+    global.fetch = vi.fn((url, options) => {
+      if (url === "/api/stations/1/cameras" && !options) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockCameras),
+        });
+      }
+      if (url === "/api/cameras/1" && options.method === "PUT") {
+        return Promise.resolve({
+          ok: false,
+          json: () => Promise.resolve({ message: "Server error" }),
+        });
+      }
+    });
+
+    renderCameraManager();
+
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const camera1 = screen.getByText("Camera 1");
+      fireEvent.click(camera1);
+    });
+
+    await waitFor(() => {
+      const editButton = screen.getByTitle("Edit camera name");
+      fireEvent.click(editButton);
+    });
+
+    await waitFor(() => {
+      const nameInput = screen.getByPlaceholderText("Enter camera name");
+      fireEvent.change(nameInput, { target: { value: "Test" } });
+    });
+
+    const saveButton = screen.getByTitle("Save changes");
+    fireEvent.click(saveButton);
+
+    await waitFor(() => {
+      expect(global.alert).toHaveBeenCalledWith("Failed to update camera name");
+    });
+  });
+
   test("noCamerasSectionWhenNoStation", async () => {
     renderCameraManager();
 
