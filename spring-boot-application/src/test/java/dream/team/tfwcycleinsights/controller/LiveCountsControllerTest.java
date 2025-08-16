@@ -11,7 +11,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.BodyInserters;
 import reactor.core.publisher.Flux;
+import reactor.test.StepVerifier;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 
@@ -107,5 +109,41 @@ class LiveCountsControllerTest {
                     String body = response.getResponseBody();
                     assert body != null && body.contains("station-data");
                 });
+    }
+
+    @Test
+    void testStreamDataWithKeepAlive() {
+        var snapshot = new BicycleCountRepository
+                .LiveSnapshot(
+                        42,
+                LocalDateTime.of(
+                        2025,
+                        8,
+                        6,
+                        12,
+                        0
+                )
+        );
+        when(bicycleCountService.getTotalUsageAcrossAllStations()).thenReturn(snapshot);
+
+        LiveCountsController controller = new LiveCountsController(
+                objectMapper,
+                bicycleCountService
+        );
+        
+        StepVerifier.create(
+                controller.streamData()
+                        .take(Duration.ofSeconds(20))
+        )
+        .expectNextMatches(
+                event -> event.data() != null
+        )
+        .expectNextMatches(
+                event ->
+                        event.comment() != null &&
+                                event.comment()
+                                        .equals("ping"))
+        .thenCancel()
+        .verify();
     }
 }
