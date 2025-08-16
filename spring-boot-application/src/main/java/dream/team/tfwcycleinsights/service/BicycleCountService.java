@@ -76,18 +76,31 @@ public class BicycleCountService {
         Integer prevCount =
                 bicycleCountRepository.findLatestCountByCameraId(
                         payload.getCameraId());
-        bicycleCountRepository.insertCount(payload.getCameraId(),
-                payload.getCount(), String.valueOf(payload.getTimestamp()));
-        int delta = (prevCount != null) ? payload.getCount() - prevCount :
-                payload.getCount();
-
+        
         Integer stationId =
                 stationRepository.getStationIdByCameraId(payload.getCameraId());
+        
+        // Check if this is an overflow situation
+        Station station = stationRepository.getStationById(stationId);
+        boolean isOverflow = payload.getCount() > station.getCapacity();
+        
+        // If it's an overflow, check if we should record it (15-minute rate limiting)
+        boolean shouldRecordOverflow = isOverflow && !overflowRepository.hasRecentOverflow(stationId);
+        
+        // Only insert the count if it's not an overflow, or if it's an overflow that should be recorded
+        if (!isOverflow || shouldRecordOverflow) {
+            bicycleCountRepository.insertCount(payload.getCameraId(),
+                    payload.getCount(), String.valueOf(payload.getTimestamp()));
+        }
+        
+        int delta = (prevCount != null) ? payload.getCount() - prevCount :
+                payload.getCount();
 
         Map<String, Object> result = new HashMap<>();
         result.put("stationId", stationId);
         result.put("delta", delta);
         result.put("timestamp", payload.getTimestamp());
+        result.put("overflowRecorded", shouldRecordOverflow);
 
         emitToStation(stationId, result);
         return result;
