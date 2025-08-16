@@ -1,4 +1,6 @@
+import random
 import threading
+import time
 from pathlib import Path
 
 from ..utils import NetworkClient
@@ -56,7 +58,17 @@ class Station:
         """Starts all the cameras in separate threads."""
 
         for camera in self.cameras:
-            thread = threading.Thread(target=camera.run, daemon=True)
+            delay = random.uniform(0.05, 0.5)
+
+            def start_camera_with_delay(cam, delay_time):
+                time.sleep(delay_time)
+                cam.run()
+
+            thread = threading.Thread(
+                target=start_camera_with_delay,
+                args=(camera, delay),
+                daemon=True
+            )
             thread.start()
 
 

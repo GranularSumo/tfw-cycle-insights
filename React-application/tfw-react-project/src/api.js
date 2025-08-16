@@ -11,4 +11,7 @@ export const ENDPOINTS = {
   SENSOR_STREAM: (stationId, sensorId) =>
     `${API_BASE_URL}/stations/${stationId}/sensors/${sensorId}/stream`,
   MAX_COUNTS: (id) => `${API_BASE_URL}/stations/${id}/max-counts`,
+  OVERVIEW_COUNT: () => `${API_BASE_URL}/overview/current-count`,
+  OVERVIEW_STREAM: () => `${API_BASE_URL}/overview/stream`,
+  STATION_CURRENT_USAGE: (id) => `${API_BASE_URL}/stations/${id}/current-usage`,
 };
