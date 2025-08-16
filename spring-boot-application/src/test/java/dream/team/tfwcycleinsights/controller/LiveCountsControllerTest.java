@@ -130,7 +130,7 @@ class LiveCountsControllerTest {
                 objectMapper,
                 bicycleCountService
         );
-        
+
         StepVerifier.create(
                 controller.streamData()
                         .take(Duration.ofSeconds(20))
