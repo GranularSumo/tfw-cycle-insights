@@ -38,6 +38,8 @@ class BicycleCountServiceTests {
     BicycleCountRepository countRepo;
     @Mock
     OverflowRepository overflowRepo;
+    @Mock
+    ObjectMapper objectMapper;
 
     @InjectMocks
     BicycleCountService service;
@@ -179,6 +181,9 @@ class BicycleCountServiceTests {
 
             when(countRepo.findLatestCountByCameraId(100)).thenReturn(null);
             when(stationRepo.getStationIdByCameraId(100)).thenReturn(1);
+            when(objectMapper.writeValueAsString(any())).thenReturn(
+                    "{\"stationId\":1,\"delta\":5,\"timestamp\":\"2025-07-01 10:00:00.0\"}"
+            );
 
             Flux<String> flux = service.getStationStream(1);
             Map<String, Object> out = service.processBicycleCount(payload);
@@ -204,6 +209,9 @@ class BicycleCountServiceTests {
 
             when(countRepo.findLatestCountByCameraId(200)).thenReturn(3);
             when(stationRepo.getStationIdByCameraId(200)).thenReturn(2);
+            when(objectMapper.writeValueAsString(any())).thenReturn(
+                    "{\"stationId\":2,\"delta\":5,\"timestamp\":\"2025-07-01 11:00:00.0\"}"
+            );
 
             Flux<String> flux = service.getStationStream(2);
             Map<String, Object> out = service.processBicycleCount(payload);
