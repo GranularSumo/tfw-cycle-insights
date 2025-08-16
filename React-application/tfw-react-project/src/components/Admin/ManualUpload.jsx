@@ -6,7 +6,7 @@ import FileUploadArea from "../FileUploadArea/FileUploadArea";
 import "./ManualUpload.css";
 import "./StationManager.css";
 
-export default function ManualDetection() {
+function ManualUpload() {
   const { stations } = useContext(StationsContext);
   const [selectedStationId, setSelectedStationId] = useState(null);
   const [cameras, setCameras] = useState([]);
@@ -363,3 +363,5 @@ export default function ManualDetection() {
     </div>
   );
 }
+
+export default ManualUpload;
