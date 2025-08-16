@@ -50,16 +50,25 @@ export default function OverflowFrequencyChart({ stationId, start, end }) {
       name: "Date",
       axisLabel: { rotate: 35 }, // tilt a bit for readability
     },
-    yAxis: { type: "value", name: "Times over 100 %" },
+    yAxis: {type: "value", name: "Times over 100 %",
+      axisLabel: {
+        formatter: function(value) {
+          return Math.floor(value); // Show only integers
+        }
+      },
+      minInterval: 1 // Ensure tick intervals are at least 1
+    },
     series: [
       {
         name: "Overflows",
         type: "bar",
         data: counts,
+        lineStyle: { color: "#e51313", width: 3 },
         itemStyle: { color: "#e51313" },
+        barMaxWidth: 60, // Limits maximum bar width for better appearance
       },
     ],
-    grid: { top: 60, bottom: 80, left: 60, right: 20 },
+    // grid: { top: 60, bottom: 80, left: 60, right: 20 },
   };
 
   return (
