@@ -95,7 +95,6 @@ const LiveLeaderboard = () => {
       ],
     });
 
-
     chart.on("click", (params) => {
       const station = data.find((s) => s.name === params.name);
       if (station?.id) {
