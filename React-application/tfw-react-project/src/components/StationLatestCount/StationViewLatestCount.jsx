@@ -1,82 +1,37 @@
 import { useParams } from "react-router";
 import { useContext, useEffect, useState } from "react";
 import { StationsContext } from "../../contexts/StationsContext.js";
+import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 import "./StationViewLatestCount.css";
 import CircularGauge from "../StationGauge/CircularGauge.jsx";
 
 export default function StationLatestCountView() {
   const { id } = useParams();
   const stationId = +id;
+  
   const {
     stations,
     loading: stationsLoading,
     error: stationsError,
   } = useContext(StationsContext);
+  
+  const { stationData } = useOverviewStream();
 
   const station = stations.find((s) => s.id === stationId);
-  const [usage, setUsage] = useState(null);
+  const usage = stationData.get(stationId);
   const [err, setErr] = useState(null);
 
   const lastUpdatedText = usage?.lastUpdated
     ? new Date(usage.lastUpdated).toLocaleString()
     : "–";
 
-  useEffect(() => {
-    let live = true;
-    const fetchInitialUsage = async () => {
-      try {
-        const res = await fetch(`/api/stations/${stationId}/current-usage`);
-        if (!res.ok) throw new Error(res.statusText);
-        const body = await res.json();
-        if (live) setUsage(body);
-      } catch (e) {
-        if (live) setErr(e.message);
-      }
-    };
-    fetchInitialUsage();
-    return () => {
-      live = false;
-    };
-  }, [stationId]);
-
-  useEffect(() => {
-    if (!usage) return;
-    let isMounted = true;
-
-    const es = new EventSource(`/api/stations/${stationId}/stream`);
-
-    es.onmessage = (e) => {
-      try {
-        const { delta, timestamp, stationId } = JSON.parse(e.data);
-        console.log("SSE update from Station: ", stationId);
-        if (isMounted) {
-          setUsage((prev) => {
-            const updatedCount = (prev?.currentCount || 0) + delta;
-            const usageRate = updatedCount / prev.capacity;
-            return {
-              ...prev,
-              currentCount: updatedCount,
-              lastUpdated: timestamp,
-              usageRate,
-              overCapacity: updatedCount > prev.capacity,
-            };
-          });
-        }
-      } catch (err) {
-        console.error("Invalid SSE JSON: " + err);
-      }
-    };
-
-    return () => {
-      isMounted = false;
-      es.close();
-    };
-  }, [stationId, usage]);
-
-  if (stationsLoading || !usage) return <p>Loading…</p>;
-  if (stationsError || err)
-    return <p className="error">{stationsError || err}</p>;
+  // Show loading while stations are loading OR while station data is still being initialized
+  if (stationsLoading) return <p>Loading…</p>;
+  if (stationsError || err) return <p className="error">{stationsError || err}</p>;
   if (!station) return <p className="error">Station not found</p>;
+  
+  // Show loading if station data hasn't loaded yet (but we know the station exists)
+  if (!usage) return <p>Loading station data…</p>;
 
   return (
     <div id="station-latest-count">
@@ -87,7 +42,7 @@ export default function StationLatestCountView() {
         <br />
         <div className="gauge-box">
           <CircularGauge usage={usage.usageRate} />
-          {usage.overCapacity && <p className="over">Over capacity!</p>}
+          {usage.isOverCapacity && <p className="over">Over capacity!</p>}
           <br />
         </div>
       </div>

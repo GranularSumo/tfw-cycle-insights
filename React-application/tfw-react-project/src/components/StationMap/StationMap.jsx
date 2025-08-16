@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useMemo } from "react";
 import * as echarts from "echarts";
 import mapSVG from "/TfW_map.svg?raw";
 import "./StationMap.css";
 import { useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { StationsContext } from "../../contexts/StationsContext.js";
+import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 
 const stationCoords = {
   "Cardiff Central": [475, 718],
@@ -30,34 +31,19 @@ const StationMap = () => {
   const chartRef = useRef(null);
   const navigate = useNavigate();
   const { stations } = useContext(StationsContext);
-  const [stationsWithUsage, setStationsWithUsage] = useState([]);
+  const { stationData } = useOverviewStream();
 
-  useEffect(() => {
-    if (!stations.length) return;
+  const stationsWithUsage = useMemo(() => {
+    if (!stations.length || !stationData.size) return [];
 
-    async function addUsageRates() {
-      try {
-        const enriched = await Promise.all(
-          stations.map(async (station) => {
-            try {
-              const res = await fetch(
-                `/api/stations/${station.id}/current-usage`,
-              );
-              const usage = await res.json();
-              return { ...station, usageRate: usage.usageRate };
-            } catch {
-              return { ...station, usageRate: 0 };
-            }
-          }),
-        );
-        setStationsWithUsage(enriched);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    addUsageRates();
-  }, [stations]);
+    return stations.map((station) => {
+      const data = stationData.get(station.id);
+      return {
+        ...station,
+        usageRate: data?.usageRate ?? 0
+      };
+    });
+  }, [stations, stationData]);
 
   useEffect(() => {
     if (!stationsWithUsage.length) return;

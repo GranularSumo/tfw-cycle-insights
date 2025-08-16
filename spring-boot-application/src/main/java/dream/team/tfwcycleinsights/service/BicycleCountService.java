@@ -88,21 +88,27 @@ public class BicycleCountService {
         Integer prevCount =
                 bicycleCountRepository.findLatestCountByCameraId(
                         payload.getCameraId());
-        bicycleCountRepository.insertCount(payload.getCameraId(),
-                payload.getCount(), String.valueOf(payload.getTimestamp()));
+
         int delta = (prevCount != null) ? payload.getCount() - prevCount :
                 payload.getCount();
 
-        Integer stationId =
-                stationRepository.getStationIdByCameraId(payload.getCameraId());
+        if (delta != 0) {
+            bicycleCountRepository.insertCount(payload.getCameraId(),
+                    payload.getCount(), String.valueOf(payload.getTimestamp()));
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("stationId", stationId);
-        result.put("delta", delta);
-        result.put("timestamp", payload.getTimestamp());
+            Integer stationId =
+                    stationRepository.getStationIdByCameraId(payload.getCameraId());
 
-        emitToStation(stationId, result);
-        return result;
+            Map<String, Object> result = new HashMap<>();
+            result.put("stationId", stationId);
+            var snap = bicycleCountRepository.getSnapshotForStation(stationId);
+            result.put("count", snap.total());
+            result.put("timestamp", payload.getTimestamp());
+
+            emitToStation(stationId, result);
+            return result;
+        }
+        return null;
     }
 
     public Flux<String> getStationStream(int stationId) {

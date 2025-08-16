@@ -1,65 +1,18 @@
-import React, { useEffect, useState, useContext, useRef } from "react";
+import React, { useMemo, useContext } from "react";
 import ReactECharts from "echarts-for-react";
 import { StationsContext } from "../../contexts/StationsContext.js";
+import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 import "./OverCapacity.css";
-import { ENDPOINTS } from "../../api.js";
 
 export default function StationsOverCapacityDonut() {
   const { stations } = useContext(StationsContext);
-  const [overCapacityCount, setOverCapacityCount] = useState(0);
-  const stationsStateRef = useRef(new Map());
+  const { stationData } = useOverviewStream();
 
-  useEffect(() => {
-    const initializeStationStates = async () => {
-      const stationStates = new Map();
+  const overCapacityCount = useMemo(() => {
+    if (!stations.length || !stationData.size) return 0;
 
-      const results = await Promise.all(
-        stations.map(async (station) => {
-          const res = await fetch(ENDPOINTS.STATION_CURRENT_USAGE(station.id));
-          const usage = await res.json();
-          const isOver = station.capacity > 0 && usage.currentCount >= station.capacity;
-          stationStates.set(station.id, isOver);
-          return isOver;
-        }),
-      );
-      stationsStateRef.current = stationStates;
-      setOverCapacityCount(results.filter(Boolean).length);
-    };
-
-    initializeStationStates();
-
-    // SSE global listener
-    const es = new EventSource(ENDPOINTS.OVERVIEW_STREAM());
-    es.onmessage = (e) => {
-      try {
-        const { stationId } = JSON.parse(e.data);
-
-        fetch(ENDPOINTS.STATION_CURRENT_USAGE(stationId))
-          .then((res) => res.json())
-          .then((usage) => {
-            const station = stations.find((s) => s.id === stationId);
-            if (!station) return;
-
-            const isOverNow = station.capacity > 0 && usage.currentCount >= station.capacity;
-            const wasOver = stationsStateRef.current.get(stationId) || false;
-
-            stationsStateRef.current.set(stationId, isOverNow);
-
-            if (isOverNow && !wasOver) {
-              setOverCapacityCount((prev) => prev + 1);
-            } else if (!isOverNow && wasOver) {
-              setOverCapacityCount((prev) => prev - 1);
-            }
-          });
-      } catch (err) {
-        console.error("Invalid SSE JSON: " + err);
-      }
-    };
-
-    return () => {
-      es.close();
-    };
-  }, [stations]);
+    return Array.from(stationData.values()).filter(data => data.isOverCapacity).length;
+  }, [stations, stationData]);
 
   const totalStations = stations.length;
   const underCapacityCount = totalStations - overCapacityCount;

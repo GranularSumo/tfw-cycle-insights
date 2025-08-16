@@ -1,77 +1,29 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useMemo, useRef } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import ReactECharts from "echarts-for-react";
 import { useNavigate } from "react-router-dom";
 import "./LiveLeaderboard.css";
-import { ENDPOINTS } from "../../api.js";
+import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 
 const LiveLeaderboard = () => {
   const { stations } = useContext(StationsContext);
   const navigate = useNavigate();
-
-  const [usageById, setUsageById] = useState(() => new Map());
+  const { stationData } = useOverviewStream();
 
   const prevTopOrderRef = useRef([]);
 
-  useEffect(() => {
-    if (!stations.length) return;
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const enriched = await Promise.all(
-            stations.map(async (s) => {
-              try {
-                const res = await fetch(ENDPOINTS.STATION_CURRENT_USAGE(s.id));
-                const usage = await res.json();
-                return [s.id, usage?.usageRate ?? 0];
-              } catch {
-                return [s.id, 0];
-              }
-            })
-        );
-
-        if (cancelled) return;
-
-        setUsageById(new Map(enriched));
-      } catch (e) {
-        console.error("Error fetching initial usage rates:", e);
-      }
-    })();
-
-    const es = new EventSource(ENDPOINTS.OVERVIEW_STREAM());
-    es.onmessage = async (e) => {
-      try {
-        const { stationId } = JSON.parse(e.data);
-        const res = await fetch(ENDPOINTS.STATION_CURRENT_USAGE(stationId));
-        const usage = await res.json();
-        const rate = usage?.usageRate ?? 0;
-
-        setUsageById((prev) => {
-          const next = new Map(prev);
-          next.set(stationId, rate);
-          return next;
-        });
-      } catch (err) {
-        console.error("SSE update error:", err);
-      }
-    };
-    es.onerror = (evt) => {
-      console.warn("SSE connection error:", evt);
-    };
-
-    return () => {
-      cancelled = true;
-      es.close();
-    };
-  }, [stations]);
-
   const topFiveStations = useMemo(() => {
-    if (!stations.length) return [];
+    if (!stations.length || !stationData.size) return [];
 
     const ranked = stations
-        .map((s) => ({ id: s.id, name: s.name, usage: usageById.get(s.id) ?? 0 }))
+        .map((s) => {
+          const data = stationData.get(s.id);
+          return { 
+            id: s.id, 
+            name: s.name, 
+            usage: data?.usageRate ?? 0 
+          };
+        })
         .sort((a, b) => (b.usage ?? 0) - (a.usage ?? 0));
 
     const topIds = new Set(ranked.slice(0, 5).map((r) => r.id));
@@ -79,7 +31,14 @@ const LiveLeaderboard = () => {
     const prevOrder = prevTopOrderRef.current;
     const current = stations
         .filter((s) => topIds.has(s.id))
-        .map((s) => ({ id: s.id, name: s.name, usage: usageById.get(s.id) ?? 0 }));
+        .map((s) => {
+          const data = stationData.get(s.id);
+          return { 
+            id: s.id, 
+            name: s.name, 
+            usage: data?.usageRate ?? 0 
+          };
+        });
 
     const prevIndex = new Map(prevOrder.map((id, idx) => [id, idx]));
     current.sort((a, b) => {
@@ -91,7 +50,7 @@ const LiveLeaderboard = () => {
     prevTopOrderRef.current = current.map((c) => c.id);
 
     return current;
-  }, [stations, usageById]);
+  }, [stations, stationData]);
 
   const option = useMemo(() => {
     if (!topFiveStations.length) {
