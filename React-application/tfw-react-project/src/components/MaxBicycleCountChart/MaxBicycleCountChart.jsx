@@ -77,12 +77,12 @@ export default function MaxBicycleCountChart({
         symbolSize: 6,
       },
     ],
-    grid: {
-      left: "3%",
-      right: "4%",
-      bottom: "20%",
-      containLabel: true,
-    },
+    // grid: {
+    //   left: "3%",
+    //   right: "4%",
+    //   bottom: "20%",
+    //   containLabel: true,
+    // },
   };
 
   return (
