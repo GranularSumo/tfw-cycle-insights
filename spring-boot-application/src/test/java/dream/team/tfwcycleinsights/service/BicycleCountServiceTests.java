@@ -181,8 +181,9 @@ class BicycleCountServiceTests {
 
             when(countRepo.findLatestCountByCameraId(100)).thenReturn(null);
             when(stationRepo.getStationIdByCameraId(100)).thenReturn(1);
+            when(stationRepo.getStationById(1)).thenReturn(station(1, 100));
             when(objectMapper.writeValueAsString(any())).thenReturn(
-                    "{\"stationId\":1,\"delta\":5,\"timestamp\":\"2025-07-01 10:00:00.0\"}"
+                    "{\"stationId\":1,\"delta\":5,\"timestamp\":\"2025-07-01 10:00:00.0\",\"overflowRecorded\":false}"
             );
 
             Flux<String> flux = service.getStationStream(1);
@@ -191,7 +192,8 @@ class BicycleCountServiceTests {
             assertThat(out)
                     .containsEntry("stationId", 1)
                     .containsEntry("delta", 5)
-                    .containsEntry("timestamp", ts);
+                    .containsEntry("timestamp", ts)
+                    .containsEntry("overflowRecorded", false);
 
             verify(countRepo).insertCount(100, 5, ts.toString());
 
@@ -199,7 +201,9 @@ class BicycleCountServiceTests {
             String json = flux.next().block(Duration.ofSeconds(1));
             @SuppressWarnings("unchecked")
             Map<String, Object> emitted = mapper.readValue(json, Map.class);
-            assertThat(emitted).containsEntry("delta", 5);
+            assertThat(emitted)
+                    .containsEntry("stationId", 1)
+                    .containsEntry("delta", 5);
         }
 
         @Test
@@ -209,8 +213,9 @@ class BicycleCountServiceTests {
 
             when(countRepo.findLatestCountByCameraId(200)).thenReturn(3);
             when(stationRepo.getStationIdByCameraId(200)).thenReturn(2);
+            when(stationRepo.getStationById(2)).thenReturn(station(2, 100));
             when(objectMapper.writeValueAsString(any())).thenReturn(
-                    "{\"stationId\":2,\"delta\":5,\"timestamp\":\"2025-07-01 11:00:00.0\"}"
+                    "{\"stationId\":2,\"delta\":5,\"timestamp\":\"2025-07-01 11:00:00.0\",\"overflowRecorded\":false}"
             );
 
             Flux<String> flux = service.getStationStream(2);
@@ -222,7 +227,9 @@ class BicycleCountServiceTests {
             String json = flux.next().block(Duration.ofSeconds(1));
             @SuppressWarnings("unchecked")
             Map<String, Object> emitted = mapper.readValue(json, Map.class);
-            assertThat(emitted.get("delta")).isEqualTo(5);
+            assertThat(emitted)
+                    .containsEntry("stationId", 2)
+                    .containsEntry("delta", 5);
         }
     }
 

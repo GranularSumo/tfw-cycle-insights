@@ -17,14 +17,14 @@ public class OverflowRepository {
 
     public boolean hasRecentOverflow(int stationId) {
         String sql = """
-                    SELECT COUNT(*) 
+                    SELECT COUNT(*)
                     FROM bicycle_count_update bcu
                     JOIN station_cameras sc ON bcu.camera_id = sc.camera_id
                     JOIN station s ON sc.station_id = s.id
                     WHERE sc.station_id = ?
                       AND bcu.bike_count > s.capacity
                       /* The following arbitrary15 minutes interval can be changed*/
-                      AND bcu.timestamp >= DATE_SUB(NOW(), INTERVAL 15 MINUTE) 
+                      AND bcu.timestamp >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
                 """;
         Integer count = jdbc.queryForObject(sql, Integer.class, stationId);
         return count != null && count > 0;
