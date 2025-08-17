@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from "react";
+import React, { useEffect, useRef, useMemo, useCallback } from "react";
 import * as echarts from "echarts";
 import mapSVG from "/TfW_map.svg?raw";
 import "./StationMap.css";
@@ -29,6 +29,7 @@ const stationCoords = {
 
 const StationMap = () => {
   const chartRef = useRef(null);
+  const chartInstanceRef = useRef(null);
   const navigate = useNavigate();
   const { stations } = useContext(StationsContext);
   const { stationData } = useOverviewStream();
@@ -45,13 +46,8 @@ const StationMap = () => {
     });
   }, [stations, stationData]);
 
-  useEffect(() => {
-    if (!stationsWithUsage.length) return;
-
-    const chart = echarts.init(chartRef.current);
-    echarts.registerMap("tfw-map", { svg: mapSVG });
-
-    const seriesData = stationsWithUsage
+  const generateSeriesData = useCallback((stationsData) => {
+    return stationsData
       .filter((station) => stationCoords[station.name])
       .map((station) => {
         const usage = station.usageRate ?? 0;
@@ -71,6 +67,15 @@ const StationMap = () => {
           },
         };
       });
+  }, []);
+
+  // Initialize chart once
+  useEffect(() => {
+    if (!chartRef.current || chartInstanceRef.current) return;
+
+    const chart = echarts.init(chartRef.current);
+    chartInstanceRef.current = chart;
+    echarts.registerMap("tfw-map", { svg: mapSVG });
 
     chart.setOption({
       tooltip: {
@@ -103,19 +108,23 @@ const StationMap = () => {
           geoIndex: 0,
           symbolSize: function (params) {
             const calculated = params[2] * 23 + 10;
-            return Math.min(calculated, 45); // Cap at 45 pixels
+            return Math.min(calculated, 45);
           },
-          data: seriesData,
+          data: [],
         },
       ],
     });
 
-    chart.on("click", (params) => {
+    const handleClick = (params) => {
+      const option = chart.getOption();
+      const seriesData = option.series[0].data;
       const station = seriesData.find((s) => s.name === params.name);
       if (station?.id) {
         navigate(`/stations/${station.id}`);
       }
-    });
+    };
+
+    chart.on("click", handleClick);
 
     // Add pan constraints based on zoom level
     chart.on('georoam', function () {
@@ -124,43 +133,36 @@ const StationMap = () => {
       const currentCenter = option.geo[0].center || [415, 415];
       
       if (currentZoom <= 1.0) {
-        // At default zoom or below, reset to center and prevent panning
         chart.setOption({
           geo: {
             center: [415, 415],
-            zoom: Math.max(currentZoom, 1.0), // Ensure zoom doesn't go below 1.0
-            roam: 'scale' // Only allow scaling when at minimum zoom
+            zoom: Math.max(currentZoom, 1.0),
+            roam: 'scale'
           }
         }, false);
       } else {
-        // When zoomed in, allow panning but constrain to map boundaries
-        // Map SVG bounds are roughly 0-830 for both X and Y
         const mapSize = 830;
         const centerX = currentCenter[0];
         const centerY = currentCenter[1];
         
-        // Calculate visible area based on zoom - higher zoom means smaller visible area
         const visibleArea = mapSize / currentZoom;
         const halfVisible = visibleArea / 2;
         
-        // Constrain center so that the visible area doesn't go outside map bounds
         const minCenter = halfVisible;
         const maxCenter = mapSize - halfVisible;
         
         const constrainedX = Math.max(minCenter, Math.min(maxCenter, centerX));
         const constrainedY = Math.max(minCenter, Math.min(maxCenter, centerY));
         
-        // Only update if position changed (to avoid infinite loops)
         if (Math.abs(constrainedX - centerX) > 1 || Math.abs(constrainedY - centerY) > 1) {
           chart.setOption({
             geo: {
               center: [constrainedX, constrainedY],
               zoom: currentZoom,
-              roam: true // Allow both panning and scaling when zoomed in
+              roam: true
             }
           }, false);
         } else {
-          // Just ensure roam is enabled without changing position
           chart.setOption({
             geo: {
               roam: true
@@ -170,8 +172,28 @@ const StationMap = () => {
       }
     });
 
-    return () => chart.dispose();
-  }, [navigate, stationsWithUsage]);
+    return () => {
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.dispose();
+        chartInstanceRef.current = null;
+      }
+    };
+  }, [navigate]);
+
+  // Update data only when stationsWithUsage changes
+  useEffect(() => {
+    if (!chartInstanceRef.current || !stationsWithUsage.length) return;
+
+    const seriesData = generateSeriesData(stationsWithUsage);
+    
+    chartInstanceRef.current.setOption({
+      series: [
+        {
+          data: seriesData,
+        },
+      ],
+    }, false);
+  }, [stationsWithUsage, generateSeriesData]);
 
   return <div style={{ width: "100%", height: "100%" }} ref={chartRef}></div>;
 };
