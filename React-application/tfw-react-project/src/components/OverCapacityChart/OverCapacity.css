@@ -1,9 +1,90 @@
-.donut-chart-container {
-  width: 350px;
-  height: 350px;
+/* Capacity Chart Styles */
+.capacity-overview-content {
+  display: flex;
+  gap: 20px;
+  height: 100%;
+  align-items: stretch;
 }
 
-.donut-chart {
-  width: 100%;
-  height: 100%;
+.capacity-overview-stats {
+  flex: 0.7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.capacity-overview-chart {
+  flex: 1.3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.capacity-overview-chart::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 60%;
+  background-color: #f0f0f0;
+}
+
+.capacity-stat-item {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 8px 0;
+  gap: 12px;
+  position: relative;
+}
+
+.capacity-stat-item:nth-child(1)::after,
+.capacity-stat-item:nth-child(2)::after,
+.capacity-stat-item:nth-child(3)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  height: 1px;
+  background-color: #f0f0f0;
+}
+
+.capacity-stat-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.capacity-stat-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.over-capacity-stat .capacity-stat-value {
+  color: #ff0000;
+}
+
+.under-capacity-stat .capacity-stat-value {
+  color: #4caf50;
+}
+
+@media (max-width: 768px) {
+  .capacity-overview-content {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .capacity-overview-stats {
+    padding: 0;
+  }
+  
+  .capacity-stat-item {
+    padding: 6px 0;
+  }
 }

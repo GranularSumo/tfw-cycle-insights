@@ -16,38 +16,43 @@ export default function StationsOverCapacityDonut() {
 
   const totalStations = stations.length;
   const underCapacityCount = totalStations - overCapacityCount;
+  
+  const overCapacityPercentage = useMemo(() => {
+    return totalStations > 0 ? ((overCapacityCount / totalStations) * 100).toFixed(1) : "0.0";
+  }, [overCapacityCount, totalStations]);
 
     const option = {
-        title: {
-            text: "Stations Over Capacity",
-            left: "center",
-            top: 10,
-            textStyle: {
-                fontSize: 16,
-            },
-        },
         tooltip: {
             trigger: "item",
-            formatter: "{b}: {c}",
+            formatter: "{b}: {c} stations ({d}%)",
+        },
+        graphic: {
+            type: 'text',
+            left: 'center',
+            top: 'center',
+            style: {
+                text: `${overCapacityPercentage}%`,
+                fontSize: 24,
+                fontWeight: 'bold',
+                fill: '#333'
+            }
         },
         series: [
             {
                 type: "pie",
-                center: ["50%", "58%"],
-                radius: ["48%", "72%"],
+                center: ["50%", "50%"],
+                radius: ["40%", "70%"],
                 avoidLabelOverlap: false,
                 label: {
                     show: true,
-                    position: "center",
-                    formatter: `Over Capacity\n${overCapacityCount} / ${totalStations}`,
-                    fontSize: 18,
-                    fontWeight: "bold",
+                    position: 'outside',
+                    formatter: '{c}'
                 },
-                labelLine: { show: false },
+                labelLine: { show: true },
                 data: [
                     { 
                       value: overCapacityCount, 
-                      name: "Over Capacity", 
+                      name: "Over", 
                       itemStyle: { 
                         color: "#ff0000",
                         borderColor: "#000",
@@ -56,7 +61,7 @@ export default function StationsOverCapacityDonut() {
                     },
                     {
                       value: underCapacityCount,
-                      name: "Under Capacity",
+                      name: "Under",
                       itemStyle: { 
                         color: "#4caf50",
                         borderColor: "#000",
@@ -69,8 +74,29 @@ export default function StationsOverCapacityDonut() {
   };
 
   return (
-    <div className="donut-chart-container">
-      <ReactECharts option={option} />
+    <div className="overview-widget">
+      <div className="capacity-overview-content">
+        <div className="capacity-overview-stats">
+          <div className="capacity-stat-item">
+            <span className="stat-label">Total Stations</span>
+            <span className="stat-value">{totalStations}</span>
+          </div>
+          <div className="capacity-stat-item over-capacity-stat">
+            <span className="stat-label">Over Capacity</span>
+            <span className="capacity-stat-value">{overCapacityCount}</span>
+          </div>
+          <div className="capacity-stat-item under-capacity-stat">
+            <span className="stat-label">Under Capacity</span>
+            <span className="capacity-stat-value">{underCapacityCount}</span>
+          </div>
+        </div>
+        <div className="capacity-overview-chart">
+          <ReactECharts 
+            option={option} 
+            style={{width: "100%", height: "250px"}}
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -89,12 +89,11 @@ const StationMap = () => {
       geo: {
         map: "tfw-map",
         roam: 'scale',
-        left: 1,
-        right: 1,
-        top: 1,
-        bottom: 1,
+        layoutCenter: ['50%', '50%'],
+        layoutSize: '100%',
         zoom: 1.0,
         centre: [415, 415],
+        aspectScale: 0.85,
         scaleLimit: {
           min: 1.0,
           max: 3.0,

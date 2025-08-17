@@ -25,64 +25,43 @@ export default function OverviewWidget() {
   const availableSpaces =
     occupiedCount !== null ? totalSpaces - occupiedCount : null;
 
-  // const usageRate =
-  //   occupiedCount !== null && totalSpaces > 0
-  //     ? ((occupiedCount / totalSpaces) * 100).toFixed(2)
-  //     : null;
+  const usageRate = useMemo(() => {
+    return occupiedCount !== null && totalSpaces > 0
+      ? ((occupiedCount / totalSpaces) * 100).toFixed(1)
+      : null;
+  }, [occupiedCount, totalSpaces]);
 
   const chartOption = useMemo(() => {
-    if (occupiedCount === null || availableSpaces === null) {
-      return {
-        title: {
-          text: "Loading...",
-          left: "center",
-        },
-      };
-    }
-
     return {
       tooltip: {
         trigger: "item",
-        formatter: "{b}: {d}%",
-      },
-      title: {
-        text: "Overview",
-        left: "center",
+        formatter: "{b}: {c} spaces ({d}%)",
       },
       graphic: {
-        elements: [
-          {
-            type: "text",
-            left: "center",
-            top: "center",
-            style: {
-              text: `Total Spaces\n${totalSpaces}`,
-              fontSize: 18,
-              fontWeight: "bold",
-              lineHeight: 28,
-              textAlign: "center",
-            },
-          },
-        ],
+        type: 'text',
+        left: 'center',
+        top: 'center',
+        style: {
+          text: usageRate ? `${usageRate}%` : 'Loading...',
+          fontSize: 24,
+          fontWeight: 'bold',
+          fill: '#333'
+        }
       },
       series: [
         {
           name: "Spaces",
           type: "pie",
           center: ["50%", "50%"],
-          radius: ["45%", "67%"],
+          radius: ["40%", "70%"],
           avoidLabelOverlap: false,
           label: {
             show: true,
-            position: "outside",
-            formatter: "{b}\n {c}",
-            fontSize: 14,
-            fontWeight: "bold",
+            position: 'outside',
+            formatter: '{c}'
           },
           labelLine: {
             show: true,
-            length: 15,
-            length2: 15,
           },
           data: [
             { 
@@ -107,7 +86,7 @@ export default function OverviewWidget() {
         },
       ],
     };
-  }, [occupiedCount, availableSpaces, totalSpaces]);
+  }, [occupiedCount, availableSpaces, usageRate]);
 
 
   if (loading) return <div>Loading dashboard…</div>;
@@ -115,11 +94,29 @@ export default function OverviewWidget() {
     return <div className="error">Error: {(error || stationsError)?.message || error || stationsError}</div>;
 
   return (
-      <div className="overview-widget">
-        <ReactECharts
-          option={chartOption}
-          style={{width: "420px", height: "350px"}}
-        />
+    <div className="overview-widget">
+      <div className="overview-content">
+        <div className="overview-stats">
+          <div className="stat-item">
+            <span className="stat-label">Total Spaces</span>
+            <span className="stat-value">{totalSpaces.toLocaleString()}</span>
+          </div>
+          <div className="stat-item occupied-stat">
+            <span className="stat-label">Occupied Spaces</span>
+            <span className="stat-value">{occupiedCount?.toLocaleString() ?? 'Loading...'}</span>
+          </div>
+          <div className="stat-item available-stat">
+            <span className="stat-label">Available Spaces</span>
+            <span className="stat-value">{availableSpaces?.toLocaleString() ?? 'Loading...'}</span>
+          </div>
+        </div>
+        <div className="overview-chart">
+          <ReactECharts
+            option={chartOption}
+            style={{width: "100%", height: "250px"}}
+          />
+        </div>
       </div>
+    </div>
   );
 }

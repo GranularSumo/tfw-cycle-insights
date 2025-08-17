@@ -64,8 +64,8 @@ const LiveLeaderboard = () => {
     }));
 
     return {
-      title: { text: "Top 5 Stations by Usage", left: "center" },
-      grid: { top: 60, bottom: 30, left: 150, right: 100 },
+      title: { text: "", left: "center" },
+      grid: { top: 60, bottom: 30, left: 150, right: 30 },
       tooltip: {
         trigger: "item",
         formatter: (params) => `${params.data.name}: ${params.data.value}%` },
