@@ -21,7 +21,7 @@ export default function StationsOverCapacityDonut() {
     return totalStations > 0 ? ((overCapacityCount / totalStations) * 100).toFixed(1) : "0.0";
   }, [overCapacityCount, totalStations]);
 
-    const option = {
+    const option = useMemo(() => ({
         tooltip: {
             trigger: "item",
             formatter: "{b}: {c} stations ({d}%)",
@@ -32,7 +32,7 @@ export default function StationsOverCapacityDonut() {
             top: 'center',
             style: {
                 text: `${overCapacityPercentage}%`,
-                fontSize: 24,
+                fontSize: 18,
                 fontWeight: 'bold',
                 fill: '#333'
             }
@@ -46,7 +46,8 @@ export default function StationsOverCapacityDonut() {
                 label: {
                     show: true,
                     position: 'outside',
-                    formatter: '{c}'
+                    formatter: '{c}',
+                    fontWeight: 'bold',
                 },
                 labelLine: { show: true },
                 data: [
@@ -71,7 +72,7 @@ export default function StationsOverCapacityDonut() {
                 ],
       },
     ],
-  };
+  }), [overCapacityCount, underCapacityCount, overCapacityPercentage]);
 
   return (
     <div className="overview-widget">

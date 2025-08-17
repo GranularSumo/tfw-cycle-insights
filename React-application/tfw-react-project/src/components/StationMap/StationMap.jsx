@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useMemo, useCallback } from "react";
 import * as echarts from "echarts";
-import mapSVG from "/TfW_map.svg?raw";
+import mapSVG from "/TfW_map_without_keys.svg?raw";
 import "./StationMap.css";
 import { useNavigate } from "react-router-dom";
 import { useContext } from "react";
@@ -27,7 +27,7 @@ const stationCoords = {
   Pontarddulais: [270, 620],
 };
 
-const StationMap = () => {
+const StationMap = ({ hoveredUsageRange }) => {
   const chartRef = useRef(null);
   const chartInstanceRef = useRef(null);
   const navigate = useNavigate();
@@ -53,8 +53,19 @@ const StationMap = () => {
         const usage = station.usageRate ?? 0;
 
         let colour = "#ffeb3b";
-        if (usage > 0.5 && usage < 1) colour = "#ff9800";
-        else if (usage >= 1) colour = "#f44336";
+        let usageCategory = 'low';
+        if (usage >= 1) {
+          colour = "#f44336";
+          usageCategory = 'over';
+        } else if (usage >= 0.5) {
+          colour = "#ff9800";
+          usageCategory = 'high';
+        }
+
+        // Determine if this station should be highlighted or dimmed
+        const isInHoveredRange = !hoveredUsageRange || usageCategory === hoveredUsageRange;
+        const opacity = hoveredUsageRange ? (isInHoveredRange ? 1.0 : 0.3) : 1.0;
+        const borderWidth = hoveredUsageRange && isInHoveredRange ? 3 : 1;
 
         return {
           name: station.name,
@@ -62,12 +73,13 @@ const StationMap = () => {
           id: station.id,
           itemStyle: {
             color: colour,
+            opacity: opacity,
             borderColor: '#000000',
-            borderWidth: 1,
+            borderWidth: borderWidth,
           },
         };
       });
-  }, []);
+  }, [hoveredUsageRange]);
 
   // Initialize chart once
   useEffect(() => {
@@ -81,19 +93,39 @@ const StationMap = () => {
       tooltip: {
         trigger: "item",
         formatter: (params) => {
-          const usageDecimal = params.value[2];
-          const usagePercent = Math.round(usageDecimal * 100);
-          return `${params.name}: ${usagePercent}% usage rate`;
+          const stationName = params.name;
+          const station = stationsWithUsage.find(s => s.name === stationName);
+          if (!station) return `${stationName}: No data available`;
+          
+          const data = stationData.get(station.id);
+          if (!data) return `${stationName}: No live data available`;
+          
+          const usagePercent = Math.round((data.usageRate || 0) * 100);
+          const occupied = data.currentCount || 0;
+          const capacity = data.capacity || 0;
+          const available = Math.max(0, capacity - occupied);
+          
+          return `
+            <div style="padding: 8px;">
+              <strong>${stationName}</strong><br/>
+              <div style="margin-top: 6px;">
+                <div style="color: #666;">Usage Rate: <strong style="color: ${usagePercent >= 100 ? '#f44336' : usagePercent >= 50 ? '#ff9800' : '#4caf50'}">${usagePercent}%</strong></div>
+                <div style="color: #666; margin-top: 2px;">Available: <strong style="color: #4caf50">${available}</strong></div>
+                <div style="color: #666; margin-top: 2px;">Occupied: <strong style="color: #f44336">${occupied}</strong></div>
+                <div style="color: #666; margin-top: 2px;">Total Capacity: <strong>${capacity}</strong></div>
+              </div>
+            </div>
+          `;
         },
       },
       geo: {
         map: "tfw-map",
         roam: 'scale',
         layoutCenter: ['50%', '50%'],
-        layoutSize: '100%',
+        layoutSize: '105%',
+        aspectScale: 1,
         zoom: 1.0,
         centre: [415, 415],
-        aspectScale: 0.85,
         scaleLimit: {
           min: 1.0,
           max: 3.0,
@@ -192,7 +224,7 @@ const StationMap = () => {
         },
       ],
     }, false);
-  }, [stationsWithUsage, generateSeriesData]);
+  }, [stationsWithUsage, generateSeriesData, hoveredUsageRange]);
 
   return <div style={{ width: "100%", height: "100%" }} ref={chartRef}></div>;
 };

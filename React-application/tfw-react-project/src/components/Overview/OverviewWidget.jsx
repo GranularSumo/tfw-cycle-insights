@@ -43,7 +43,7 @@ export default function OverviewWidget() {
         top: 'center',
         style: {
           text: usageRate ? `${usageRate}%` : 'Loading...',
-          fontSize: 24,
+          fontSize: 18,
           fontWeight: 'bold',
           fill: '#333'
         }
@@ -58,7 +58,8 @@ export default function OverviewWidget() {
           label: {
             show: true,
             position: 'outside',
-            formatter: '{c}'
+            formatter: '{c}',
+            fontWeight: 'bold',
           },
           labelLine: {
             show: true,
