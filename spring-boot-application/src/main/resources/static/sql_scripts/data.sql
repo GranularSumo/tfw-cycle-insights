@@ -171,7 +171,17 @@ VALUES (1, '2025-07-05 01:05:00.000', 1),
        (16, '2025-08-13 17:05:00.000', 22),
        (16, '2025-08-14 10:05:00.000', 5),
        (17, '2025-08-14 10:05:00.000', 5),
-       (16, '2025-08-14 12:05:00.000', 25);
+       (16, '2025-08-14 12:05:00.000', 25),
+
+       -- Station 6 = Llandudno (capacity of 30) with only 2 cameras
+       (18, '2025-08-16 09:01:00.000', 10), -- Overall = 10, UnderCapacity
+       (18, '2025-08-16 09:03:00.000', 5),-- Overall = 5, UnderCapacity
+       (18, '2025-08-16 09:04:00.000', 15),-- Overall = 15, UnderCapacity
+       (19, '2025-08-16 09:05:00.000', 16), -- Overall = 31, OverCapacity1
+       (18, '2025-08-16 10:05:00.000', 16), -- Overall = 32, OverCapacity2
+       (18, '2025-08-16 10:07:00.000', 15), -- Overall = 31, still OverCapacity2
+       (18, '2025-08-16 10:10:00.000', 5),  -- Overall = 21, UnderCapacity
+       (19, '2025-08-16 13:45:00.000', 27); -- Overall = 32, OverCapacity3
 
 
 INSERT INTO station_sensors (station_id, sensor_id)
