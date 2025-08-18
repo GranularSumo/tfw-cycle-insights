@@ -1,16 +1,16 @@
+import { AnimatePresence, motion } from "motion/react";
 import {
+  useCallback,
   useContext,
   useEffect,
-  useState,
-  useRef,
   useLayoutEffect,
-  useCallback,
+  useRef,
+  useState
 } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
+import CameraCalibrationUploader from "../CameraCalibration/CameraCalibrationUploader.jsx";
 import DropdownFilter from "../DropdownFilter/DropdownFilter";
 import "./StationManager.css";
-import CameraCalibrationUploader from "../CameraCalibration/CameraCalibrationUploader.jsx";
-import { AnimatePresence, motion } from "motion/react";
 
 function CameraManager() {
   const { stations } = useContext(StationsContext);
@@ -21,6 +21,9 @@ function CameraManager() {
   const calibrateSectionRef = useRef(null);
   const selectedCameraSectionRef = useRef(null);
   const cameraSectionRef = useRef(null);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [editedName, setEditedName] = useState("");
+  const [editError, setEditError] = useState("");
 
   const selectedStation = stations.find((s) => s.id === selectedStationId);
   const selectedCamera = cameras.find((s) => s.id === selectedCameraId);
@@ -126,6 +129,7 @@ function CameraManager() {
       }
       if (trimmed.length > MAX_NAME_LENGTH) {
         alert(`Camera name cannot exceed ${MAX_NAME_LENGTH} characters.`);
+        continue;
       }
 
       nameInput = trimmed;
@@ -154,6 +158,86 @@ function CameraManager() {
     } catch (err) {
       console.error(err);
       alert("Failed to add camera");
+    }
+  };
+
+  const handleEditName = () => {
+    if (selectedCamera) {
+      setIsEditingName(true);
+      setEditedName(selectedCamera.name);
+      setEditError("");
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditingName(false);
+    setEditedName("");
+    setEditError("");
+  };
+
+  const validateCameraName = (name) => {
+    const trimmed = name.trim();
+    
+    if (!trimmed) {
+      return "Camera name cannot be empty";
+    }
+    
+    if (trimmed.length > MAX_NAME_LENGTH) {
+      return `Camera name cannot exceed ${MAX_NAME_LENGTH} characters`;
+    }
+    
+    // Check for duplicates
+    const duplicate = cameras.find(
+      cam => cam.id !== selectedCameraId &&
+      cam.name.toLowerCase() === trimmed.toLowerCase()
+    );
+    
+    if (duplicate) {
+      return "A camera with this name already exists";
+    }
+    
+    return null;
+  };
+
+  const handleSaveEdit = async () => {
+    const trimmedName = editedName.trim();
+    const error = validateCameraName(editedName);
+    
+    if (error) {
+      setEditError(error);
+      return;
+    }
+
+    if (trimmedName === selectedCamera.name) {
+      handleCancelEdit();
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/cameras/${selectedCameraId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+        }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to update camera name");
+      }
+
+      console.log("camera name updated");
+      alert("Camera name successfully updated");
+      
+      // Refresh on update
+      await fetchCameras(selectedStationId);
+      await fetchAllCameras();
+      
+      handleCancelEdit();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update camera name");
     }
   };
 
@@ -263,6 +347,7 @@ function CameraManager() {
                 setSelectedStationId(option.id);
                 setSelectedCameraId(null);
                 setCalibrateIsVisible(false);
+                setIsEditingName(false)
 
                 if (option.id) {
                   setTimeout(() => {
@@ -371,8 +456,60 @@ function CameraManager() {
               <div className="selected-camera-body">
                 <div className="row">
                   <span className="label">Name: </span>
-                  <strong>{selectedCamera.name}</strong>
-                  <span className="camera-id">(ID: {selectedCamera.id})</span>
+                  {isEditingName ? (
+                    <div className="edit-name-container">
+                      <input
+                        type="text"
+                        value={editedName}
+                        onChange={(e) => {
+                          setEditedName(e.target.value);
+                          setEditError("");
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleSaveEdit();
+                          } else if (e.key === "Escape") {
+                            handleCancelEdit();
+                          }
+                        }}
+                        className="edit-name-input"
+                        placeholder="Enter camera name"
+                        maxLength={MAX_NAME_LENGTH}
+                        autoFocus
+                      />
+                      <div className="edit-name-actions">
+                        <button
+                          onClick={handleSaveEdit}
+                          className="save-edit-button"
+                          title="Save changes"
+                        >
+                          ✓
+                        </button>
+                        <button
+                          onClick={handleCancelEdit}
+                          className="cancel-edit-button"
+                          title="Cancel editing"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      {editError && (
+                        <div className="edit-error-message">{editError}</div>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <strong>{selectedCamera.name}</strong>
+                      <span className="camera-id">(ID: {selectedCamera.id})</span>
+                      <button
+                        onClick={handleEditName}
+                        className="edit-name-button"
+                        title="Edit camera name"
+                      >
+                        ✎
+                      </button>
+                    </>
+                  )}
                 </div>
 
                 <div className="row">

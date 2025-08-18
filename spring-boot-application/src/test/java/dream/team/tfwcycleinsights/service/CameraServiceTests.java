@@ -37,6 +37,18 @@ class CameraServiceTests {
     }
 
     @Test
+    void updateCameraToRepository() {
+
+        Camera camera = new Camera();
+        camera.setStationId(1);
+
+        doNothing().when(cameraRepository).updateCamera(camera);
+        cameraService.updateCamera(camera);
+        verify(cameraRepository).updateCamera(camera);
+    }
+
+
+    @Test
     void removeCameraToRepository() {
 
         int cameraId = 5;

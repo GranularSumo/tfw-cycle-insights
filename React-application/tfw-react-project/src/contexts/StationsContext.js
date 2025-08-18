@@ -5,4 +5,5 @@ export const StationsContext = createContext({
   details: [],
   loading: true,
   error: null,
+  refreshStations: () => {}
 });

@@ -23,6 +23,11 @@ public class CameraRepository {
         jdbc.update(stationSql, camera.getStationId(), generatedCameraId);
     }
 
+    public void updateCamera(Camera camera) {
+        String sql = "UPDATE camera SET name = ? WHERE id = ?";
+        jdbc.update(sql, camera.getName(), camera.getId());
+    }
+
     public void removeCamera(int cameraId) {
         String stationSql = "DELETE FROM station_cameras WHERE camera_id = ?";
         jdbc.update(stationSql, cameraId);
