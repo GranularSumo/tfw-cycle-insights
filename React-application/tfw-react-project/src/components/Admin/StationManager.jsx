@@ -146,7 +146,7 @@ function StationManager() {
     }
 
     try {
-      const res = await fetch("http://localhost:8080/api/stations", {
+      const res = await fetch("/api/stations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -188,7 +188,7 @@ function StationManager() {
 
     try {
       const res = await fetch(
-        `http://localhost:8080/api/stations/${selectedId}`,
+        `/api/stations/${selectedId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -232,7 +232,7 @@ function StationManager() {
 
     try {
       const res = await fetch(
-        `http://localhost:8080/api/stations/${selectedId}`,
+        `/api/stations/${selectedId}`,
         {
           method: "DELETE",
         },

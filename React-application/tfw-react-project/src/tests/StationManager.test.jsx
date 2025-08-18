@@ -255,7 +255,7 @@ describe("StationManager Component", () => {
         });
       }
       if (
-        url === "http://localhost:8080/api/stations" &&
+        url === "/api/stations" &&
         options.method === "POST"
       ) {
         return Promise.resolve({
@@ -290,7 +290,7 @@ describe("StationManager Component", () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        "http://localhost:8080/api/stations",
+        "/api/stations",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -314,7 +314,7 @@ describe("StationManager Component", () => {
         });
       }
       if (
-        url === "http://localhost:8080/api/stations/1" &&
+        url === "/api/stations/1" &&
         options.method === "PUT"
       ) {
         return Promise.resolve({
@@ -352,7 +352,7 @@ describe("StationManager Component", () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        "http://localhost:8080/api/stations/1",
+        "/api/stations/1",
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -378,7 +378,7 @@ describe("StationManager Component", () => {
         });
       }
       if (
-        url === "http://localhost:8080/api/stations/1" &&
+        url === "/api/stations/1" &&
         options.method === "DELETE"
       ) {
         return Promise.resolve({
@@ -412,7 +412,7 @@ describe("StationManager Component", () => {
         'Please confirm removal of "Cardiff"',
       );
       expect(global.fetch).toHaveBeenCalledWith(
-        "http://localhost:8080/api/stations/1",
+        "/api/stations/1",
         {
           method: "DELETE",
         },
@@ -457,7 +457,7 @@ describe("StationManager Component", () => {
         });
       }
       if (
-        url === "http://localhost:8080/api/stations" &&
+        url === "/api/stations" &&
         options.method === "POST"
       ) {
         return Promise.resolve({
