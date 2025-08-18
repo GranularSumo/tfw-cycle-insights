@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> b40f5e5d992a0d756214c528da39629142fbba23
 import { Route, Routes } from 'react-router';
 import AdminDashboard from './components/Admin/AdminDashboard.jsx';
 import Sensors from './components/SensorDisplay/SensorDisplay.jsx';
@@ -7,6 +10,7 @@ import StationsProvider from './contexts/StationsProvider.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import Overview from './pages/Overview/Overview.jsx';
 import Reports from './pages/Reports/reports.jsx';
+<<<<<<< HEAD
 =======
 import { Route, Routes } from "react-router";
 import AdminDashboard from "./components/Admin/AdminDashboard.jsx";
@@ -20,6 +24,8 @@ import DashboardLayout from "./layouts/DashboardLayout.jsx";
 import Overview from "./pages/Overview/Overview.jsx";
 import Reports from "./pages/Reports/reports.jsx";
 >>>>>>> 66cb5c1b48cca2e2428a6728e478394874168719
+=======
+>>>>>>> b40f5e5d992a0d756214c528da39629142fbba23
 import Stations from "./pages/Stations/Stations.jsx";
 import "./styles/App.css";
 
@@ -29,6 +35,9 @@ function App() {
       <div id="dashboard-container">
         <StationsProvider>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> b40f5e5d992a0d756214c528da39629142fbba23
         <DashboardLayout>
           <Routes>
             <Route path='/' element={<Overview />} />
@@ -39,6 +48,7 @@ function App() {
             <Route path='/admin' element={<AdminDashboard />} />
           </Routes>
         </DashboardLayout>
+<<<<<<< HEAD
 =======
           <DashboardLayout>
             <Routes>
@@ -58,6 +68,8 @@ function App() {
             </Routes>
           </DashboardLayout>
 >>>>>>> 66cb5c1b48cca2e2428a6728e478394874168719
+=======
+>>>>>>> b40f5e5d992a0d756214c528da39629142fbba23
         </StationsProvider>
       </div>
     </>
