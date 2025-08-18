@@ -5,6 +5,12 @@ import StationLatestCountView from "../components/StationLatestCount/StationView
 import { StationsContext } from "../contexts/StationsContext";
 import { act } from "react";
 
+// Mock the useOverviewStream hook
+import { useOverviewStream } from "../hooks/useOverviewStream.jsx";
+vi.mock("../hooks/useOverviewStream.jsx", () => ({
+  useOverviewStream: vi.fn()
+}));
+
 // helpers
 function renderWithProviders(id, ctxValue) {
   return render(
