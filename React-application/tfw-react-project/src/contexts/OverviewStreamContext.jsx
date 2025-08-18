@@ -66,6 +66,9 @@ export function OverviewStreamProvider({ children }) {
             .reduce((sum, station) => sum + station.currentCount, 0);
           setOccupiedCount(initialTotal);
           
+          // Set initial lastUpdate timestamp when data is loaded
+          setLastUpdate(Date.now());
+          
           setIsInitialized(true);
         }
       } catch (error) {

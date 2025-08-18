@@ -65,7 +65,7 @@ const StationMap = ({ hoveredUsageRange }) => {
         // Determine if this station should be highlighted or dimmed
         const isInHoveredRange = !hoveredUsageRange || usageCategory === hoveredUsageRange;
         const opacity = hoveredUsageRange ? (isInHoveredRange ? 1.0 : 0.3) : 1.0;
-        const borderWidth = hoveredUsageRange && isInHoveredRange ? 3 : 1;
+        const borderWidth = hoveredUsageRange && isInHoveredRange ? 2 : 1;
 
         return {
           name: station.name,

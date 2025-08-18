@@ -36,7 +36,7 @@ export default function Overview() {
       <div className="top-container">
         <div className="overview-widget-section">
           <div className="section-header">
-            <h3 className="section-title">Network Overview</h3>
+            <h3 className="section-title">Parking Occupancy Summary</h3>
           </div>
           <div className="overview-widget">
             <OverviewWidget />
