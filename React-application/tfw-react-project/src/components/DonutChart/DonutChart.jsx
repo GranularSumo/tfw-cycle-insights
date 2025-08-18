@@ -23,11 +23,7 @@ export default function DonutChart({
           text: centerText,
           fontSize: 20,
           fontWeight: 'bold',
-          fill: '#333',
-          shadowColor: 'rgba(0, 0, 0, 0.2)',
-          shadowBlur: 4,
-          shadowOffsetX: 1,
-          shadowOffsetY: 1
+          fill: '#000',
         }
       } : undefined,
       series: [
@@ -54,10 +50,10 @@ export default function DonutChart({
               color: item.color,
               borderColor: "#000",
               borderWidth: 1,
-              shadowColor: 'rgba(0, 0, 0, 0.3)',
-              shadowBlur: 10,
-              shadowOffsetX: 2,
-              shadowOffsetY: 2
+              shadowColor: 'rgba(0, 0, 0, 0.2)',
+              shadowBlur: 8,
+              shadowOffsetX: 4,
+              shadowOffsetY: 4
             }
           })),
         },

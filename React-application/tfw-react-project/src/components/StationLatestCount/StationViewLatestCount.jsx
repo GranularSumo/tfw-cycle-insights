@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { useContext, useEffect, useState } from "react";
+import { useContext } from "react";
 import { StationsContext } from "../../contexts/StationsContext.js";
 import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 import "./StationViewLatestCount.css";
@@ -19,7 +19,6 @@ export default function StationLatestCountView() {
 
   const station = stations.find((s) => s.id === stationId);
   const usage = stationData.get(stationId);
-  const [err, setErr] = useState(null);
 
   const lastUpdatedText = usage?.lastUpdated
     ? new Date(usage.lastUpdated).toLocaleString()
@@ -27,7 +26,7 @@ export default function StationLatestCountView() {
 
   // Show loading while stations are loading OR while station data is still being initialized
   if (stationsLoading) return <p>Loading…</p>;
-  if (stationsError || err) return <p className="error">{stationsError || err}</p>;
+  if (stationsError) return <p className="error">{stationsError}</p>;
   if (!station) return <p className="error">Station not found</p>;
   
   // Show loading if station data hasn't loaded yet (but we know the station exists)

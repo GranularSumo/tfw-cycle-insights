@@ -212,7 +212,7 @@ const StationMap = ({ hoveredUsageRange }) => {
         chartInstanceRef.current = null;
       }
     };
-  }, [navigate]);
+  }, [navigate, stationsWithUsage, stationData]);
 
   // Update data only when stationsWithUsage changes
   useEffect(() => {
