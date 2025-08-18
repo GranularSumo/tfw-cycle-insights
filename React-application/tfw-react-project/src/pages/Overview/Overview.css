@@ -1,7 +1,8 @@
 .dashboard {
   width: 100%;
   height: 100vh;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .dashboard h2 {
@@ -15,10 +16,9 @@ main {
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding: 0 24px 24px 24px;
+  /*padding: 0.5em;*/
   width: 100%;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 0;
 }
 
 .dashboard-content {
@@ -26,8 +26,8 @@ main {
   flex-direction: column;
   align-items: stretch;
   width: 100%;
+  height: 100%;
   gap: 12px;
-  padding-bottom: 16px;
 }
 
 
@@ -36,32 +36,32 @@ main {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  gap: 16px;
+  height: 100%;
 }
 
 .map-container-with-legend {
   display: flex;
   gap: 75px;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: center;
   width: 100%;
+  flex: 1;
 }
 
 .map-legend-container {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  align-self: flex-start;
-  height: 750px;
+  flex: 0 0 320px;
+  align-self: stretch;
 }
 
 .map-legend {
   background: #ffffff;
-  border: 1px solid lightgray;
+  border: 1px solid gray;
   border-radius: 8px;
   padding: 20px;
-
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
   min-width: 320px;
   width: 320px;
   flex: 2;
@@ -69,7 +69,7 @@ main {
 
 .map-keys-card {
   background: #ffffff;
-  border: 1px solid lightgray;
+  border: 1px solid gray;
   border-radius: 8px;
   padding: 24px;
   display: flex;
@@ -77,13 +77,14 @@ main {
   gap: 16px;
   width: 320px;
   flex: 1;
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .map-keys-image {
   width: 80%;
-  height: 80%;
+  height: 100%;
   margin-left: -9px;
+  object-fit: contain;
 }
 
 .legend-title {
@@ -188,14 +189,15 @@ main {
 }
 
 .map-wrapper {
-  width: 660px;
-  height: 750px;
+  width: 480px;
+  flex: 1;
   max-width: 100%;
-  border: 1px solid lightgray;
+  border: 1px solid grey;
   border-radius: 8px;
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
   background: #ffffff;
   overflow: hidden;
+  /*align-self: stretch;*/
 }
 
 /* Top Container - Side by Side Charts */
@@ -206,86 +208,51 @@ main {
   justify-content: center;
   width: 100%;
   margin-bottom: 15px;
+  flex-shrink: 0;
 }
 
-.overview-widget-section,
-.capacity-widget-section {
+.top-container .dashboard-card {
   flex: 1;
-  background-color: #ffffff;
-  border: 1px solid lightgray;
-  border-radius: 12px;
-  padding: 20px;
-
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.overview-widget {
+.dashboard-content > .dashboard-card:last-child {
+  flex: 1;
+}
+
+.chart-widget {
   background: #ffffff;
   border-radius: 8px;
   overflow: hidden;
-  height: 250px;
-
+  height: 280px;
+  flex-shrink: 0;
 }
 
-.capacity-widget {
-  background: #ffffff;
-  border-radius: 8px;
-  overflow: hidden;
-  height: 250px;
-}
-
-/* Leaderboard Section */
-.leaderboard-section {
-  margin-bottom: 0;
-  background-color: #ffffff;
-  border: 1px solid lightgray;
-  border-radius: 12px;
-  padding: 20px;
-  width: 100%;
-
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.section-header {
+.chart-content {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e9ecef;
+  gap: 20px;
+  height: 100%;
+  align-items: stretch;
 }
 
-.leaderboard-section .section-header {
-  margin-bottom: 15px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e9ecef;
+.chart-area {
+  flex: 1.3;
 }
 
-.section-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #495057;
-  margin: 0;
-}
-
-.leaderboard-section .section-title {
-  margin: 0;
-  padding: 0;
-}
-
-.leaderboard-section .leaderboard {
+.leaderboard {
   width: 100%;
-  margin: 0;
-  margin-top: -50px;
+  margin: -50px 0 0 0;
   padding: 0;
-  height: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.leaderboard-section .leaderboard > div {
-  height: 320px;
+.leaderboard > div {
+  flex: 1;
   width: 100%;
   margin: 0;
   padding: 0;
+  min-height: 325px;
 }
 
 @media (max-width: 768px) {
@@ -299,20 +266,15 @@ main {
     gap: 16px;
   }
   
-  .overview-widget {
-    flex: none;
-    width: 100%;
-    max-width: 420px;
+  .chart-content {
+    flex-direction: column;
+    gap: 16px;
   }
   
-  .capacity-widget {
+  .chart-widget {
     flex: none;
     width: 100%;
     min-height: 300px;
-  }
-  
-  .leaderboard-section {
-    padding: 16px;
   }
   
   .map-wrapper {

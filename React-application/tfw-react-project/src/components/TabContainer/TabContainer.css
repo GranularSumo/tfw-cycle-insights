@@ -1,5 +1,6 @@
 .tab-container {
   width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   background: #ffffff;
@@ -73,9 +74,10 @@
 }
 
 .tab-content {
-  padding: 24px;
-  min-height: 600px;
-  overflow: visible;
+  padding: 1em;
+  flex: 1;
+  overflow: auto;
+  box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
@@ -93,7 +95,7 @@
   }
   
   .tab-content {
-    padding: 16px;
-    min-height: 500px;
+    padding: 1em;
+    flex: 1;
   }
 }

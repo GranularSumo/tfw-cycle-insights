@@ -1,8 +1,9 @@
 import React, { useContext, useState, useMemo, useEffect } from "react";
 import StationMap from "../../components/StationMap/StationMap.jsx";
 import LiveLeaderboard from "../../components/LiveLeaderboard/LiveLeaderboard.jsx";
-import OverviewWidget from "../../components/Overview/OverviewWidget.jsx";
-import StationsOverCapacityDonut from "../../components/OverCapacityChart/OverCapacity.jsx";
+import DonutChart from "../../components/DonutChart/DonutChart.jsx";
+import StatsList from "../../components/StatsList/StatsList.jsx";
+import DashboardCard from "../../components/DashboardCard/DashboardCard.jsx";
 import TabContainer from "../../components/TabContainer/TabContainer.jsx";
 import { StationsContext } from "../../contexts/StationsContext.js";
 import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
@@ -11,9 +12,9 @@ import "./Overview.css";
 export default function Overview() {
   const [hoveredUsageRange, setHoveredUsageRange] = useState(null);
   const [currentTime, setCurrentTime] = useState(Date.now());
-  const { lastUpdate } = useOverviewStream();
+  const { stations, loading, error: stationsError } = useContext(StationsContext);
+  const { lastUpdate, occupiedCount, stationData, error } = useOverviewStream();
 
-  // Update current time every second to show relative time
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTime(Date.now());
@@ -31,35 +32,177 @@ export default function Overview() {
     return updateTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   }, [lastUpdate, currentTime]);
 
+
+  const totalSpaces = useMemo(
+    () =>
+      stations.reduce(
+        (sum, station) =>
+          sum + (typeof station.capacity === "number" ? station.capacity : 0),
+        0,
+      ),
+    [stations],
+  );
+
+  const availableSpaces = occupiedCount !== null ? totalSpaces - occupiedCount : null;
+
+  const usageRate = useMemo(() => {
+    return occupiedCount !== null && totalSpaces > 0
+      ? ((occupiedCount / totalSpaces) * 100).toFixed(1)
+      : null;
+  }, [occupiedCount, totalSpaces]);
+
+  const spaceChartData = useMemo(() => {
+    return [
+      { 
+        value: occupiedCount, 
+        name: "Occupied",
+        color: "#ff0000"
+      },
+      { 
+        value: availableSpaces, 
+        name: "Available",
+        color: "#4caf50"
+      },
+    ];
+  }, [occupiedCount, availableSpaces]);
+
+  const spaceStatsData = useMemo(() => {
+    return [
+      {
+        label: "Total Spaces",
+        value: totalSpaces.toLocaleString(),
+        className: ""
+      },
+      {
+        label: "Occupied Spaces", 
+        value: occupiedCount?.toLocaleString() ?? 'Loading...',
+        className: "occupied-stat"
+      },
+      {
+        label: "Available Spaces",
+        value: availableSpaces?.toLocaleString() ?? 'Loading...',
+        className: "available-stat"
+      }
+    ];
+  }, [totalSpaces, occupiedCount, availableSpaces]);
+
+  // Capacity Chart Data
+  const capacityAnalysis = useMemo(() => {
+    if (!stations.length || !stationData.size) {
+      return { 
+        overCapacityStations: [], 
+        underCapacityStations: [],
+        overCapacityCount: 0 
+      };
+    }
+    
+    const overCapacityStations = [];
+    const underCapacityStations = [];
+    
+    stations.forEach(station => {
+      const data = stationData.get(station.id);
+      if (data?.isOverCapacity) {
+        overCapacityStations.push(station.name);
+      } else {
+        underCapacityStations.push(station.name);
+      }
+    });
+    
+    return {
+      overCapacityStations,
+      underCapacityStations,
+      overCapacityCount: overCapacityStations.length
+    };
+  }, [stations, stationData]);
+
+  const totalStations = stations.length;
+  const underCapacityCount = totalStations - capacityAnalysis.overCapacityCount;
+  
+  const overCapacityPercentage = useMemo(() => {
+    return totalStations > 0 ? ((capacityAnalysis.overCapacityCount / totalStations) * 100).toFixed(1) : "0.0";
+  }, [capacityAnalysis.overCapacityCount, totalStations]);
+
+  const capacityChartData = useMemo(() => {
+    return [
+      { 
+        value: capacityAnalysis.overCapacityCount, 
+        name: "Over",
+        color: "#ff0000",
+        stations: capacityAnalysis.overCapacityStations
+      },
+      {
+        value: underCapacityCount,
+        name: "Under", 
+        color: "#4caf50",
+        stations: capacityAnalysis.underCapacityStations
+      },
+    ];
+  }, [capacityAnalysis, underCapacityCount]);
+
+  const capacityStatsData = useMemo(() => {
+    return [
+      {
+        label: "Total Stations",
+        value: totalStations,
+        className: ""
+      },
+      {
+        label: "Over Capacity",
+        value: capacityAnalysis.overCapacityCount,
+        className: "over-capacity-stat"
+      },
+      {
+        label: "Under Capacity", 
+        value: underCapacityCount,
+        className: "under-capacity-stat"
+      }
+    ];
+  }, [totalStations, capacityAnalysis.overCapacityCount, underCapacityCount]);
+
+  if (loading) return <div>Loading dashboard…</div>;
+  if (error || stationsError)
+    return <div className="error">Error: {(error || stationsError)?.message || error || stationsError}</div>;
+
   const dashboardContent = (
     <div className="dashboard-content">
       <div className="top-container">
-        <div className="overview-widget-section">
-          <div className="section-header">
-            <h3 className="section-title">Parking Occupancy Summary</h3>
+        <DashboardCard title="Network-wide Space Usage">
+          <div className="chart-widget">
+            <div className="chart-content">
+              <StatsList stats={spaceStatsData} />
+              <div className="chart-area">
+                <DonutChart
+                  data={spaceChartData}
+                  centerText={usageRate ? `${usageRate}%` : 'Loading...'}
+                  tooltipFormatter="{b}<br/>Count: {c} Spaces ({d}%)"
+                  height="250px"
+                />
+              </div>
+            </div>
           </div>
-          <div className="overview-widget">
-            <OverviewWidget />
+        </DashboardCard>
+        <DashboardCard title="Station Capacity Status">
+          <div className="chart-widget">
+            <div className="chart-content">
+              <StatsList stats={capacityStatsData} />
+              <div className="chart-area">
+                <DonutChart
+                  data={capacityChartData}
+                  centerText={`${overCapacityPercentage}%`}
+                  tooltipFormatter="{b} Capacity<br/>Count: {c} Station(s) ({d}%)"
+                  height="250px"
+                />
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="capacity-widget-section">
-          <div className="section-header">
-            <h3 className="section-title">Stations Over Capacity</h3>
-          </div>
-          <div className="capacity-widget">
-            <StationsOverCapacityDonut />
-          </div>
-        </div>
+        </DashboardCard>
       </div>
       
-      <div className="leaderboard-section">
-        <div className="section-header">
-          <h3 className="section-title">Top 5 Stations by Usage</h3>
-        </div>
+      <DashboardCard title="Top 5 Stations by Usage">
         <div className="leaderboard">
           <LiveLeaderboard />
         </div>
-      </div>
+      </DashboardCard>
     </div>
   );
 

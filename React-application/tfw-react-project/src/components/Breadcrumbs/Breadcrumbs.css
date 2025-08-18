@@ -3,7 +3,8 @@
   gap: 1em;
   font-size: 1em;
   font-weight: 600;
-  padding: 1em 0 0 2em;
+  padding: 0.5em 0 0.5em 2em;
+  margin-top: -0.5em;
 }
 
 .home-icon {

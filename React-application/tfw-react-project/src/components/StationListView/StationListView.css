@@ -13,10 +13,11 @@
   display: flex;
   flex-direction: column;
   border-spacing: 0;
-  padding: 2em;
+  padding: 1em;
   align-self: center;
   width: 100%;
   height: 100%;
+  overflow-y: auto;
 }
 
 .station-table table {

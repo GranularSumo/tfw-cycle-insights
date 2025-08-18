@@ -128,6 +128,10 @@ const LiveLeaderboard = () => {
           itemStyle: {
             borderColor: "#333",
             borderWidth: 1,
+            shadowColor: 'rgba(0, 0, 0, 0.3)',
+            shadowBlur: 8,
+            shadowOffsetX: 3,
+            shadowOffsetY: 3,
             color: (p) => {
               const v = p.data.value;
               if (v >= 100) return "#ff0000";

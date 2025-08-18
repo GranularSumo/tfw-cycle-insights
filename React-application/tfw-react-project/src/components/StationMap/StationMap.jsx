@@ -69,7 +69,7 @@ const StationMap = ({ hoveredUsageRange }) => {
 
         return {
           name: station.name,
-          value: [...stationCoords[station.name], usage],
+          value: [...stationCoords[station.name], usage, (hoveredUsageRange && isInHoveredRange) ? 1 : 0],
           id: station.id,
           itemStyle: {
             color: colour,
@@ -121,7 +121,7 @@ const StationMap = ({ hoveredUsageRange }) => {
       geo: {
         map: "tfw-map",
         roam: 'scale',
-        layoutCenter: ['50%', '50%'],
+        layoutCenter: ['47%', '50%'],
         layoutSize: '105%',
         aspectScale: 1,
         zoom: 1.0,
@@ -139,7 +139,10 @@ const StationMap = ({ hoveredUsageRange }) => {
           geoIndex: 0,
           symbolSize: function (params) {
             const calculated = params[2] * 23 + 10;
-            return Math.min(calculated, 45);
+            const baseSize = Math.min(calculated, 45);
+            // Check if this station is highlighted (params[3] indicates if it's in hovered range)
+            const isHighlighted = params[3] === 1;
+            return isHighlighted ? baseSize + 8 : baseSize;
           },
           data: [],
         },
@@ -221,6 +224,13 @@ const StationMap = ({ hoveredUsageRange }) => {
       series: [
         {
           data: seriesData,
+          symbolSize: function (params) {
+            const calculated = params[2] * 23 + 10;
+            const baseSize = Math.min(calculated, 45);
+            // Check if this station is highlighted (params[3] indicates if it's in hovered range)
+            const isHighlighted = params[3] === 1;
+            return isHighlighted ? baseSize + 8 : baseSize;
+          },
         },
       ],
     }, false);
