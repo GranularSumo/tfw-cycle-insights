@@ -10,9 +10,9 @@ export default function Overview() {
       <main>
         <h2>Live Dashboard</h2>
         <div className="top-container">
-        <div className="overview-widget">
-          <OverviewWidget />
-        </div>
+          <div className="overview-widget">
+            <OverviewWidget />
+          </div>
           <div>
             <StationsOverCapacityDonut />
           </div>
@@ -21,9 +21,7 @@ export default function Overview() {
           <LiveLeaderboard />
         </div>
         <div className="map-container">
-          <h2 className="map-subtitle">
-            Usage Rates Across the Network
-          </h2>
+          <h2 className="map-subtitle">Usage Rates Across the Network</h2>
 
           <div className="map-wrapper">
             <StationMap />
