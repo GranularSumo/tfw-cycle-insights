@@ -4,17 +4,8 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
-<<<<<<< HEAD
-<<<<<<< HEAD
   useRef,
-  useState,
-=======
-  useCallback,
->>>>>>> 66cb5c1b48cca2e2428a6728e478394874168719
-=======
-  useRef,
-  useState,
->>>>>>> b40f5e5d992a0d756214c528da39629142fbba23
+  useState
 } from "react";
 import { StationsContext } from "../../contexts/StationsContext";
 import CameraCalibrationUploader from "../CameraCalibration/CameraCalibrationUploader.jsx";
