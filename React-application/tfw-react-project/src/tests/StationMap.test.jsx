@@ -14,11 +14,13 @@ import { useOverviewStream } from "../hooks/useOverviewStream.jsx";
 const setOptionMock = vi.fn();
 const onMock = vi.fn();
 const disposeMock = vi.fn();
+const getOptionMock = vi.fn();
 vi.mock("echarts", () => ({
   init: vi.fn(() => ({
     setOption: setOptionMock,
     on: onMock,
     dispose: disposeMock,
+    getOption: getOptionMock,
   })),
   registerMap: vi.fn(),
 }));
@@ -139,6 +141,14 @@ describe("StationMap", () => {
     renderWithStations(stations);
 
     await waitFor(() => expect(onMock).toHaveBeenCalled());
+    
+    // Mock getOption to return the expected structure
+    getOptionMock.mockReturnValue({
+      series: [{
+        data: [{ name: "Cardiff Central", id: 1 }]
+      }]
+    });
+    
     const clickHandler = onMock.mock.calls.find(
       ([event]) => event === "click",
     )[1];
