@@ -157,8 +157,8 @@ class MaxBicycleCountIntegrationTest {
 
         assertNotNull(response);
         assertEquals(1, response.size(), "Should return data for 1 day");
-        assertEquals(35, response.get("2025-01-20"),
-                "Should return the highest individual count across all cameras (35, not sum)");
+        assertEquals(63, response.get("2025-01-20"),
+                "Should return the maximum total station count across all cameras for the day (63)");
     }
 
     @Test
