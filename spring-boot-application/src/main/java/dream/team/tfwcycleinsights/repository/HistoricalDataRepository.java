@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.repository;
 
+import dream.team.tfwcycleinsights.dto.BicycleUpdateDTO;
 import dream.team.tfwcycleinsights.object.ChartData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,24 +19,24 @@ public class HistoricalDataRepository {
     public List<ChartData> getAveragesByStation(int stationId,
                                                 LocalDate start,
                                                 LocalDate end) {
-        String sql =
-                "SELECT DATE_FORMAT(bcu.timestamp, '%Y-%m-%d') AS date, " +
-                        "       ROUND(AVG(bcu.bike_count)) AS avg_count " +
-                        "FROM bicycle_count_update bcu " +
-                        "JOIN station_cameras sc ON bcu.camera_id = sc.camera_id " +
-                        "WHERE sc.station_id = ? " +
-                        "  AND DATE(bcu.timestamp) >= ? " +
-                        "  AND DATE(bcu.timestamp) <= ? " +
-                        "GROUP BY DATE_FORMAT(bcu.timestamp, '%Y-%m-%d') " +
-                        "ORDER BY DATE_FORMAT(bcu.timestamp, '%Y-%m-%d')";
+        String sql = """
+                SELECT CAST(bcu.timestamp AS DATE) AS date, ROUND(AVG(bcu.bike_count)) AS avg_count
+                FROM bicycle_count_update bcu
+                JOIN station_cameras sc ON bcu.camera_id = sc.camera_id
+                WHERE sc.station_id = ?
+                  AND CAST(bcu.timestamp AS DATE) >= ?
+                  AND CAST(bcu.timestamp AS DATE) <= ?
+                GROUP BY CAST(bcu.timestamp AS DATE)
+                ORDER BY CAST(bcu.timestamp AS DATE)
+                """;
 
         Date startDate = Date.valueOf(start);
         Date endDate = Date.valueOf(end);
 
         return jdbc.query(
                 sql,
-                (rs, rowNum) -> new ChartData(
-                        rs.getString("date"),
+                (rs, _) -> new ChartData(
+                        rs.getDate("date").toString(),
                         null,
                         rs.getInt("avg_count")
                 ),
@@ -45,77 +46,51 @@ public class HistoricalDataRepository {
         );
     }
 
-    public List<ChartData> getMaxCountsByStation(int stationId,
-                                                 LocalDate start,
-                                                 LocalDate end) {
-        String sql =
-                "SELECT CAST(bcu.timestamp AS DATE) AS date, " +
-                        "       MAX(bcu.bike_count) AS max_count " +
-                        "FROM bicycle_count_update bcu " +
-                        "JOIN station_cameras sc ON bcu.camera_id = sc.camera_id " +
-                        "WHERE sc.station_id = ? " +
-                        "  AND CAST(bcu.timestamp AS DATE) >= ? " +
-                        "  AND CAST(bcu.timestamp AS DATE) <= ? " +
-                        "GROUP BY CAST(bcu.timestamp AS DATE) " +
-                        "ORDER BY CAST(bcu.timestamp AS DATE)";
-
-        Date startDate = Date.valueOf(start);
-        Date endDate = Date.valueOf(end);
-
-        return jdbc.query(
-                sql,
-                (rs, rowNum) -> new ChartData(
-                        rs.getDate("date").toString(),
-                        null,
-                        rs.getInt("max_count")
-                ),
-                stationId,
-                startDate,
-                endDate
-        );
-    }
 
     /**
-     * Overloaded method to retrieve max bicycle counts per day for a station without date filtering.
-     * <p>
-     * This method exists primarily to handle the database compatibility issue between production
-     * and testing environments:
-     * - Production: Uses MariaDB/MySQL which supports DATE_FORMAT() function
-     * - Testing: Uses H2 database which requires standard SQL CAST() function
-     * <p>
-     * When API requests are made without date parameters (start=null, end=null), this method
-     * is called by the service layer to avoid null pointer exceptions and provide a clean
-     * separation between filtered and unfiltered queries.
-     * <p>
-     * Technical Context:
-     * - The main getMaxCountsByStation(int, LocalDate, LocalDate) method handles date-filtered queries
-     * - This overload handles unfiltered queries (all historical data for a station)
-     * - Both methods use database-agnostic CAST() instead of MySQL-specific DATE_FORMAT()
-     * - This ensures integration tests pass with H2 while maintaining MySQL compatibility
+     * Gets all bicycle count updates for a station with timestamps.
+     * Used by service layer to calculate correct max counts by summing cameras first.
      *
-     * @param stationId The ID of the station to retrieve max counts for
-     * @return List of ChartData containing date and max bicycle count per day, ordered chronologically
-     * @see #getMaxCountsByStation(int, LocalDate, LocalDate) for a date-filtered version
+     * @param stationId The station ID to get updates for
+     * @param start     Optional start date (null for no filtering)
+     * @param end       Optional end date (null for no filtering)
+     * @return List of BicycleUpdateDTO containing camera data
      */
-    public List<ChartData> getMaxCountsByStation(int stationId) {
-        String sql =
-                "SELECT CAST(bcu.timestamp AS DATE) AS date, " +
-                        "       MAX(bcu.bike_count) AS max_count " +
-                        "FROM bicycle_count_update bcu " +
-                        "JOIN station_cameras sc ON bcu.camera_id = sc.camera_id " +
-                        "WHERE sc.station_id = ? " +
-                        "GROUP BY CAST(bcu.timestamp AS DATE) " +
-                        "ORDER BY CAST(bcu.timestamp AS DATE)";
+    public List<BicycleUpdateDTO> getAllUpdatesForStation(int stationId,
+                                                          LocalDate start,
+                                                          LocalDate end) {
+        boolean hasDateFilter = start != null && end != null;
 
-        return jdbc.query(
-                sql,
-                (rs, rowNum) -> new ChartData(
-                        rs.getDate("date").toString(),
-                        null,
-                        rs.getInt("max_count")
-                ),
-                stationId
-        );
+        String sql = """
+                SELECT bcu.camera_id, bcu.timestamp, bcu.bike_count
+                FROM bicycle_count_update bcu
+                JOIN station_cameras sc ON bcu.camera_id = sc.camera_id
+                WHERE sc.station_id = ?
+                """ + (hasDateFilter ?
+                "AND CAST(bcu.timestamp AS DATE) >= ? AND CAST(bcu.timestamp AS DATE) <= ? " :
+                "") + """
+                ORDER BY bcu.timestamp
+                """;
+
+        if (hasDateFilter) {
+            Date startDate = Date.valueOf(start);
+            Date endDate = Date.valueOf(end);
+            return jdbc.query(sql,
+                    (rs, _) -> new BicycleUpdateDTO(
+                            rs.getInt("camera_id"),
+                            rs.getTimestamp("timestamp"),
+                            rs.getInt("bike_count")
+                    ),
+                    stationId, startDate, endDate);
+        } else {
+            return jdbc.query(sql,
+                    (rs, _) -> new BicycleUpdateDTO(
+                            rs.getInt("camera_id"),
+                            rs.getTimestamp("timestamp"),
+                            rs.getInt("bike_count")
+                    ),
+                    stationId);
+        }
     }
 }
 
