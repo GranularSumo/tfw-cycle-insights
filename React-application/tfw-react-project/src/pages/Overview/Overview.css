@@ -1,37 +1,25 @@
-.dashboard {
+.overview-dashboard {
   width: 100%;
-  height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
 }
 
-.dashboard h2 {
+.overview-dashboard h2 {
   margin-top: 0;
   margin-bottom: 16px;
 }
 
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  /*padding: 0.5em;*/
-  width: 100%;
-  min-height: 0;
-}
-
-.dashboard-content {
+.overview-dashboard-content {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   width: 100%;
   height: 100%;
-  gap: 12px;
 }
 
 
-.map-content {
+.overview-map-content {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -39,7 +27,7 @@ main {
   height: 100%;
 }
 
-.map-container-with-legend {
+.overview-map-container-with-legend {
   display: flex;
   gap: 75px;
   align-items: stretch;
@@ -48,7 +36,7 @@ main {
   flex: 1;
 }
 
-.map-legend-container {
+.overview-map-legend-container {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -56,18 +44,16 @@ main {
   align-self: stretch;
 }
 
-.map-legend {
+.overview-map-legend {
   background: #ffffff;
   border: 1px solid gray;
   border-radius: 8px;
-  padding: 20px;
+  padding: 24px;
   box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
-  min-width: 320px;
-  width: 320px;
-  flex: 2;
+  flex: 1;
 }
 
-.map-keys-card {
+.overview-map-keys-card {
   background: #ffffff;
   border: 1px solid gray;
   border-radius: 8px;
@@ -75,39 +61,38 @@ main {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: 320px;
   flex: 1;
   box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.map-keys-image {
+.overview-map-keys-image {
   width: 80%;
   height: 100%;
   margin-left: -9px;
   object-fit: contain;
 }
 
-.legend-title {
+.overview-legend-title {
   font-size: 16px;
   font-weight: 600;
   color: #495057;
   margin: 0 0 12px 0;
 }
 
-.legend-title-rail {
+.overview-legend-title-rail {
   font-size: 16px;
   font-weight: 600;
   color: #495057;
   margin: 0 0 -10px 0;
 }
 
-.legend-items {
+.overview-legend-items {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.legend-item {
+.overview-legend-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -117,23 +102,23 @@ main {
   transition: background-color 0.2s ease;
 }
 
-.legend-item:hover {
+.overview-legend-item:hover {
   background-color: #f0f0f0;
 }
 
-.legend-color {
+.overview-legend-color {
   width: 20px;
   height: 20px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.legend-item span {
+.overview-legend-item span {
   font-size: 15px;
   color: #333;
 }
 
-.station-count {
+.overview-station-count {
   margin-left: auto;
   font-weight: bold;
   background: #f8f9fa;
@@ -143,37 +128,37 @@ main {
   color: #495057 !important;
 }
 
-.legend-divider {
+.overview-legend-divider {
   height: 1px;
   background: #e9ecef;
   margin: 16px 0;
 }
 
-.legend-stats {
+.overview-legend-stats {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.stat-row {
+.overview-stat-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.stat-label {
+.overview-stat-label {
   font-size: 14px;
   color: #666;
   font-weight: 500;
 }
 
-.stat-value {
+.overview-stat-value {
   font-size: 14px;
   color: #333;
   font-weight: bold;
 }
 
-.legend-note {
+.overview-legend-note {
   margin-top: 16px;
   padding: 10px;
   background: #f8f9fa;
@@ -181,14 +166,14 @@ main {
   border-left: 3px solid #007bff;
 }
 
-.legend-note p {
+.overview-legend-note p {
   font-size: 12px;
   color: #6c757d;
   margin: 0;
   line-height: 1.3;
 }
 
-.map-wrapper {
+.overview-map-wrapper {
   width: 480px;
   flex: 1;
   max-width: 100%;
@@ -201,59 +186,46 @@ main {
 }
 
 /* Top Container - Side by Side Charts */
-.top-container {
+.overview-top-container {
   display: flex;
-  gap: 15px;
-  align-items: flex-start;
+  gap: 25px;
+  align-items: center;
   justify-content: center;
   width: 100%;
-  margin-bottom: 15px;
+  margin-bottom: 30px;
   flex-shrink: 0;
+  height: 300px;
 }
 
-.top-container .dashboard-card {
+.overview-top-container .dashboard-card {
   flex: 1;
 }
 
-.dashboard-content > .dashboard-card:last-child {
+.overview-dashboard-content > .dashboard-card:last-child {
   flex: 1;
+  min-height: 300px;
 }
 
-.chart-widget {
+.overview-chart-widget {
   background: #ffffff;
   border-radius: 8px;
   overflow: hidden;
-  height: 280px;
+  height: 270px;
   flex-shrink: 0;
 }
 
-.chart-content {
+.overview-chart-content {
   display: flex;
   gap: 20px;
-  height: 100%;
+  /*height: 100%;*/
   align-items: stretch;
 }
 
-.chart-area {
-  flex: 1.3;
+.overview-chart-area {
+  flex: 1;
 }
 
-.leaderboard {
-  width: 100%;
-  margin: -50px 0 0 0;
-  padding: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
 
-.leaderboard > div {
-  flex: 1;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  min-height: 325px;
-}
 
 @media (max-width: 768px) {
   main {
@@ -266,18 +238,18 @@ main {
     gap: 16px;
   }
   
-  .chart-content {
+  .overview-chart-content {
     flex-direction: column;
     gap: 16px;
   }
   
-  .chart-widget {
+  .overview-chart-widget {
     flex: none;
     width: 100%;
     min-height: 300px;
   }
   
-  .map-wrapper {
+  .overview-map-wrapper {
     height: 400px;
   }
 }

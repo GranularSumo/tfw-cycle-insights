@@ -1,8 +1,9 @@
 .stats-list {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   padding: 8px 0;
+  gap: 30px;
   flex: 0.7;
 }
 

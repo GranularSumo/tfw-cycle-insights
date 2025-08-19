@@ -121,7 +121,7 @@ const StationMap = ({ hoveredUsageRange }) => {
       geo: {
         map: "tfw-map",
         roam: 'scale',
-        layoutCenter: ['47%', '50%'],
+        layoutCenter: ['37%', '50%'],
         layoutSize: '105%',
         aspectScale: 1,
         zoom: 1.0,
