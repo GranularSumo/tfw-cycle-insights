@@ -186,7 +186,11 @@ class BicycleCountServiceTests {
                     new BicycleCountRepository.LiveSnapshot(5, ts.toLocalDateTime())
             );
             when(objectMapper.writeValueAsString(any())).thenReturn(
-                    "{\"stationId\":1,\"count\":5,\"delta\":5,\"timestamp\":\"2025-07-01 10:00:00.0\",\"overflowRecorded\":false}"
+                    "{\"stationId\":1," +
+                            "\"count\":5," +
+                            "\"delta\":5,\"" +
+                            "timestamp\":\"2025-07-01 10:00:00.0\"," +
+                            "\"overflowRecorded\":false}"
             );
 
             Flux<String> flux = service.getStationStream(1);
