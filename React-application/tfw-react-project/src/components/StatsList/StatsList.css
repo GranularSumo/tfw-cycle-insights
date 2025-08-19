@@ -42,12 +42,12 @@
 
 .occupied-stat .stat-value,
 .over-capacity-stat .stat-value {
-  color: #ff0000;
+  color: #ef5350;
 }
 
 .available-stat .stat-value,
 .under-capacity-stat .stat-value {
-  color: #4caf50;
+  color: #7ec850;
 }
 
 @media (max-width: 768px) {

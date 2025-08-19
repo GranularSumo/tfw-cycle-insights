@@ -1,4 +1,4 @@
-import React, { useContext, useState, useMemo, useEffect } from "react";
+import React, { useContext, useState, useMemo, useEffect, memo } from "react";
 import StationMap from "../../components/StationMap/StationMap.jsx";
 import LiveLeaderboard from "../../components/LiveLeaderboard/LiveLeaderboard.jsx";
 import DonutChart from "../../components/DonutChart/DonutChart.jsx";
@@ -8,6 +8,84 @@ import TabContainer from "../../components/TabContainer/TabContainer.jsx";
 import { StationsContext } from "../../contexts/StationsContext.js";
 import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 import "./Overview.css";
+
+// Memoized MapLegend component moved outside to prevent recreation on every render
+const MapLegend = memo(({ setHoveredUsageRange }) => {
+  const { stations } = useContext(StationsContext);
+  const { stationData } = useOverviewStream();
+  
+  // Create a stable string representation of the usage rates for memoization
+  const usageRatesKey = useMemo(() => {
+    if (!stationData.size) return '';
+    const rates = Array.from(stationData.values()).map(d => Math.round((d.usageRate || 0) * 100));
+    return rates.sort((a, b) => a - b).join(',');
+  }, [stationData]);
+
+  const counts = useMemo(() => {
+    if (!stations.length || !stationData.size) return { low: 0, high: 0, over: 0 };
+    
+    let low = 0, high = 0, over = 0;
+    
+    Array.from(stationData.values()).forEach(data => {
+      const usage = data.usageRate || 0;
+      if (usage >= 1) over++;
+      else if (usage >= 0.5) high++;
+      else low++;
+    });
+    
+    return { low, high, over };
+  }, [stations.length, usageRatesKey]);
+  
+  const totalStations = stations.length;
+  
+  return (
+    <div className="overview-map-legend-container">
+      <div className="overview-map-legend">
+        <h4 className="overview-legend-title">Usage Rate Legend</h4>
+        <div className="overview-legend-items">
+          <div className="overview-legend-item" 
+               onMouseEnter={() => setHoveredUsageRange('low')}
+               onMouseLeave={() => setHoveredUsageRange(null)}>
+            <div className="overview-legend-color" style={{backgroundColor: '#ffe561', border: '1px solid #000'}}></div>
+            <span>Low Usage (0-50%)</span>
+            <span className="overview-station-count">{counts.low}</span>
+          </div>
+          <div className="overview-legend-item"
+               onMouseEnter={() => setHoveredUsageRange('high')}
+               onMouseLeave={() => setHoveredUsageRange(null)}>
+            <div className="overview-legend-color" style={{backgroundColor: '#ffa726', border: '1px solid #000'}}></div>
+            <span>High Usage (50-99%)</span>
+            <span className="overview-station-count">{counts.high}</span>
+          </div>
+          <div className="overview-legend-item"
+               onMouseEnter={() => setHoveredUsageRange('over')}
+               onMouseLeave={() => setHoveredUsageRange(null)}>
+            <div className="overview-legend-color" style={{backgroundColor: '#ef5350', border: '1px solid #000'}}></div>
+            <span>Over Capacity (100%+)</span>
+            <span className="overview-station-count">{counts.over}</span>
+          </div>
+        </div>
+        
+        <div className="overview-legend-divider"></div>
+        
+        <div className="overview-legend-stats">
+          <div className="overview-stat-row">
+            <span className="overview-stat-label">Total Stations:</span>
+            <span className="overview-stat-value">{totalStations}</span>
+          </div>
+        </div>
+        
+        <div className="overview-legend-note">
+          <p>Usage rates represent cycle parking occupancy at each station.</p>
+        </div>
+      </div>
+      <div className="overview-map-keys-card">
+        <h4 className="overview-legend-title-rail">Rail Lines</h4>
+        <img src="/TfW_map_keys.svg" alt="Rail Line Colors" className="overview-map-keys-image" />
+      </div>
+    </div>
+  );
+});
 
 export default function Overview() {
   const [hoveredUsageRange, setHoveredUsageRange] = useState(null);
@@ -56,12 +134,12 @@ export default function Overview() {
       { 
         value: occupiedCount, 
         name: "Occupied",
-        color: "#ff0000"
+        color: "#ef5350"
       },
       { 
         value: availableSpaces, 
         name: "Available",
-        color: "#4caf50"
+        color: "#7ec850"
       },
     ];
   }, [occupiedCount, availableSpaces]);
@@ -127,13 +205,13 @@ export default function Overview() {
       { 
         value: capacityAnalysis.overCapacityCount, 
         name: "Over",
-        color: "#ff0000",
+        color: "#ef5350",
         stations: capacityAnalysis.overCapacityStations
       },
       {
         value: underCapacityCount,
         name: "Under", 
-        color: "#4caf50",
+        color: "#7ec850",
         stations: capacityAnalysis.underCapacityStations
       },
     ];
@@ -206,76 +284,6 @@ export default function Overview() {
     </div>
   );
 
-  const MapLegend = ({ setHoveredUsageRange }) => {
-    const { stations } = useContext(StationsContext);
-    const { stationData } = useOverviewStream();
-    
-    const getStationCounts = () => {
-      if (!stations.length || !stationData.size) return { low: 0, high: 0, over: 0 };
-      
-      let low = 0, high = 0, over = 0;
-      
-      Array.from(stationData.values()).forEach(data => {
-        const usage = data.usageRate || 0;
-        if (usage >= 1) over++;
-        else if (usage >= 0.5) high++;
-        else low++;
-      });
-      
-      return { low, high, over };
-    };
-    
-    const counts = getStationCounts();
-    const totalStations = stations.length;
-    
-    return (
-      <div className="overview-map-legend-container">
-        <div className="overview-map-legend">
-          <h4 className="overview-legend-title">Usage Rate Legend</h4>
-          <div className="overview-legend-items">
-            <div className="overview-legend-item" 
-                 onMouseEnter={() => setHoveredUsageRange('low')}
-                 onMouseLeave={() => setHoveredUsageRange(null)}>
-              <div className="overview-legend-color" style={{backgroundColor: '#ffeb3b', border: '1px solid #000'}}></div>
-              <span>Low Usage (0-50%)</span>
-              <span className="overview-station-count">{counts.low}</span>
-            </div>
-            <div className="overview-legend-item"
-                 onMouseEnter={() => setHoveredUsageRange('high')}
-                 onMouseLeave={() => setHoveredUsageRange(null)}>
-              <div className="overview-legend-color" style={{backgroundColor: '#ff9800', border: '1px solid #000'}}></div>
-              <span>High Usage (50-99%)</span>
-              <span className="overview-station-count">{counts.high}</span>
-            </div>
-            <div className="overview-legend-item"
-                 onMouseEnter={() => setHoveredUsageRange('over')}
-                 onMouseLeave={() => setHoveredUsageRange(null)}>
-              <div className="overview-legend-color" style={{backgroundColor: '#f44336', border: '1px solid #000'}}></div>
-              <span>Over Capacity (100%+)</span>
-              <span className="overview-station-count">{counts.over}</span>
-            </div>
-          </div>
-          
-          <div className="overview-legend-divider"></div>
-          
-          <div className="overview-legend-stats">
-            <div className="overview-stat-row">
-              <span className="overview-stat-label">Total Stations:</span>
-              <span className="overview-stat-value">{totalStations}</span>
-            </div>
-          </div>
-          
-          <div className="overview-legend-note">
-            <p>Usage rates represent cycle parking occupancy at each station.</p>
-          </div>
-        </div>
-        <div className="overview-map-keys-card">
-          <h4 className="overview-legend-title-rail">Rail Lines</h4>
-          <img src="/TfW_map_keys.svg" alt="Rail Line Colors" className="overview-map-keys-image" />
-        </div>
-      </div>
-    );
-  };
 
   const mapContent = (
     <div className="overview-map-content">

@@ -33,6 +33,7 @@ const StationMap = ({ hoveredUsageRange }) => {
   const navigate = useNavigate();
   const { stations } = useContext(StationsContext);
   const { stationData } = useOverviewStream();
+  const [hoveredStationId, setHoveredStationId] = React.useState(null);
 
   const stationsWithUsage = useMemo(() => {
     if (!stations.length || !stationData.size) return [];
@@ -52,24 +53,25 @@ const StationMap = ({ hoveredUsageRange }) => {
       .map((station) => {
         const usage = station.usageRate ?? 0;
 
-        let colour = "#ffeb3b";
+        let colour = "#ffe561";
         let usageCategory = 'low';
         if (usage >= 1) {
-          colour = "#f44336";
+          colour = "#ef5350";
           usageCategory = 'over';
         } else if (usage >= 0.5) {
-          colour = "#ff9800";
+          colour = "#ffa726";
           usageCategory = 'high';
         }
 
         // Determine if this station should be highlighted or dimmed
         const isInHoveredRange = !hoveredUsageRange || usageCategory === hoveredUsageRange;
+        const isIndividualHovered = station.id === hoveredStationId;
         const opacity = hoveredUsageRange ? (isInHoveredRange ? 1.0 : 0.3) : 1.0;
-        const borderWidth = hoveredUsageRange && isInHoveredRange ? 2 : 1;
+        const borderWidth = (hoveredUsageRange && isInHoveredRange) || isIndividualHovered ? 2 : 1;
 
         return {
           name: station.name,
-          value: [...stationCoords[station.name], usage, (hoveredUsageRange && isInHoveredRange) ? 1 : 0],
+          value: [...stationCoords[station.name], usage, ((hoveredUsageRange && isInHoveredRange) || isIndividualHovered) ? 1 : 0],
           id: station.id,
           itemStyle: {
             color: colour,
@@ -79,7 +81,7 @@ const StationMap = ({ hoveredUsageRange }) => {
           },
         };
       });
-  }, [hoveredUsageRange]);
+  }, [hoveredUsageRange, hoveredStationId]);
 
   // Initialize chart once
   useEffect(() => {
@@ -109,9 +111,9 @@ const StationMap = ({ hoveredUsageRange }) => {
             <div style="padding: 8px;">
               <strong>${stationName}</strong><br/>
               <div style="margin-top: 6px;">
-                <div style="color: #666;">Usage Rate: <strong style="color: ${usagePercent >= 100 ? '#f44336' : usagePercent >= 50 ? '#ff9800' : '#4caf50'}">${usagePercent}%</strong></div>
-                <div style="color: #666; margin-top: 2px;">Available: <strong style="color: #4caf50">${available}</strong></div>
-                <div style="color: #666; margin-top: 2px;">Occupied: <strong style="color: #f44336">${occupied}</strong></div>
+                <div style="color: #666;">Usage Rate: <strong style="color: ${usagePercent >= 100 ? '#ef5350' : usagePercent >= 50 ? '#ffa726' : '#7ec850'}">${usagePercent}%</strong></div>
+                <div style="color: #666; margin-top: 2px;">Available: <strong style="color: #7ec850">${available}</strong></div>
+                <div style="color: #666; margin-top: 2px;">Occupied: <strong style="color: #ef5350">${occupied}</strong></div>
                 <div style="color: #666; margin-top: 2px;">Total Capacity: <strong>${capacity}</strong></div>
               </div>
             </div>
@@ -144,6 +146,12 @@ const StationMap = ({ hoveredUsageRange }) => {
             const isHighlighted = params[3] === 1;
             return isHighlighted ? baseSize + 8 : baseSize;
           },
+          emphasis: {
+            scale: false,
+            itemStyle: {
+              borderWidth: 2
+            }
+          },
           data: [],
         },
       ],
@@ -159,6 +167,20 @@ const StationMap = ({ hoveredUsageRange }) => {
     };
 
     chart.on("click", handleClick);
+    
+    // Add hover event handlers
+    const handleMouseOver = (params) => {
+      if (params.data && params.data.id) {
+        setHoveredStationId(params.data.id);
+      }
+    };
+    
+    const handleMouseOut = () => {
+      setHoveredStationId(null);
+    };
+    
+    chart.on("mouseover", handleMouseOver);
+    chart.on("mouseout", handleMouseOut);
 
     // Add pan constraints based on zoom level
     chart.on('georoam', function () {
@@ -212,7 +234,7 @@ const StationMap = ({ hoveredUsageRange }) => {
         chartInstanceRef.current = null;
       }
     };
-  }, [navigate, stationsWithUsage, stationData]);
+  }, [navigate, stationsWithUsage, stationData, setHoveredStationId]);
 
   // Update data only when stationsWithUsage changes
   useEffect(() => {
@@ -231,10 +253,16 @@ const StationMap = ({ hoveredUsageRange }) => {
             const isHighlighted = params[3] === 1;
             return isHighlighted ? baseSize + 8 : baseSize;
           },
+          emphasis: {
+            scale: false,
+            itemStyle: {
+              borderWidth: 2
+            }
+          },
         },
       ],
     }, false);
-  }, [stationsWithUsage, generateSeriesData, hoveredUsageRange]);
+  }, [stationsWithUsage, generateSeriesData, hoveredUsageRange, hoveredStationId]);
 
   return <div style={{ width: "100%", height: "100%" }} ref={chartRef}></div>;
 };

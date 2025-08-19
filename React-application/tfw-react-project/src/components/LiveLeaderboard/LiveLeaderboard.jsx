@@ -85,9 +85,9 @@ const LiveLeaderboard = () => {
             <div style="padding: 8px;">
               <strong>${stationName}</strong><br/>
               <div style="margin-top: 6px;">
-                <div style="color: #666;">Usage Rate: <strong style="color: ${usagePercent >= 100 ? '#f44336' : usagePercent >= 50 ? '#ff9800' : '#4caf50'}">${usagePercent}%</strong></div>
-                <div style="color: #666; margin-top: 2px;">Available: <strong style="color: #4caf50">${available}</strong></div>
-                <div style="color: #666; margin-top: 2px;">Occupied: <strong style="color: #f44336">${occupied}</strong></div>
+                <div style="color: #666;">Usage Rate: <strong style="color: ${usagePercent >= 100 ? '#ef5350' : usagePercent >= 50 ? '#ffa726' : '#7ec850'}">${usagePercent}%</strong></div>
+                <div style="color: #666; margin-top: 2px;">Available: <strong style="color: #7ec850">${available}</strong></div>
+                <div style="color: #666; margin-top: 2px;">Occupied: <strong style="color: #ef5350">${occupied}</strong></div>
                 <div style="color: #666; margin-top: 2px;">Total Capacity: <strong>${capacity}</strong></div>
               </div>
             </div>
@@ -130,9 +130,9 @@ const LiveLeaderboard = () => {
             borderWidth: 1,
             color: (p) => {
               const v = p.data.value;
-              if (v >= 100) return "#ff0000";
-              if (v >= 50) return "#ff9800";
-              return "#ffeb3b";
+              if (v >= 100) return "#ef5350";
+              if (v >= 50) return "#ffa726";
+              return "#ffe561";
             },
           },
           z: 1,
