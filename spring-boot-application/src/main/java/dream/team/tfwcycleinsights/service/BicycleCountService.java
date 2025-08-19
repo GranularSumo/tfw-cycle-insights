@@ -85,7 +85,7 @@ public class BicycleCountService {
         // If it's an overflow, check if we should record it (15-minute rate limiting)
         boolean shouldRecordOverflow =
                 isOverflow && !overflowRepository.hasRecentOverflow(stationId);
-        
+
         int delta = (prevCount != null) ? payload.getCount() - prevCount :
                 payload.getCount();
 

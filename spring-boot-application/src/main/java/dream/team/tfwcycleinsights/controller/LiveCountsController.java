@@ -35,7 +35,7 @@ public class LiveCountsController {
             Sinks.many().multicast().onBackpressureBuffer();
 
     // Create a shared, cached flux to prevent subscription multiplication
-    private final Flux<LiveCountEventDTO> sharedEventStream = 
+    private final Flux<LiveCountEventDTO> sharedEventStream =
             sink.asFlux()
                 .doOnNext(dto -> System.out.println("→ [SSE] emitting overview event: " + dto))
                 .share(); // This ensures all subscribers share the same stream instance
@@ -67,7 +67,7 @@ public class LiveCountsController {
                 .doOnSubscribe(s -> System.out.println("→ [SSE] overview subscriber connected"))
                 .doOnError(err -> System.err.println("→ [SSE] overview flux error: " + err.getMessage()))
                 .doOnCancel(() -> System.out.println("→ [SSE] overview subscriber cancelled"));
-        
+
         Flux<ServerSentEvent<LiveCountEventDTO>> dataEvents = combined
                 .map(dto -> ServerSentEvent.<LiveCountEventDTO>builder()
                         .data(dto)
