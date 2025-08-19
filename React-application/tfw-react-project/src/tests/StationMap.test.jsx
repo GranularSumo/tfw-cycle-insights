@@ -81,7 +81,7 @@ describe("StationMap", () => {
     await waitFor(() => expect(setOptionMock).toHaveBeenCalled());
 
     const optionArg = setOptionMock.mock.calls[setOptionMock.mock.calls.length - 1][0];
-    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ff9800");
+    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ffa726");
   });
 
   it("falls back to usageRate 0 when fetch fails", async () => {
@@ -100,7 +100,7 @@ describe("StationMap", () => {
     await waitFor(() => expect(setOptionMock).toHaveBeenCalled());
     const optionArg = setOptionMock.mock.calls[setOptionMock.mock.calls.length - 1][0];
     expect(optionArg.series[0].data[0].value[2]).toBe(0);
-    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ffeb3b");
+    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ffe561");
   });
 
   it("sets red colour when usageRate >= 1", async () => {
@@ -121,7 +121,7 @@ describe("StationMap", () => {
 
     await waitFor(() => expect(setOptionMock).toHaveBeenCalled());
     const optionArg = setOptionMock.mock.calls[setOptionMock.mock.calls.length - 1][0];
-    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#f44336");
+    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ef5350");
   });
 
   it("navigates on click with matching station id", async () => {

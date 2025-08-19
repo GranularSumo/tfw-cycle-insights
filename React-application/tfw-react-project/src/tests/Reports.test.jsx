@@ -51,7 +51,7 @@ describe("ReportsPage", () => {
       error: null,
     });
 
-    expect(screen.getByText("Generate Reports Page")).toBeInTheDocument();
+    expect(screen.getByText("Generate Reports")).toBeInTheDocument();
     expect(screen.getByTestId("report-filter")).toBeInTheDocument();
     expect(screen.getByTestId("report-filter-summary")).toBeInTheDocument();
     expect(screen.getByTestId("filename-input")).toBeInTheDocument();
