@@ -4,7 +4,7 @@ import DropdownFilter from "../DropdownFilter/DropdownFilter";
 import "./StationManager.css";
 
 function StationManager() {
-  const { stations } = useContext(StationsContext);
+  const { stations, refreshStations } = useContext(StationsContext);
   const [selectedId, setSelectedId] = useState(null);
   const [authorities, setAuthorities] = useState([]);
   const [formData, setForm] = useState({
@@ -146,7 +146,7 @@ function StationManager() {
     }
 
     try {
-      const res = await fetch("http://localhost:8080/api/stations", {
+      const res = await fetch("/api/stations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -163,6 +163,7 @@ function StationManager() {
       }
       console.log("station added");
       alert(formData.name.trim() + " successfully added");
+      await refreshStations();
       setForm({ name: "", capacity: "", localAuthorityId: "" });
       setErrors({});
     } catch (err) {
@@ -187,7 +188,7 @@ function StationManager() {
 
     try {
       const res = await fetch(
-        `http://localhost:8080/api/stations/${selectedId}`,
+        `/api/stations/${selectedId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -206,6 +207,7 @@ function StationManager() {
       }
       console.log("station updated");
       alert(formData.name.trim() + " successfully updated");
+      await refreshStations();
     } catch (err) {
       console.error(err);
       alert("Failed to update");
@@ -230,7 +232,7 @@ function StationManager() {
 
     try {
       const res = await fetch(
-        `http://localhost:8080/api/stations/${selectedId}`,
+        `/api/stations/${selectedId}`,
         {
           method: "DELETE",
         },
@@ -244,6 +246,7 @@ function StationManager() {
       console.log("station deleted");
       alert(selectedStation.name + " successfully removed");
       setSelectedId(null);
+      await refreshStations();
       setForm({ name: "", capacity: "", localAuthorityId: "" });
       setErrors({});
     } catch (err) {

@@ -1,8 +1,7 @@
 .filter-row {
     display: grid;
-    - gap: 1rem;
-+ grid-template-columns: auto 1fr;
-+ column-gap: 0.5rem;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
     align-items: center;
 }
 

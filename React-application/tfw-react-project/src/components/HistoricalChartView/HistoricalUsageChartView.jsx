@@ -43,6 +43,11 @@ export default function HistoricalUsageChartView({
   const labels = Object.keys(rawData);
   const seriesData = Object.values(rawData);
 
+  // This gets displayed when no data is available, instead of an empty graph.
+  if (labels.length === 0) {
+    return <div>No data available for the selected date range.</div>;
+  }
+
   const option = {
     title: { text: "Average Bicycle Counts", left: "center" },
     tooltip: { trigger: "axis" },
@@ -53,7 +58,7 @@ export default function HistoricalUsageChartView({
       axisLabel: { rotate: 0 },
     },
     yAxis: { type: "value", name: "Average Count" },
-    series: [{ name: "Avg Count", type: "bar", data: seriesData }],
+    series: [{ name: "Avg Count", type: "bar", data: seriesData, barMaxWidth: 60,}],
   };
 
   return (

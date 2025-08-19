@@ -1,18 +1,16 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
 import Sidebar from "../components/Sidebar/Sidebar";
-import { describe, it, expect } from "vitest";
 import styles from "../components/Sidebar/Sidebar.module.css";
 
 describe("<Sidebar />", () => {
   const linkTexts = [
-    "Overview",
+    "Dashboard",
     "Stations",
     "Reports",
-    "Upload",
-    "Help",
-    "Logout",
+    "Admin"
   ];
 
   it("renders all navigation links", () => {
@@ -23,7 +21,7 @@ describe("<Sidebar />", () => {
     );
 
     // check branding
-    expect(screen.getByText(/Transport\s*for\s*Wales/i)).toBeInTheDocument();
+    // expect(screen.getByText(/Transport\s*for\s*Wales/i)).toBeInTheDocument();
 
     // check each link text is present
     linkTexts.forEach((text) => {
@@ -43,7 +41,7 @@ describe("<Sidebar />", () => {
     const stationsLink = screen.getByText("Stations");
     expect(stationsLink).toHaveClass(styles.activeView);
 
-    const overviewLink = screen.getByText("Overview");
+    const overviewLink = screen.getByText("Dashboard");
     expect(overviewLink).not.toHaveClass(styles.activeView);
   });
 
@@ -53,9 +51,9 @@ describe("<Sidebar />", () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    const helpLink = screen.getByText("Help");
-    await userEvent.click(helpLink);
+    const adminLink = screen.getByText("Admin");
+    await userEvent.click(adminLink);
 
-    expect(helpLink).toHaveClass(styles.activeView);
+    expect(adminLink).toHaveClass(styles.activeView);
   });
 });

@@ -1,3 +1,4 @@
+/* Station manager styles */
 .station-manager {
   width: 100%;
 }
@@ -92,6 +93,7 @@
   background-color: darkred;
 }
 
+/* Camera manager styles */
 .calibrate-button:hover:not(:disabled) {
   background-color: lightgreen;
 }
@@ -354,7 +356,7 @@
   padding-top: 12px;
 }
 
-/* Dashboard Overview Styles */
+/* Admin dashboard styles */
 .dashboard-overview {
   margin: 24px 0;
   padding: 20px;
@@ -448,23 +450,6 @@
   max-width: 300px;
 }
 
-@media (max-width: 768px) {
-  .selection-content {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .selection-text {
-    text-align: center;
-  }
-
-  .selection-dropdown {
-    max-width: none;
-  }
-}
-
-/* Health Status Styles */
 .health-status.active {
   color: #28a745;
   font-weight: bold;
@@ -475,13 +460,137 @@
   font-weight: bold;
 }
 
-/* Status Warning Styles */
 .status-warning {
   color: #d97706;
   background-color: #fef3c7;
   padding: 2px 0.5em;
   border: 1px solid lightgray;
   border-radius: 15px;
-  /*border-left: 4px solid #f59e0b;*/
   font-weight: bold;
+}
+
+.edit-name-button {
+  margin-left: 10px;
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid black;
+  border-radius: 5px;
+  color: #666;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.edit-name-button:hover {
+  background: lightblue;
+  border-color: #343434;
+  color: #343434;
+}
+
+.edit-name-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  max-width: 400px;
+}
+
+.edit-name-input {
+  padding: 5px 10px;
+  border: 1px solid lightblue;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 600;
+  background: white;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.edit-name-input:focus {
+  border-color: lightblue;
+}
+
+.edit-name-input::placeholder {
+  color: #666;
+  font-weight: normal;
+}
+
+.edit-name-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.save-edit-button {
+  padding: 5px 10px;
+  background: lightgreen;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+  transition: background 0.2s ease;
+  min-width: 30px;
+}
+
+.save-edit-button:hover {
+  background: green;
+}
+
+.cancel-edit-button {
+  padding: 5px 10px;
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+  transition: background 0.2s ease;
+  min-width: 30px;
+}
+
+.cancel-edit-button:hover {
+  background: darkred;
+}
+
+.edit-error-message {
+  color: red;
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: normal;
+  padding: 5px 10px;
+  background: #fee2e2;
+  border-radius: 4px;
+  border: 1px solid #fecaca;
+}
+
+.selected-camera-body .row:has(.edit-name-container) {
+  align-items: flex-start;
+}
+
+.edit-name-container .character-count {
+  font-size: 10px;
+  color: #9ca3af;
+  text-align: right;
+}
+
+.calibrate-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.edit-name-container {
+  animation: slideIn 0.2s ease;
 }

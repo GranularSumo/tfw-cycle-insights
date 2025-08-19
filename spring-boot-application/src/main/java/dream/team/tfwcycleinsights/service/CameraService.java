@@ -16,6 +16,10 @@ public class CameraService {
         cameraRepository.addCamera(camera);
     }
 
+    public void updateCamera(Camera camera) {
+        cameraRepository.updateCamera(camera);
+    }
+
     public void removeCamera(int cameraId) {
         cameraRepository.removeCamera(cameraId);
     }
