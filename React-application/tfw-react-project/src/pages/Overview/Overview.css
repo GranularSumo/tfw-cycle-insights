@@ -45,8 +45,8 @@
 }
 
 .overview-map-legend {
-  background: #ffffff;
-  border: 1px solid gray;
+  background: #fffffe;
+  border: 1px solid #e8e4df;
   border-radius: 8px;
   padding: 24px;
   box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
@@ -54,8 +54,8 @@
 }
 
 .overview-map-keys-card {
-  background: #ffffff;
-  border: 1px solid gray;
+  background: #fffffe;
+  border: 1px solid #e8e4df;
   border-radius: 8px;
   padding: 24px;
   display: flex;
@@ -103,7 +103,7 @@
 }
 
 .overview-legend-item:hover {
-  background-color: #f0f0f0;
+  background-color: #f5f1ed;
 }
 
 .overview-legend-color {
@@ -121,7 +121,7 @@
 .overview-station-count {
   margin-left: auto;
   font-weight: bold;
-  background: #f8f9fa;
+  background: #f7f5f2;
   padding: 2px 8px;
   border-radius: 12px;
   font-size: 14px !important;
@@ -130,7 +130,7 @@
 
 .overview-legend-divider {
   height: 1px;
-  background: #e9ecef;
+  background: #e8e4df;
   margin: 16px 0;
 }
 
@@ -161,7 +161,7 @@
 .overview-legend-note {
   margin-top: 16px;
   padding: 10px;
-  background: #f8f9fa;
+  background: #f7f5f2;
   border-radius: 6px;
   border-left: 3px solid #007bff;
 }
@@ -177,10 +177,10 @@
   width: 480px;
   flex: 1;
   max-width: 100%;
-  border: 1px solid grey;
+  border: 1px solid #e8e4df;
   border-radius: 8px;
   box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-  background: #ffffff;
+  background: #fffffe;
   overflow: hidden;
   /*align-self: stretch;*/
 }
@@ -207,7 +207,7 @@
 }
 
 .overview-chart-widget {
-  background: #ffffff;
+  background: #fffffe;
   border-radius: 8px;
   overflow: hidden;
   height: 270px;
