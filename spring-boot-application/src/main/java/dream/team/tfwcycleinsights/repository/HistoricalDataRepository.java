@@ -35,7 +35,7 @@ public class HistoricalDataRepository {
 
         return jdbc.query(
                 sql,
-                (rs, _) -> new ChartData(
+                (rs, rowNum) -> new ChartData(
                         rs.getDate("date").toString(),
                         null,
                         rs.getInt("avg_count")
@@ -76,7 +76,7 @@ public class HistoricalDataRepository {
             Date startDate = Date.valueOf(start);
             Date endDate = Date.valueOf(end);
             return jdbc.query(sql,
-                    (rs, _) -> new BicycleUpdateDTO(
+                    (rs, rowNum) -> new BicycleUpdateDTO(
                             rs.getInt("camera_id"),
                             rs.getTimestamp("timestamp"),
                             rs.getInt("bike_count")
@@ -84,7 +84,7 @@ public class HistoricalDataRepository {
                     stationId, startDate, endDate);
         } else {
             return jdbc.query(sql,
-                    (rs, _) -> new BicycleUpdateDTO(
+                    (rs, rowNum) -> new BicycleUpdateDTO(
                             rs.getInt("camera_id"),
                             rs.getTimestamp("timestamp"),
                             rs.getInt("bike_count")
