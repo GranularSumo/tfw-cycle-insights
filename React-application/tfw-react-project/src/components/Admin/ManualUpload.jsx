@@ -15,6 +15,8 @@ function ManualUpload() {
   const [referenceValue, setReferenceValue] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [detectionResult, setDetectionResult] = useState(null);
+  const [entryMode, setEntryMode] = useState(null);
+  const [manualCount, setManualCount] = useState("");
   
   const uploadSectionRef = useRef(null);
   const resultsSectionRef = useRef(null);
@@ -28,6 +30,7 @@ function ManualUpload() {
     } else {
       setCameras([]);
       setSelectedCameraId(null);
+      setEntryMode(null);
     }
   }, [selectedStationId]);
 
@@ -74,56 +77,114 @@ function ManualUpload() {
   };
 
   const canSubmit = () => {
-    return selectedStationId && selectedCameraId && uploadedImage && !isProcessing;
+    if (entryMode === 'detection') {
+      return selectedStationId && selectedCameraId && uploadedImage && !isProcessing;
+    } else if (entryMode === 'manual') {
+      return selectedStationId && cameras.length > 0 && manualCount && parseInt(manualCount) >= 0 && !isProcessing;
+    }
+    return false;
   };
 
   const handleSubmit = async () => {
     if (!canSubmit()) {
-      alert("Please select a station, camera, and upload an image before submission");
+      if (entryMode === 'detection') {
+        alert("Please select a station, camera, and upload an image before submission");
+      } else {
+        alert("Please select a station and enter a count before submission");
+      }
       return;
     }
 
     setIsProcessing(true);
     setDetectionResult(null);
 
-    const formData = new FormData();
-    formData.append("image", uploadedImage.file);
-    formData.append("cameraId", selectedCameraId);
-    formData.append("sourceType", "Station");
-    formData.append("referenceValue", referenceValue || "");
-
     try {
-      const res = await fetch("/api/uploadImage", {
-        method: "POST",
-        body: formData,
-      });
+      if (entryMode === 'detection') {
+        // Image detection flow
+        const formData = new FormData();
+        formData.append("image", uploadedImage.file);
+        formData.append("cameraId", selectedCameraId);
+        formData.append("sourceType", "Station");
+        formData.append("referenceValue", referenceValue || "");
 
-      if (!res.ok) throw new Error("Detection failed");
+        const res = await fetch("/api/uploadImage", {
+          method: "POST",
+          body: formData,
+        });
 
-      const result = await res.json();
-      setDetectionResult({
-        count: result.count,
-        referenceValue: referenceValue ? parseInt(referenceValue, 10) : null,
-        timestamp: new Date().toLocaleString(),
-      });
-      
-      console.log("Detection Response: ", result);
+        if (!res.ok) throw new Error("Detection failed");
+
+        const result = await res.json();
+        setDetectionResult({
+          count: result.count,
+          referenceValue: referenceValue ? parseInt(referenceValue, 10) : null,
+          timestamp: new Date().toLocaleString(),
+          mode: 'detection',
+          camera: selectedCamera?.name
+        });
+        
+        console.log("Detection Response: ", result);
+      } else {
+        // Manual entry flow, use first available camera if none selected
+        const cameraToUse = selectedCameraId || cameras[0]?.id;
+        const cameraUsed = cameras.find(c => c.id === cameraToUse);
+        
+        const payload = {
+          cameraId: cameraToUse,
+          count: parseInt(manualCount),
+          timestamp: new Date().toISOString()
+        };
+
+        const res = await fetch("/api/manual-count", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) throw new Error("Manual submission failed");
+
+        const result = await res.json();
+        setDetectionResult({
+          count: parseInt(manualCount),
+          referenceValue: null,
+          timestamp: new Date().toLocaleString(),
+          mode: 'manual',
+          camera: cameraUsed?.name || "Default Camera",
+          defaultCameraUsed: !selectedCameraId
+        });
+        
+        console.log("Manual Entry Response: ", result);
+      }
     } catch (error) {
-      console.error("Detection error: ", error);
-      alert("Detection failed. Please try again.");
+      console.error("Submission error: ", error);
+      alert(`${entryMode === 'detection' ? 'Detection' : 'Submission'} failed. Please try again.`);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  //Stay on file upload area if resetting
   const handleReset = () => {
     handleRemove();
+    setManualCount("");
+    setEntryMode(null);
+    setDetectionResult(null);
+    setSelectedCameraId(null);
     if (uploadSectionRef.current) {
       uploadSectionRef.current.scrollIntoView({
         behavior: "smooth",
         block: "start"
       });
+    }
+  };
+
+  const handleModeSelect = (mode) => {
+    setEntryMode(mode);
+    setUploadedImage(null);
+    setReferenceValue("");
+    setManualCount("");
+    setDetectionResult(null);
+    if (mode === 'manual') {
+      setSelectedCameraId(null);
     }
   };
 
@@ -135,7 +196,7 @@ function ManualUpload() {
         <div className="selection-content">
           <div className="selection-text">
             <h3>Select Station</h3>
-            <p>Choose where this image was taken</p>
+            <p>Choose where this count was taken</p>
           </div>
           <div className="selection-dropdown">
             <DropdownFilter
@@ -150,14 +211,40 @@ function ManualUpload() {
               onSelect={(option) => {
                 setSelectedStationId(option.id);
                 setSelectedCameraId(null);
+                setEntryMode(null);
               }}
             />
           </div>
         </div>
       </div>
 
-      {/* Load when camera is selected */}
-      {selectedStationId && (
+      {/* Selecting mode of entry */}
+      {selectedStationId && !entryMode && (
+        <div className="camera-section">
+          <div className="section-header">
+            <h3 className="section-title">Choose Entry Method</h3>
+          </div>
+          
+          <div className="entry-mode-selection">
+            <button
+              className="entry-mode-button"
+              onClick={() => handleModeSelect('detection')}
+            >
+              Image Detection
+            </button>
+            
+            <button
+              className="entry-mode-button"
+              onClick={() => handleModeSelect('manual')}
+            >
+              Manual Count
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Camera selection for image detection */}
+      {selectedStationId && entryMode === 'detection' && (
         <div className="camera-section">
           <div className="section-header">
             <h3 className="section-title">Cameras</h3>
@@ -169,7 +256,6 @@ function ManualUpload() {
             </div>
           ) : (
             <>
-              {/* Use the format of the calibration feature for cameras */}
               <div className="camera-info">
                 <span className="camera-selection-info">
                   Select the camera that captured this image
@@ -198,8 +284,86 @@ function ManualUpload() {
         </div>
       )}
 
-      {/* Use the format of the calibration feature for file upload */}
-      {selectedCameraId && (
+      {/* Form for manual counts */}
+      {selectedStationId && entryMode === 'manual' && (
+        <div ref={uploadSectionRef} className="camera-section">
+          <div className="section-header">
+            <h3 className="section-title">Manual Count Entry</h3>
+          </div>
+          
+          {cameras.length === 0 ? (
+            <div className="no-cameras-message">
+              <span>No cameras available for this station. Please add a camera first.</span>
+            </div>
+          ) : (
+            <div className="manual-entry-form">
+              <div className="manual-entry-field">
+                <label className="reference-label">
+                  Bicycle Count *
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={manualCount}
+                  onChange={(e) => setManualCount(e.target.value)}
+                  placeholder="Enter the number of bicycles"
+                  disabled={isProcessing}
+                  className="reference-input-field manual-count-input"
+                />
+                <p className="reference-help-text">
+                  Enter the number of bicycles observed
+                </p>
+              </div>
+
+              {/* Optional camera as user may still identify where bikes are relative to cameras */}
+              <div className="manual-entry-field">
+                <label className="reference-label">
+                  Camera (Optional)
+                </label>
+                <select
+                  value={selectedCameraId || ""}
+                  onChange={(e) => setSelectedCameraId(e.target.value || null)}
+                  disabled={isProcessing}
+                  className="reference-input-field"
+                >
+                  <option value="">Use default (first available camera)</option>
+                  {cameras.map((camera) => (
+                    <option key={camera.id} value={camera.id}>
+                      {camera.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="reference-help-text">
+                  {!selectedCameraId
+                    ? `Will use "${cameras[0]?.name}" as the default camera for this entry`
+                    : `Specific camera selected for this count`
+                  }
+                </p>
+              </div>
+              
+              <div className="detection-action-buttons">
+                <button
+                  onClick={handleSubmit}
+                  disabled={!canSubmit()}
+                  className="add-button"
+                >
+                  {isProcessing ? "Submitting" : "Submit Count"}
+                </button>
+                <button
+                  onClick={() => handleModeSelect(null)}
+                  disabled={isProcessing}
+                  className="cancel-button"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Image Upload */}
+      {selectedCameraId && entryMode === 'detection' && (
         <div ref={uploadSectionRef} className="camera-section">
           <div className="section-header">
             <h3 className="section-title">Upload Image</h3>
@@ -272,7 +436,7 @@ function ManualUpload() {
         </div>
       )}
 
-      {/* Use the format of the calibration feature for results */}
+      {/* Results Display */}
       {detectionResult && (
         <AnimatePresence>
           <motion.div
@@ -282,7 +446,7 @@ function ManualUpload() {
             exit={{ opacity: 0, y: -20 }}
             className="current-selection-panel detection-results-panel"
           >
-            <h4>Detection Results</h4>
+            <h4>{detectionResult.mode === 'manual' ? 'Manual Entry Submitted' : 'Detection Results'}</h4>
             <div className="selected-camera-body">
               <div className="row">
                 <span className="label">Station: </span>
@@ -290,15 +454,20 @@ function ManualUpload() {
               </div>
               <div className="row">
                 <span className="label">Camera: </span>
-                <strong>{selectedCamera?.name}</strong>
+                <strong>
+                  {detectionResult.camera}
+                  {detectionResult.defaultCameraUsed && (
+                    <span className="default-camera-note"> (default)</span>
+                  )}
+                </strong>
               </div>
               <div className="row">
-                <span className="label">Detected Count: </span>
+                <span className="label">{detectionResult.mode === 'manual' ? 'Submitted Count:' : 'Detected Count:'} </span>
                 <strong className="detected-count">
                   {detectionResult.count} bicycle{detectionResult.count !== 1 ? "s" : ""}
                 </strong>
               </div>
-              {detectionResult.referenceValue !== null && (
+              {detectionResult.mode === 'detection' && detectionResult.referenceValue !== null && (
                 <>
                   <div className="row">
                     <span className="label">Reference Count: </span>
@@ -318,8 +487,14 @@ function ManualUpload() {
                   </div>
                 </>
               )}
+              {detectionResult.notes && (
+                <div className="row">
+                  <span className="label">Notes: </span>
+                  <strong>{detectionResult.notes}</strong>
+                </div>
+              )}
               <div className="row">
-                <span className="label">Processed at: </span>
+                <span className="label">{detectionResult.mode === 'manual' ? 'Submitted at:' : 'Processed at:'} </span>
                 <strong>{detectionResult.timestamp}</strong>
               </div>
             </div>
@@ -329,14 +504,14 @@ function ManualUpload() {
                 onClick={handleReset}
                 className="calibrate-button calibrate-wide"
               >
-                New Detection
+                New Entry
               </button>
             </div>
           </motion.div>
         </AnimatePresence>
       )}
 
-      {/* Loading circle when processing */}
+      {/* Loading overlay */}
       <AnimatePresence>
         {isProcessing && (
           <motion.div
@@ -352,9 +527,11 @@ function ManualUpload() {
               className="processing-modal"
             >
               <div className="processing-spinner" />
-              <p className="processing-text">Processing Image...</p>
+              <p className="processing-text">
+                {entryMode === 'manual' ? 'Submitting Count...' : 'Processing Image...'}
+              </p>
               <p className="processing-subtext">
-                Running bicycle detection
+                {entryMode === 'manual' ? 'Saving to database' : 'Running bicycle detection'}
               </p>
             </motion.div>
           </motion.div>
