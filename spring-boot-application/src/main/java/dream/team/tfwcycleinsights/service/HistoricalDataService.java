@@ -1,12 +1,14 @@
 package dream.team.tfwcycleinsights.service;
 
+import dream.team.tfwcycleinsights.dto.BicycleUpdateDTO;
 import dream.team.tfwcycleinsights.object.ChartData;
 import dream.team.tfwcycleinsights.repository.HistoricalDataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.LinkedHashMap;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,21 +35,33 @@ public class HistoricalDataService {
     public Map<String, Integer> getMaxCountsByStation(int stationId,
                                                       LocalDate start,
                                                       LocalDate end) {
-        List<ChartData> list;
+        // Gets all individual camera readings (also handles null dates)
+        List<BicycleUpdateDTO> updates =
+                historicalDataRepository.getAllUpdatesForStation(stationId,
+                        start, end);
 
-        // Uses overloaded method when no date filtering is needed
-        if (start == null && end == null) {
-            list = historicalDataRepository.getMaxCountsByStation(stationId);
-        } else {
-            list = historicalDataRepository.getMaxCountsByStation(stationId,
-                    start, end);
+        // Calculate cumulative station totals at each timestamp
+        Map<String, Integer> dailyMaxCounts = new LinkedHashMap<>();
+        // camera_id -> latest_count
+        Map<Integer, Integer> latestCameraCounts = new HashMap<>();
+
+        for (BicycleUpdateDTO update : updates) {
+            // Updates the latest count for this camera
+            latestCameraCounts.put(update.getCameraId(), update.getBikeCount());
+
+            // Calculates total station count at this timestamp
+            int totalStationCount = latestCameraCounts.values().stream()
+                    .mapToInt(Integer::intValue)
+                    .sum();
+
+            // Gets the date string and updates the daily max
+            String dateStr =
+                    update.getTimestamp().toLocalDateTime().toLocalDate()
+                            .toString();
+            dailyMaxCounts.merge(dateStr, totalStationCount, Math::max);
         }
 
-        LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
-        for (ChartData chartData : list) {
-            map.putIfAbsent(chartData.getDate(), chartData.getOccupancy());
-        }
-        return map;
+        return dailyMaxCounts;
     }
 }
 
