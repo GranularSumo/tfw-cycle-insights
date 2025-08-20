@@ -196,7 +196,7 @@ function ManualUpload() {
         <div className="selection-content">
           <div className="selection-text">
             <h3>Select Station</h3>
-            <p>Choose where this count was taken</p>
+            <p>Choose where this image was taken</p>
           </div>
           <div className="selection-dropdown">
             <DropdownFilter

@@ -146,6 +146,131 @@ describe("ManualUpload Component", () => {
     expect(screen.getByTestId("station-dropdown")).toBeInTheDocument();
   });
 
+  test("showEntryMode", async () => {
+    renderManualDetection();
+  
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+  
+    await waitFor(() => {
+      expect(screen.getByText("Choose Entry Method")).toBeInTheDocument();
+      expect(screen.getByText("Image Detection")).toBeInTheDocument();
+      expect(screen.getByText("Manual Count")).toBeInTheDocument();
+    });
+  });
+
+  test("selectManualCount", async () => {
+    renderManualDetection();
+  
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+  
+    await waitFor(() => {
+      const manualCountBtn = screen.getByText("Manual Count");
+      fireEvent.click(manualCountBtn);
+    });
+  
+    await waitFor(() => {
+      expect(screen.getByText("Manual Count Entry")).toBeInTheDocument();
+      expect(screen.getByText("Bicycle Count *")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Enter the number of bicycles")).toBeInTheDocument();
+      expect(screen.getByText("Submit Count")).toBeInTheDocument();
+    });
+  });
+
+  test("submitManualCount", async () => {
+    global.fetch = vi.fn((url) => {
+      if (url === "/api/stations/1/cameras") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockCameras),
+        });
+      }
+      if (url === "/api/manual-count") {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ 
+            stationId: 1,
+            cameraId: 1,
+            count: 5,
+            timestamp: "2024-01-01T12:00:00"
+          }),
+        });
+      }
+    });
+  
+    renderManualDetection();
+  
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+  
+    await waitFor(() => {
+      const manualCountBtn = screen.getByText("Manual Count");
+      fireEvent.click(manualCountBtn);
+    });
+  
+    const countInput = screen.getByPlaceholderText("Enter the number of bicycles");
+    fireEvent.change(countInput, { target: { value: "2" } });
+  
+    const submitBtn = screen.getByText("Submit Count");
+    fireEvent.click(submitBtn);
+  
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith("/api/manual-count", expect.objectContaining({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: expect.stringContaining('"count":2'),
+      }));
+    });
+  
+    await waitFor(() => {
+      expect(screen.getByText("Manual Entry Submitted")).toBeInTheDocument();
+      expect(screen.getByText("2 bicycles")).toBeInTheDocument();
+    });
+  });
+
+  test("cancelManualEntry", async () => {
+    renderManualDetection();
+  
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+  
+    await waitFor(() => {
+      const manualCountBtn = screen.getByText("Manual Count");
+      fireEvent.click(manualCountBtn);
+    });
+  
+    expect(screen.getByText("Manual Count Entry")).toBeInTheDocument();
+  
+    const cancelBtn = screen.getByText("Cancel");
+    fireEvent.click(cancelBtn);
+  
+    await waitFor(() => {
+      expect(screen.queryByText("Manual Count Entry")).not.toBeInTheDocument();
+      expect(screen.getByText("Choose Entry Method")).toBeInTheDocument();
+    });
+  });
+
+  test("selectCameraInManualMode", async () => {
+    renderManualDetection();
+  
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+  
+    await waitFor(() => {
+      const manualCountBtn = screen.getByText("Manual Count");
+      fireEvent.click(manualCountBtn);
+    });
+  
+    const cameraSelect = screen.getByDisplayValue("Use default (first available camera)");
+    expect(cameraSelect).toBeInTheDocument();
+    
+    expect(screen.getByText(/Will use "Camera 1" as the default camera/)).toBeInTheDocument();
+    fireEvent.change(cameraSelect, { target: { value: "1" } });
+    
+    expect(screen.getByText("Specific camera selected for this count")).toBeInTheDocument();
+  });
+
   test("selectStation", async () => {
     renderManualDetection();
 
@@ -157,9 +282,9 @@ describe("ManualUpload Component", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Cameras")).toBeInTheDocument();
-      expect(screen.getByText("Camera 1")).toBeInTheDocument();
-      expect(screen.getByText("Camera 2")).toBeInTheDocument();
+      expect(screen.getByText("Choose Entry Method")).toBeInTheDocument();
+      expect(screen.getByText("Image Detection")).toBeInTheDocument();
+      expect(screen.getByText("Manual Count")).toBeInTheDocument();
     });
   });
 
@@ -168,6 +293,11 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "2" } });
+
+    await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
 
     await waitFor(() => {
       expect(screen.getByText("No cameras available for this station")).toBeInTheDocument();
@@ -179,6 +309,13 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      expect(screen.getByText("Choose Entry Method")).toBeInTheDocument();
+    });
+
+    const imageDetectionBtn = screen.getByText("Image Detection");
+    fireEvent.click(imageDetectionBtn);
 
     await waitFor(() => {
       expect(screen.getByText("Camera 1")).toBeInTheDocument();
@@ -201,6 +338,11 @@ describe("ManualUpload Component", () => {
     fireEvent.change(dropdown, { target: { value: "1" } });
 
     await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
+
+    await waitFor(() => {
       expect(screen.getByText("Calibrated")).toBeInTheDocument();
       expect(screen.getByText("Not Calibrated")).toBeInTheDocument();
     });
@@ -211,6 +353,11 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
 
     await waitFor(() => {
       expect(screen.getByText("Camera 1")).toBeInTheDocument();
@@ -239,6 +386,11 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
 
     await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
@@ -279,6 +431,11 @@ describe("ManualUpload Component", () => {
     fireEvent.change(dropdown, { target: { value: "1" } });
 
     await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
+
+    await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
       fireEvent.click(cameraCard);
     });
@@ -311,6 +468,11 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
 
     await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
@@ -352,6 +514,11 @@ describe("ManualUpload Component", () => {
     fireEvent.change(dropdown, { target: { value: "1" } });
 
     await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
+
+    await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
       fireEvent.click(cameraCard);
     });
@@ -383,6 +550,11 @@ describe("ManualUpload Component", () => {
     fireEvent.change(dropdown, { target: { value: "1" } });
 
     await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
+
+    await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
       fireEvent.click(cameraCard);
     });
@@ -412,6 +584,11 @@ describe("ManualUpload Component", () => {
     fireEvent.change(dropdown, { target: { value: "1" } });
 
     await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
+
+    await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
       fireEvent.click(cameraCard);
     });
@@ -430,12 +607,11 @@ describe("ManualUpload Component", () => {
       expect(screen.getByText("Detection Results")).toBeInTheDocument();
     });
 
-    const newDetectionButton = screen.getByText("New Detection");
+    const newDetectionButton = screen.getByText("New Entry");
     fireEvent.click(newDetectionButton);
 
     await waitFor(() => {
       expect(screen.queryByText("Detection Results")).not.toBeInTheDocument();
-      expect(screen.getByTestId("file-upload-area")).toBeInTheDocument();
     });
   });
 
@@ -444,6 +620,11 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
 
     await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
@@ -477,6 +658,11 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
 
     await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');
@@ -528,6 +714,11 @@ describe("ManualUpload Component", () => {
     fireEvent.change(dropdown, { target: { value: "1" } });
 
     await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
+
+    await waitFor(() => {
       expect(screen.getByText("Camera 1")).toBeInTheDocument();
     });
 
@@ -564,6 +755,11 @@ describe("ManualUpload Component", () => {
 
     const dropdown = screen.getByTestId("station-dropdown");
     fireEvent.change(dropdown, { target: { value: "1" } });
+
+    await waitFor(() => {
+      const imageDetectionBtn = screen.getByText("Image Detection");
+      fireEvent.click(imageDetectionBtn);
+    });
 
     await waitFor(() => {
       const cameraCard = screen.getByText("Camera 1").closest('.camera-card');

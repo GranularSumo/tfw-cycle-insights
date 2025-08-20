@@ -285,7 +285,6 @@ function StationManager() {
   return (
     <div className="station-manager">
       <h2>Station Manager</h2>
-      
       <div className="station-selection-area">
         <DropdownFilter
           filterType="Station"
@@ -307,7 +306,6 @@ function StationManager() {
           Add New Station
         </button>
       </div>
-  
       <p>
         {isAdding ? (
           <>
