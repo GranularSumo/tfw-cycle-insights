@@ -3,6 +3,7 @@
   flex-direction: column;
   align-items: stretch;
   width: 100%;
+  max-width: 100%;
   padding: 24px;
   background: #ffffff;
   border: 1px solid #e5e5e5;
@@ -13,6 +14,8 @@
     4px 4px 4px rgba(0, 0, 0, 0.025);
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .calibrationHeader {
