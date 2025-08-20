@@ -34,18 +34,27 @@ public class LiveCountsController {
     private final Sinks.Many<LiveCountEventDTO> sink =
             Sinks.many().multicast().onBackpressureBuffer();
 
+    // Create a shared, cached flux to prevent subscription multiplication
+    private final Flux<LiveCountEventDTO> sharedEventStream =
+            sink.asFlux()
+                .doOnNext(dto -> System.out.println("→ [SSE] emitting overview event: " + dto))
+                .share(); // This ensures all subscribers share the same stream instance
+
     @PostMapping("/upload")
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload) {
         Map<String, Object> deltaEvent =
                 bicycleCountService.processBicycleCount(payload);
-        LiveCountEventDTO eventDTO = new LiveCountEventDTO(
-                (Integer) deltaEvent.get("stationId"),
-                (Integer) deltaEvent.get("delta"),
-                OffsetDateTime.now()
-        );
 
-        sink.tryEmitNext(eventDTO);
-        System.out.println("Emitting delta event: " + eventDTO);
+        if (deltaEvent != null) {
+            LiveCountEventDTO eventDTO = new LiveCountEventDTO(
+                    (Integer) deltaEvent.get("stationId"),
+                    (Integer) deltaEvent.get("count"),
+                    OffsetDateTime.now()
+            );
+            sink.tryEmitNext(eventDTO);
+            System.out.println("Emitting delta event: " + eventDTO);
+            return ResponseEntity.ok(Collections.singletonMap("status", "received"));
+        }
         return ResponseEntity.ok(Collections.singletonMap("status", "received"));
     }
 
@@ -53,13 +62,12 @@ public class LiveCountsController {
     public Flux<ServerSentEvent<LiveCountEventDTO>> streamData() {
         Flux<LiveCountEventDTO> initialState = Flux.just(getCurrentInitialCount());
 
-        Flux<LiveCountEventDTO> liveUpdates = sink.asFlux();
-
-        Flux<LiveCountEventDTO> combined = Flux.concat(initialState, liveUpdates)
+        // Use the shared event stream instead of creating new subscriptions
+        Flux<LiveCountEventDTO> combined = Flux.concat(initialState, sharedEventStream)
                 .doOnSubscribe(s -> System.out.println("→ [SSE] overview subscriber connected"))
-                .doOnNext(dto -> System.out.println("→ [SSE] emitting overview event: " + dto))
                 .doOnError(err -> System.err.println("→ [SSE] overview flux error: " + err.getMessage()))
                 .doOnCancel(() -> System.out.println("→ [SSE] overview subscriber cancelled"));
+
         Flux<ServerSentEvent<LiveCountEventDTO>> dataEvents = combined
                 .map(dto -> ServerSentEvent.<LiveCountEventDTO>builder()
                         .data(dto)

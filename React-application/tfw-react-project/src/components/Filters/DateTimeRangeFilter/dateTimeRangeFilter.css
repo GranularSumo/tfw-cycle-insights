@@ -2,38 +2,47 @@
 .date-time-range-filter {
   display: grid;
   grid-template-columns: 140px 1fr;
-  background: #fff;
-  border: 1px solid #ddd;
+  background: #fffffe;
+  border: 1px solid #e8e4df;
   border-radius: 6px;
   overflow: hidden;
-  font-family: sans-serif;
+  font-family: inherit;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 /* left presets column */
 .date-time-range-filter .presets {
-  background: #f7f8fa;
-  border-right: 1px solid #ddd;
+  background: linear-gradient(135deg, #faf9f7 0%, #f7f5f2 100%);
+  border-right: 1px solid #e8e4df;
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+
 .date-time-range-filter .presets .preset-btn {
-  background: none;
+  background: transparent;
   border: none;
   text-align: left;
   padding: 6px 8px;
   border-radius: 4px;
   font-size: 0.9rem;
   cursor: pointer;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: all 0.2s ease;
+  color: #495057;
+  font-weight: 500;
 }
-.date-time-range-filter .presets .preset-btn:hover,
-.date-time-range-filter .presets .preset-btn.active {
-  background: #e60000;
+
+.date-time-range-filter .presets .preset-btn:hover {
+  background: linear-gradient(135deg, #126daf 0%, #0e5a90 100%);
   color: #fff;
+  transform: translateX(2px);
+}
+
+.date-time-range-filter .presets .preset-btn.active {
+  background: linear-gradient(135deg, #7ec850 0%, #6ab540 100%);
+  color: #fff;
+  font-weight: 600;
 }
 
 /* right calendars column */
@@ -42,6 +51,7 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
+  background: #fffffe;
 }
 
 /* labels at side of picker */
@@ -52,34 +62,43 @@
 
 .date-time-range-filter .picker > label {
   margin-bottom: 6px;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.9rem;
+  color: #2c3e50;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 /* style the react-datepicker */
 .date-time-range-filter .react-datepicker {
-  border: 1px solid #ddd;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border-radius: 4px;
+  border: 1px solid #e8e4df;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
   padding: 8px;
+  background: #fffffe;
 }
 
 /* header with month and nav arrows */
 .date-time-range-filter .react-datepicker__header {
   background: transparent;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 2px solid #e8e4df;
   padding-bottom: 8px;
   margin-bottom: 8px;
 }
 
 .date-time-range-filter .react-datepicker__current-month {
   font-size: 1rem;
-  font-weight: 500;
-  color: #333;
+  font-weight: 600;
+  color: #2c3e50;
 }
+
 .date-time-range-filter .react-datepicker__navigation--previous,
 .date-time-range-filter .react-datepicker__navigation--next {
   top: 24px;
+}
+
+.date-time-range-filter .react-datepicker__navigation:hover span {
+  border-color: #126daf;
 }
 
 /* hide the default little triangle */
@@ -87,23 +106,67 @@
   display: none;
 }
 
+/* day styling */
+.date-time-range-filter .react-datepicker__day {
+  color: #495057;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.date-time-range-filter .react-datepicker__day:hover {
+  background: #f7f5f2;
+  color: #2c3e50;
+}
+
 /* selected days + range highlight */
 .date-time-range-filter .react-datepicker__day--selected,
 .date-time-range-filter .react-datepicker__day--in-range,
 .date-time-range-filter .react-datepicker__day--keyboard-selected {
-  background-color: #e60000 !important;
+  background: linear-gradient(135deg, #7ec850 0%, #6ab540 100%) !important;
   color: #fff !important;
+  font-weight: 600;
+}
+
+.date-time-range-filter .react-datepicker__day--in-range:not(.react-datepicker__day--selected) {
+  background: linear-gradient(135deg, #a4d88f 0%, #8ec675 100%) !important;
+  color: #fff !important;
+}
+
+/* today highlighting */
+.date-time-range-filter .react-datepicker__day--today {
+  font-weight: 600;
+  background: #f7f5f2;
 }
 
 /* time selector styling */
 .date-time-range-filter .react-datepicker__time-container {
   margin-top: 8px;
-  border-top: 1px solid #eee;
+  border-top: 2px solid #e8e4df;
   padding-top: 6px;
 }
 
+.date-time-range-filter .react-datepicker__time-list-item {
+  color: #495057;
+  transition: all 0.2s ease;
+}
+
 .date-time-range-filter .react-datepicker__time-list-item:hover {
-  background: #f0f0f0;
+  background: linear-gradient(135deg, #126daf 0%, #0e5a90 100%);
+  color: #fff;
+}
+
+.date-time-range-filter .react-datepicker__time-list-item--selected {
+  background: linear-gradient(135deg, #7ec850 0%, #6ab540 100%) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+/* footer buttons */
+.date-time-range-filter .footer {
+  padding: 8px;
+  border-top: 1px solid #e8e4df;
+  text-align: right;
+  background: #faf9f7;
 }
 
 .date-time-range-filter .footer button {
@@ -113,9 +176,29 @@
   border-radius: 4px;
   border: none;
   cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.date-time-range-filter .footer button:first-child {
+  background: #f7f5f2;
+  color: #495057;
+  border: 1px solid #e8e4df;
+}
+
+.date-time-range-filter .footer button:first-child:hover {
+  background: #e8e4df;
+  color: #2c3e50;
 }
 
 .date-time-range-filter .footer button:last-child {
-  background: #e60000;
+  background: linear-gradient(135deg, #7ec850 0%, #6ab540 100%);
   color: #fff;
+  box-shadow: 0 2px 4px rgba(126, 200, 80, 0.2);
+}
+
+.date-time-range-filter .footer button:last-child:hover {
+  background: linear-gradient(135deg, #6ab540 0%, #5aa030 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(126, 200, 80, 0.3);
 }

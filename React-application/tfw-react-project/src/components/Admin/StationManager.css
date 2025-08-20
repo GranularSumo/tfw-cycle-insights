@@ -606,6 +606,20 @@
   border: 1px solid #fecaca;
 }
 
+.selected-camera-body .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.selected-camera-body .row .label {
+  min-width: 140px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
 .selected-camera-body .row:has(.edit-name-container) {
   align-items: flex-start;
 }

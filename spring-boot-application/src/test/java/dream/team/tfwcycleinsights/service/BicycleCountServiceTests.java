@@ -182,8 +182,15 @@ class BicycleCountServiceTests {
             when(countRepo.findLatestCountByCameraId(100)).thenReturn(null);
             when(stationRepo.getStationIdByCameraId(100)).thenReturn(1);
             when(stationRepo.getStationById(1)).thenReturn(station(1, 100));
+            when(countRepo.getSnapshotForStation(1)).thenReturn(
+                    new BicycleCountRepository.LiveSnapshot(5, ts.toLocalDateTime())
+            );
             when(objectMapper.writeValueAsString(any())).thenReturn(
-                    "{\"stationId\":1,\"delta\":5,\"timestamp\":\"2025-07-01 10:00:00.0\",\"overflowRecorded\":false}"
+                    "{\"stationId\":1," +
+                            "\"count\":5," +
+                            "\"delta\":5,\"" +
+                            "timestamp\":\"2025-07-01 10:00:00.0\"," +
+                            "\"overflowRecorded\":false}"
             );
 
             Flux<String> flux = service.getStationStream(1);
@@ -191,6 +198,7 @@ class BicycleCountServiceTests {
 
             assertThat(out)
                     .containsEntry("stationId", 1)
+                    .containsEntry("count", 5)
                     .containsEntry("delta", 5)
                     .containsEntry("timestamp", ts)
                     .containsEntry("overflowRecorded", false);
@@ -203,6 +211,7 @@ class BicycleCountServiceTests {
             Map<String, Object> emitted = mapper.readValue(json, Map.class);
             assertThat(emitted)
                     .containsEntry("stationId", 1)
+                    .containsEntry("count", 5)
                     .containsEntry("delta", 5);
         }
 
@@ -214,13 +223,21 @@ class BicycleCountServiceTests {
             when(countRepo.findLatestCountByCameraId(200)).thenReturn(3);
             when(stationRepo.getStationIdByCameraId(200)).thenReturn(2);
             when(stationRepo.getStationById(2)).thenReturn(station(2, 100));
+            when(countRepo.getSnapshotForStation(2)).thenReturn(
+                    new BicycleCountRepository.LiveSnapshot(8, ts.toLocalDateTime())
+            );
             when(objectMapper.writeValueAsString(any())).thenReturn(
-                    "{\"stationId\":2,\"delta\":5,\"timestamp\":\"2025-07-01 11:00:00.0\",\"overflowRecorded\":false}"
+                    "{\"stationId\":2," +
+                            "\"count\":8," +
+                            "\"delta\":5," +
+                            "\"timestamp\":\"2025-07-01 11:00:00.0\"," +
+                            "\"overflowRecorded\":false}"
             );
 
             Flux<String> flux = service.getStationStream(2);
             Map<String, Object> out = service.processBicycleCount(payload);
 
+            assertThat(out.get("count")).isEqualTo(8);
             assertThat(out.get("delta")).isEqualTo(5);
             verify(countRepo).insertCount(200, 8, ts.toString());
 
@@ -229,6 +246,7 @@ class BicycleCountServiceTests {
             Map<String, Object> emitted = mapper.readValue(json, Map.class);
             assertThat(emitted)
                     .containsEntry("stationId", 2)
+                    .containsEntry("count", 8)
                     .containsEntry("delta", 5);
         }
     }

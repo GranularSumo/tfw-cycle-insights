@@ -80,6 +80,7 @@ public class BicycleCountService {
         Integer prevCount =
                 bicycleCountRepository.findLatestCountByCameraId(
                         payload.getCameraId());
+
         Integer stationId =
                 stationRepository.getStationIdByCameraId(payload.getCameraId());
         // Check if this is an overflow situation
@@ -88,22 +89,29 @@ public class BicycleCountService {
         // If it's an overflow, check if we should record it (15-minute rate limiting)
         boolean shouldRecordOverflow =
                 isOverflow && !overflowRepository.hasRecentOverflow(stationId);
-        // Only insert the count if it's not an overflow, or if it's an overflow that should be recorded
-        if (!isOverflow || shouldRecordOverflow) {
-            bicycleCountRepository.insertCount(payload.getCameraId(),
-                    payload.getCount(), String.valueOf(payload.getTimestamp()));
-        }
+
         int delta = (prevCount != null) ? payload.getCount() - prevCount :
                 payload.getCount();
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("stationId", stationId);
-        result.put("delta", delta);
-        result.put("timestamp", payload.getTimestamp());
-        result.put("overflowRecorded", shouldRecordOverflow);
+        if (delta != 0) {
+            // Only insert the count if it's not an overflow, or if it's an overflow that should be recorded
+            if (!isOverflow || shouldRecordOverflow) {
+                bicycleCountRepository.insertCount(payload.getCameraId(),
+                        payload.getCount(), String.valueOf(payload.getTimestamp()));
+            }
 
-        emitToStation(stationId, result);
-        return result;
+            Map<String, Object> result = new HashMap<>();
+            result.put("stationId", stationId);
+            var snap = bicycleCountRepository.getSnapshotForStation(stationId);
+            result.put("count", snap.total());
+            result.put("delta", delta);
+            result.put("timestamp", payload.getTimestamp());
+            result.put("overflowRecorded", shouldRecordOverflow);
+
+            emitToStation(stationId, result);
+            return result;
+        }
+        return null;
     }
 
     public Flux<String> getStationStream(int stationId) {

@@ -17,7 +17,7 @@ export default function BreadCrumbs() {
   const capitalise = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   const crumbs = [
-    { label: "Home", to: "/" },
+    { label: "⌂", to: "/" },
     ...segments.map((segment, i) => {
       const to = "/" + segments.slice(0, i + 1).join("/");
 
@@ -41,9 +41,13 @@ export default function BreadCrumbs() {
         return (
           <Fragment key={crumb.to}>
             {isLast ? (
-              <span className="breadcrumb-current">{crumb.label}</span>
+              <span className="breadcrumb-current">
+                {crumb.to === "/" ? <img src="/home-icon-silhouette.png" alt="Home" className="home-icon" /> : crumb.label}
+              </span>
             ) : (
-              <Link to={crumb.to}>{crumb.label}</Link>
+              <Link to={crumb.to}>
+                {crumb.to === "/" ? <img src="/home-icon-silhouette.png" alt="Home" className="home-icon" /> : crumb.label}
+              </Link>
             )}
 
             {!isLast && <span>/</span>}
