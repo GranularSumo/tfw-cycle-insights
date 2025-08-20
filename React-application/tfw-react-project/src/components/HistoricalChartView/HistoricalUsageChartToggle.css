@@ -15,3 +15,23 @@
 .toggle-btn:hover {
   background-color: #005fa3;
 }
+
+.historical-chart-container {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.date-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.metric-switch {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
