@@ -7,6 +7,7 @@ function StationManager() {
   const { stations, refreshStations } = useContext(StationsContext);
   const [selectedId, setSelectedId] = useState(null);
   const [authorities, setAuthorities] = useState([]);
+  const [isAdding, setIsAdding] = useState(false);
   const [formData, setForm] = useState({
     name: "",
     capacity: "",
@@ -17,17 +18,17 @@ function StationManager() {
   const selectedStation = stations.find((s) => s.id === selectedId);
 
   useEffect(() => {
-    if (selectedStation) {
+    if (selectedStation && !isAdding) {
       setForm({
         name: selectedStation.name,
         capacity: selectedStation.capacity.toString(),
         localAuthorityId: selectedStation.localAuthorityId.toString(),
       });
-    } else {
+    } else if (isAdding) {
       setForm({ name: "", capacity: "", localAuthorityId: "" });
     }
     setErrors({});
-  }, [selectedStation]);
+  }, [selectedStation, isAdding]);
 
   useEffect(() => {
     fetch("/api/localAuthorities")
@@ -43,8 +44,6 @@ function StationManager() {
     }
   };
 
-  // Use isUpdate to distinguish adding vs updating logic
-  // Collect errors incase needed, but buttons will be disabled unless criteria met
   const validateForm = (isUpdate = false, setErrorsFlag = false) => {
     const newErrors = {};
     const trimmedName = formData.name.trim();
@@ -98,10 +97,8 @@ function StationManager() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Conditions for add/update buttons to be enabled
   const validForAdd = () => {
-    //validation logic handled separately for add to ensure it is kept to --Add New--
-    if (selectedId !== null) return false;
+    if (!isAdding) return false;
 
     const trimmedName = formData.name.trim();
     if (!trimmedName) return false;
@@ -129,8 +126,8 @@ function StationManager() {
     return true;
   };
   const validForUpdate = () => {
-    if (!selectedId || !selectedStation) return false;
-    //Changes must be made for update to trigger
+    if (!selectedId || !selectedStation || isAdding) return false;
+    // Changes must be made for update to trigger
     const hasChanges =
       formData.name.trim() !== selectedStation.name ||
       parseInt(formData.capacity) !== selectedStation.capacity ||
@@ -166,10 +163,32 @@ function StationManager() {
       await refreshStations();
       setForm({ name: "", capacity: "", localAuthorityId: "" });
       setErrors({});
+      setIsAdding(false);
     } catch (err) {
       console.error(err);
       alert("Failed to add");
     }
+  };
+
+  const handleAddNewButton = () => {
+    setIsAdding(true);
+    setSelectedId(null);
+    setForm({ name: "", capacity: "", localAuthorityId: "" });
+    setErrors({});
+  };
+  
+  const handleStationSelect = (option) => {
+    setSelectedId(option.id);
+    setIsAdding(false);
+    if (option.id != null) {
+      const s = stations.find((s) => s.id === option.id);
+      setForm({
+        name: s?.name || "",
+        capacity: s?.capacity?.toString() || "",
+        localAuthorityId: s?.localAuthorityId?.toString() || "",
+      });
+    }
+    setErrors({});
   };
 
   const handleUpdate = async () => {
@@ -223,7 +242,7 @@ function StationManager() {
       alert("Station does not exist");
       return;
     }
-    //Ask for confirmation before deleting
+    // Ask for confirmation before deleting
     if (
       !window.confirm(`Please confirm removal of "${selectedStation.name}"`)
     ) {
@@ -249,117 +268,146 @@ function StationManager() {
       await refreshStations();
       setForm({ name: "", capacity: "", localAuthorityId: "" });
       setErrors({});
+      setIsAdding(false);
     } catch (err) {
       console.error(err);
       alert("Failed to delete: " + err.message);
     }
   };
 
+  const handleCancel = () => {
+    setIsAdding(false);
+    setSelectedId(null);
+    setForm({ name: "", capacity: "", localAuthorityId: "" });
+    setErrors({});
+  };
+
   return (
     <div className="station-manager">
       <h2>Station Manager</h2>
-      {/*Integrate dropdown filter from image upload*/}
-      <DropdownFilter
-        filterType="Station"
-        options={[{ id: null, name: "-- Add new --" }, ...stations]}
-        selectedOption={
-          stations.find((s) => s.id === selectedId) || {
-            name: "Select Station",
+      
+      <div className="station-selection-area">
+        <DropdownFilter
+          filterType="Station"
+          options={stations}
+          selectedOption={
+            stations.find((s) => s.id === selectedId) || {
+              name: isAdding ? "Adding new station" : "Select Station",
+            }
           }
-        }
-        onSelect={(option) => {
-          setSelectedId(option.id);
-          if (option.id != null) {
-            const s = stations.find((s) => s.id === option.id);
-            setForm({
-              name: s?.name || "",
-              capacity: s?.capacity?.toString() || "",
-              localAuthorityId: s?.localAuthorityId?.toString() || "",
-            });
-          } else {
-            setForm({ name: "", capacity: "", localAuthorityId: "" });
-          }
-          setErrors({});
-        }}
-      />
+          onSelect={handleStationSelect}
+          disabled={isAdding}
+        />
+        
+        <button
+          className="add-new-station-btn"
+          onClick={handleAddNewButton}
+          disabled={isAdding}
+        >
+          Add New Station
+        </button>
+      </div>
+  
       <p>
-        Select a station to populate the data, or 'Add New' to create a station.
-        <br></br>
-        <em>(Please note that duplicate names are disallowed.)</em>
+        {isAdding ? (
+          <>
+            Fill in the form below to create a new station.
+            <br />
+            <em>(Please note that duplicate names are disallowed.)</em>
+          </>
+        ) : selectedId ? (
+          <>
+            Update or delete the selected station.
+            <br />
+          </>
+        ) : (
+          <>
+            Select a station to update/delete, or click "Add New Station" to create one.
+            <br />
+            <em>(Please note that duplicate names are disallowed.)</em>
+          </>
+        )}
       </p>
-      &nbsp;
-      <div className="input-row">
-        <div className="input-field">
-          <input
-            type="text"
-            name="name"
-            placeholder="Station Name"
-            value={formData.name}
-            onChange={handleChange}
-            className={errors.name ? "error" : ""}
-          />
-          {errors.name && <div className="error-message">{errors.name}</div>}
-        </div>
+  
+      {/* Only show form if adding or station selected */}
+      {(isAdding || selectedId) && (
+        <>
+          &nbsp;
+          <div className="input-row">
+            <div className="input-field">
+              <input
+                type="text"
+                name="name"
+                placeholder="Station Name"
+                value={formData.name}
+                onChange={handleChange}
+                className={errors.name ? "error" : ""}
+              />
+              {errors.name && <div className="error-message">{errors.name}</div>}
+            </div>
 
-        <div className="input-field">
-          <input
-            type="number"
-            name="capacity"
-            placeholder="Capacity"
-            value={formData.capacity}
-            onChange={handleChange}
-            min="0"
-            className={errors.capacity ? "error" : ""}
-          />
-          {errors.capacity && (
-            <div className="error-message">{errors.capacity}</div>
-          )}
-        </div>
+            <div className="input-field">
+              <input
+                type="number"
+                name="capacity"
+                placeholder="Capacity"
+                value={formData.capacity}
+                onChange={handleChange}
+                min="0"
+                className={errors.capacity ? "error" : ""}
+              />
+              {errors.capacity && (
+                <div className="error-message">{errors.capacity}</div>
+              )}
+            </div>
 
-        <div className="input-field">
-          <select
-            name="localAuthorityId"
-            value={formData.localAuthorityId}
-            onChange={handleChange}
-            className={errors.localAuthorityId ? "error" : ""}
-          >
-            <option value="">Select Local Authority</option>
-            {authorities.map((auth) => (
-              <option key={auth.id} value={auth.id}>
-                {auth.name}
-              </option>
-            ))}
-          </select>
-          {errors.localAuthorityId && (
-            <div className="error-message">{errors.localAuthorityId}</div>
-          )}
-        </div>
-      </div>
-      &nbsp;
-      {/*Buttons are enabled by meeting add/update conditions*/}
-      <div className="button-row">
-        <button
-          onClick={handleAdd}
-          disabled={!validForAdd()}
-          className="add-button"
-        >
-          Add
-        </button>
-        <button
-          onClick={handleUpdate}
-          disabled={!selectedId || !validForUpdate()}
-          className="update-button"
-        >
-          Update
-        </button>
-        <button
-          onClick={handleDelete}
-          disabled={!selectedId}
-          className="delete-button"
-        >
-          Delete
-        </button>
-      </div>
+            <div className="input-field">
+              <select
+                name="localAuthorityId"
+                value={formData.localAuthorityId}
+                onChange={handleChange}
+                className={errors.localAuthorityId ? "error" : ""}
+              >
+                <option value="">Select Local Authority</option>
+                {authorities.map((auth) => (
+                  <option key={auth.id} value={auth.id}>
+                    {auth.name}
+                  </option>
+                ))}
+              </select>
+              {errors.localAuthorityId && (
+                <div className="error-message">{errors.localAuthorityId}</div>
+              )}
+            </div>
+          </div>
+          &nbsp;
+          
+          <div className="button-row">
+            {isAdding ? (
+              <>
+                <button onClick={handleAdd} disabled={!validForAdd()} className="add-button">
+                  Add
+                </button>
+                <button onClick={handleCancel} className="cancel-button">
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <>
+                <button onClick={handleUpdate} disabled={!validForUpdate()} className="update-button">
+                  Update
+                </button>
+                <button onClick={handleDelete} disabled={!selectedId} className="delete-button">
+                  Delete
+                </button>
+                <button onClick={handleCancel} className="cancel-button">
+                  Clear Selection
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
