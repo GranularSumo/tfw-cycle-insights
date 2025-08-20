@@ -1,0 +1,61 @@
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 0;
+  gap: 30px;
+  flex: 0.7;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 8px 0;
+  gap: 12px;
+  position: relative;
+}
+
+.stat-item:nth-child(1)::after,
+.stat-item:nth-child(2)::after,
+.stat-item:nth-child(3)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  height: 1px;
+  background-color: #f0f0f0;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.occupied-stat .stat-value,
+.over-capacity-stat .stat-value {
+  color: #ef5350;
+}
+
+.available-stat .stat-value,
+.under-capacity-stat .stat-value {
+  color: #7ec850;
+}
+
+@media (max-width: 768px) {
+  .stats-list {
+    padding: 0;
+  }
+  
+  .stat-item {
+    padding: 6px 0;
+  }
+}

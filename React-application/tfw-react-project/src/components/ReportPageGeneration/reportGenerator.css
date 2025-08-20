@@ -1,55 +1,68 @@
 .report-generator {
   text-align: center;
-  margin-top: 1rem;
-  font-family: Arial, sans-serif;
-  margin-bottom: 2rem;
+  margin-top: 1.5rem;
+  font-family: inherit;
 }
 
 .error-list {
-  color: #d8000c;
-  background-color: #ffe6e6;
-  padding: 1rem;
-  border-left: 4px solid #d8000c;
-  margin: 1rem 0;
-  border-radius: 4px;
+  color: #ef5350;
+  background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+  padding: 1rem 1.5rem;
+  border-left: 4px solid #ef5350;
+  margin: 1rem auto;
+  border-radius: 6px;
   list-style-type: disc;
   list-style-position: inside;
   font-size: 0.95rem;
+  max-width: 500px;
+  text-align: left;
+  box-shadow: 0 2px 4px rgba(239, 83, 80, 0.1);
+}
+
+.error-list li {
+  margin: 0.5rem 0;
+  color: #c62828;
 }
 
 /* primary button for generating reports */
 .primary-btn {
   display: inline-block;
-  padding: 0.6em 1.2em;
-  font-size: 1.5rem;
-  font-weight: 500;
+  padding: 0.75rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
   line-height: 1;
   text-align: center;
   text-decoration: none;
   color: #ffffff;
-  background-color: #e60000;
-  border: none;
-  border-radius: 2em;
+  background: linear-gradient(135deg, #7ec850 0%, #6ab540 100%);
+  border: 2px solid transparent;
+  border-radius: 30px;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 8px rgba(126, 200, 80, 0.3);
 }
 
 /* Hover state of button */
 .primary-btn:hover:not(.is-disabled) {
-  background-color: transparent;
-  color: #e60000;
-  border: 2px solid #e60000;
+  background: linear-gradient(135deg, #6ab540 0%, #5aa030 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(126, 200, 80, 0.4);
+}
+
+.primary-btn:active:not(.is-disabled) {
+  transform: translateY(0);
+  box-shadow: 0 3px 6px rgba(126, 200, 80, 0.3);
 }
 
 /* Disabled state of button */
 .primary-btn.is-disabled,
 .primary-btn:disabled {
-  background-color: #cccccc;
-  color: #222222;
-  border: none;
+  background: linear-gradient(135deg, #d4d4d4 0%, #bdbdbd 100%);
+  color: #777777;
+  border: 2px solid transparent;
   cursor: not-allowed;
-  opacity: 0.8;
+  opacity: 0.7;
+  box-shadow: none;
 }

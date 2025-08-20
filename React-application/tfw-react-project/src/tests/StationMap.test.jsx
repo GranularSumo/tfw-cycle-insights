@@ -4,14 +4,23 @@ import StationMap from "../components/StationMap/StationMap.jsx";
 import { StationsContext } from "../contexts/StationsContext";
 import { vi } from "vitest";
 
+// Mock the useOverviewStream hook
+vi.mock("../hooks/useOverviewStream.jsx", () => ({
+  useOverviewStream: vi.fn()
+}));
+
+import { useOverviewStream } from "../hooks/useOverviewStream.jsx";
+
 const setOptionMock = vi.fn();
 const onMock = vi.fn();
 const disposeMock = vi.fn();
+const getOptionMock = vi.fn();
 vi.mock("echarts", () => ({
   init: vi.fn(() => ({
     setOption: setOptionMock,
     on: onMock,
     dispose: disposeMock,
+    getOption: getOptionMock,
   })),
   registerMap: vi.fn(),
 }));
@@ -35,6 +44,13 @@ describe("StationMap", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     global.fetch = vi.fn();
+    // Set default mock for useOverviewStream
+    useOverviewStream.mockReturnValue({
+      stationData: new Map(),
+      occupiedCount: 0,
+      error: null,
+      lastUpdate: Date.now()
+    });
   });
 
   afterEach(() => {
@@ -47,58 +63,92 @@ describe("StationMap", () => {
   });
 
   it("fetches usage rates and sets echarts options", async () => {
-    global.fetch.mockResolvedValueOnce({
-      json: vi.fn().mockResolvedValue({ usageRate: 0.8 }),
+    const stations = [{ id: 1, name: "Cardiff Central" }];
+    
+    const mockStationData = new Map([
+      [1, { usageRate: 0.8, currentCount: 16, capacity: 20 }]
+    ]);
+
+    useOverviewStream.mockReturnValue({
+      stationData: mockStationData,
+      occupiedCount: 16,
+      error: null,
+      lastUpdate: Date.now()
     });
 
-    const stations = [{ id: 1, name: "Cardiff Central" }];
     renderWithStations(stations);
 
-    await waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith(
-        "/api/stations/1/current-usage",
-      ),
-    );
     await waitFor(() => expect(setOptionMock).toHaveBeenCalled());
 
-    const optionArg = setOptionMock.mock.calls[0][0];
-    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ff9800");
+    const optionArg = setOptionMock.mock.calls[setOptionMock.mock.calls.length - 1][0];
+    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ffa726");
   });
 
   it("falls back to usageRate 0 when fetch fails", async () => {
-    global.fetch.mockRejectedValueOnce(new Error("Network error"));
-
     const stations = [{ id: 2, name: "Newport" }];
+    
+    // Mock empty station data (default 0 usage)
+    useOverviewStream.mockReturnValue({
+      stationData: new Map([[2, { usageRate: 0, currentCount: 0, capacity: 20 }]]),
+      occupiedCount: 0,
+      error: null,
+      lastUpdate: Date.now()
+    });
+
     renderWithStations(stations);
 
     await waitFor(() => expect(setOptionMock).toHaveBeenCalled());
-    const optionArg = setOptionMock.mock.calls[0][0];
+    const optionArg = setOptionMock.mock.calls[setOptionMock.mock.calls.length - 1][0];
     expect(optionArg.series[0].data[0].value[2]).toBe(0);
-    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ffeb3b");
+    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ffe561");
   });
 
   it("sets red colour when usageRate >= 1", async () => {
-    global.fetch.mockResolvedValueOnce({
-      json: vi.fn().mockResolvedValue({ usageRate: 1.3 }),
+    const stations = [{ id: 3, name: "Swansea" }];
+    
+    const mockStationData = new Map([
+      [3, { usageRate: 1.3, currentCount: 26, capacity: 20 }]
+    ]);
+
+    useOverviewStream.mockReturnValue({
+      stationData: mockStationData,
+      occupiedCount: 26,
+      error: null,
+      lastUpdate: Date.now()
     });
 
-    const stations = [{ id: 3, name: "Swansea" }];
     renderWithStations(stations);
 
     await waitFor(() => expect(setOptionMock).toHaveBeenCalled());
-    const optionArg = setOptionMock.mock.calls[0][0];
-    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#f44336");
+    const optionArg = setOptionMock.mock.calls[setOptionMock.mock.calls.length - 1][0];
+    expect(optionArg.series[0].data[0].itemStyle.color).toBe("#ef5350");
   });
 
   it("navigates on click with matching station id", async () => {
-    global.fetch.mockResolvedValueOnce({
-      json: vi.fn().mockResolvedValue({ usageRate: 0.5 }),
+    const stations = [{ id: 1, name: "Cardiff Central" }];
+    
+    const mockStationData = new Map([
+      [1, { usageRate: 0.5, currentCount: 10, capacity: 20 }]
+    ]);
+
+    useOverviewStream.mockReturnValue({
+      stationData: mockStationData,
+      occupiedCount: 10,
+      error: null,
+      lastUpdate: Date.now()
     });
 
-    const stations = [{ id: 1, name: "Cardiff Central" }];
     renderWithStations(stations);
 
     await waitFor(() => expect(onMock).toHaveBeenCalled());
+    
+    // Mock getOption to return the expected structure
+    getOptionMock.mockReturnValue({
+      series: [{
+        data: [{ name: "Cardiff Central", id: 1 }]
+      }]
+    });
+    
     const clickHandler = onMock.mock.calls.find(
       ([event]) => event === "click",
     )[1];
@@ -110,11 +160,19 @@ describe("StationMap", () => {
   });
 
   it("disposes chart on unmount", async () => {
-    global.fetch.mockResolvedValueOnce({
-      json: vi.fn().mockResolvedValue({ usageRate: 0.5 }),
+    const stations = [{ id: 1, name: "Cardiff Central" }];
+    
+    const mockStationData = new Map([
+      [1, { usageRate: 0.5, currentCount: 10, capacity: 20 }]
+    ]);
+
+    useOverviewStream.mockReturnValue({
+      stationData: mockStationData,
+      occupiedCount: 10,
+      error: null,
+      lastUpdate: Date.now()
     });
 
-    const stations = [{ id: 1, name: "Cardiff Central" }];
     const { unmount } = renderWithStations(stations);
 
     await waitFor(() => expect(setOptionMock).toHaveBeenCalled());

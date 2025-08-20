@@ -6,6 +6,6 @@ import java.time.OffsetDateTime;
 
 public record LiveCountEventDTO(
         @NotNull Integer stationId,
-        @NotNull Integer delta,
+        @NotNull Integer count,
         @NotNull OffsetDateTime timestamp) {
 }

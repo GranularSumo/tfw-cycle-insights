@@ -1,7 +1,11 @@
 .admin-page {
     width: 100%;
-    margin: 0 auto;
+    height: 100%;
     padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
 }
 
 .tab {
@@ -37,9 +41,10 @@
 .tab-content {
     border-radius: 10px;
     border: 1px solid #343434;
-    min-height: 600px;
+    flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
+    min-height: 0;
 }
 
 .tab-panel {

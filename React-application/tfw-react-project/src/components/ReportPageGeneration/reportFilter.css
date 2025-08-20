@@ -1,12 +1,85 @@
+.report-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2em;
+}
+
 .filter-row {
     display: grid;
-    - gap: 1rem;
-+ grid-template-columns: auto 1fr;
-+ column-gap: 0.5rem;
+    grid-template-columns: 150px 1fr;
+    column-gap: 1rem;
     align-items: center;
 }
 
 .filter-row strong label {
-    color: #444;
+    color: #2c3e50;
     white-space: nowrap;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Select Stations Button */
+.select-stations-btn {
+    background: linear-gradient(135deg, #126daf 0%, #0e5a90 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.6em 1.2em;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(18, 109, 175, 0.2);
+    width: fit-content;
+}
+
+.select-stations-btn:hover {
+    background: linear-gradient(135deg, #0e5a90 0%, #0c4775 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(18, 109, 175, 0.3);
+}
+
+.select-stations-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(18, 109, 175, 0.2);
+}
+
+/* Date Range and Metrics inputs */
+.filter-row input[type="date"],
+.filter-row input[type="datetime-local"],
+.filter-row select {
+    padding: 0.6em;
+    border: 1px solid #e8e4df;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: #fffffe;
+    color: #495057;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-row input[type="date"]:focus,
+.filter-row input[type="datetime-local"]:focus,
+.filter-row select:focus {
+    outline: none;
+    border-color: #126daf;
+    box-shadow: 0 0 0 3px rgba(18, 109, 175, 0.1);
+}
+
+/* Checkbox styling */
+.filter-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #7ec850;
+    cursor: pointer;
+    margin-right: 0.5em;
+}
+
+.filter-row label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: #495057;
+    font-size: 0.95rem;
 }
