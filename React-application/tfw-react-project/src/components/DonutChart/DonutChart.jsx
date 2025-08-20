@@ -14,6 +14,7 @@ export default function DonutChart({
       tooltip: {
         trigger: "item",
         formatter: tooltipFormatter,
+        appendToBody: true,
       },
       graphic: centerText ? {
         type: 'text',

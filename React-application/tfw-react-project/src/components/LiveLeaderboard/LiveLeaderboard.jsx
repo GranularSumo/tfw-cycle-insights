@@ -68,6 +68,7 @@ const LiveLeaderboard = () => {
       grid: { top: 60, bottom: 30, left: 150, right: 30 },
       tooltip: {
         trigger: "axis",
+        appendToBody: true,
         axisPointer: {
           type: "shadow",
         },

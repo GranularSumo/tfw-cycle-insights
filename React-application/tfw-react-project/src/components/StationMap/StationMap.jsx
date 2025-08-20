@@ -94,6 +94,7 @@ const StationMap = ({ hoveredUsageRange }) => {
     chart.setOption({
       tooltip: {
         trigger: "item",
+        appendToBody: true,
         formatter: (params) => {
           const stationName = params.name;
           const station = stationsWithUsage.find(s => s.name === stationName);
