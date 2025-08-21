@@ -120,7 +120,10 @@ describe("MaxBicycleCountChart", () => {
     expect(spy).toHaveBeenCalledTimes(2);
     const firstUrl = spy.mock.calls[0][0];
     const secondUrl = spy.mock.calls[1][0];
-    expect(firstUrl).toBe("/api/stations/1/max-counts");
-    expect(secondUrl).toBe("/api/stations/2/max-counts");
+    expect(firstUrl).toBe("/api/stations/1/max-counts?granularity=daily");
+    expect(secondUrl).toBe("/api/stations/2/max-counts?granularity=daily");
   });
 });
+
+
+
