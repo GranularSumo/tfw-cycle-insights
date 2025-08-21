@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
-import dream.team.tfwcycleinsights.repository.OverflowRepository;
 import dream.team.tfwcycleinsights.repository.StationRepository;
+import dream.team.tfwcycleinsights.repository.StationTotalRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,7 +37,7 @@ class BicycleCountServiceTests {
     @Mock
     BicycleCountRepository countRepo;
     @Mock
-    OverflowRepository overflowRepo;
+    StationTotalRepository stationTotalRepo;
     @Mock
     ObjectMapper objectMapper;
 
@@ -156,10 +156,11 @@ class BicycleCountServiceTests {
     class OverflowFrequency {
 
         @Test
-        void delegatesToOverflowRepository() {
+        void delegatesToStationTotalRepository() {
             var expected = Map.of("2025-07-01", 3);
-            when(overflowRepo.frequency(eq(7), any(LocalDate.class),
-                    any(LocalDate.class)))
+            when(stationRepo.getStationById(7)).thenReturn(station(7, 50));
+            when(stationTotalRepo.getOverflowCounts(eq(7), eq(50), 
+                    any(LocalDate.class), any(LocalDate.class)))
                     .thenReturn(expected);
 
             var result = service.overflowFrequency(
@@ -204,6 +205,7 @@ class BicycleCountServiceTests {
                     .containsEntry("overflowRecorded", false);
 
             verify(countRepo).insertCount(100, 5, ts.toString());
+            verify(stationTotalRepo).insertOrUpdateStationTotal(1, 5, ts.toString());
 
             // block for emitted JSON
             String json = flux.next().block(Duration.ofSeconds(1));
@@ -240,6 +242,7 @@ class BicycleCountServiceTests {
             assertThat(out.get("count")).isEqualTo(8);
             assertThat(out.get("delta")).isEqualTo(5);
             verify(countRepo).insertCount(200, 8, ts.toString());
+            verify(stationTotalRepo).insertOrUpdateStationTotal(2, 8, ts.toString());
 
             String json = flux.next().block(Duration.ofSeconds(1));
             @SuppressWarnings("unchecked")

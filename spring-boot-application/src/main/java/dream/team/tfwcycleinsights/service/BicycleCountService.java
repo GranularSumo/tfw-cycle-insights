@@ -6,14 +6,15 @@ import dream.team.tfwcycleinsights.dto.StationUsageDTO;
 import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
-import dream.team.tfwcycleinsights.repository.OverflowRepository;
 import dream.team.tfwcycleinsights.repository.StationRepository;
+import dream.team.tfwcycleinsights.repository.StationTotalRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -26,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class BicycleCountService {
     private final BicycleCountRepository bicycleCountRepository;
     private final StationRepository stationRepository;
-    private final OverflowRepository overflowRepository;
+    private final StationTotalRepository stationTotalRepository;
     private final ObjectMapper objectMapper;
     private final List<Integer> counts = new ArrayList<>();
     private final Map<Integer, Boolean> lastState = new ConcurrentHashMap<>();
@@ -48,28 +49,41 @@ public class BicycleCountService {
     public StationUsageDTO getLiveUsage(int stationId) {
 
         Station station = stationRepository.getStationById(stationId);
-        var snap = bicycleCountRepository.getSnapshotForStation(stationId);
-
+        
+        // Try to get from station totals first, fall back to camera aggregation
+        var stationTotalSnap = stationTotalRepository.getLatestTotalForStation(stationId);
+        
         int capacity = station.getCapacity();
-        int count = snap.total();
+        int count;
+        LocalDateTime lastUpdated;
+        
+        if (stationTotalSnap != null) {
+            count = stationTotalSnap.totalCount();
+            lastUpdated = stationTotalSnap.timestamp();
+        } else {
+            // Fallback to aggregating camera counts if no station totals exist yet
+            var cameraSnap = bicycleCountRepository.getSnapshotForStation(stationId);
+            count = cameraSnap.total();
+            lastUpdated = cameraSnap.lastUpdated();
+        }
+        
         boolean isOverNow = count > capacity;
-
-
-        // DTO back to controller
+        
         return new StationUsageDTO(
                 stationId,
                 capacity,
                 count,
                 capacity == 0 ? 0 : (double) count / capacity,
                 isOverNow,
-                snap.lastUpdated()
+                lastUpdated
         );
     }
 
     public Map<String, Integer> overflowFrequency(int stationId,
                                                   LocalDate start,
                                                   LocalDate end) {
-        return overflowRepository.frequency(stationId, start, end);
+        Station station = stationRepository.getStationById(stationId);
+        return stationTotalRepository.getOverflowCounts(stationId, station.getCapacity(), start, end);
     }
 
     public Map<String, Object> processBicycleCount(BicycleCount payload) {
@@ -79,12 +93,16 @@ public class BicycleCountService {
 
         Integer stationId =
                 stationRepository.getStationIdByCameraId(payload.getCameraId());
+
         // Check if this is an overflow situation
         Station station = stationRepository.getStationById(stationId);
         boolean isOverflow = payload.getCount() > station.getCapacity();
+
         // If it's an overflow, check if we should record it (15-minute rate limiting)
-        boolean shouldRecordOverflow =
-                isOverflow && !overflowRepository.hasRecentOverflow(stationId);
+        // Check current snapshot to see if station is already over capacity
+        var currentSnapshot = bicycleCountRepository.getSnapshotForStation(stationId);
+        boolean isCurrentlyOverflow = currentSnapshot.total() > station.getCapacity();
+        boolean shouldRecordOverflow = isOverflow && !isCurrentlyOverflow;
 
         int delta = (prevCount != null) ? payload.getCount() - prevCount :
                 payload.getCount();
@@ -94,6 +112,11 @@ public class BicycleCountService {
             if (!isOverflow || shouldRecordOverflow) {
                 bicycleCountRepository.insertCount(payload.getCameraId(),
                         payload.getCount(), String.valueOf(payload.getTimestamp()));
+                
+                // Calculate and insert station total
+                var snap = bicycleCountRepository.getSnapshotForStation(stationId);
+                stationTotalRepository.insertOrUpdateStationTotal(stationId, 
+                        snap.total(), String.valueOf(payload.getTimestamp()));
             }
 
             Map<String, Object> result = new HashMap<>();

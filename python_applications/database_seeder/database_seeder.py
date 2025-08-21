@@ -152,6 +152,15 @@ def bulk_insert_bcu(conn, rows):
     conn.commit()
 
 
+def bulk_insert_station_totals(conn, rows):
+    if not rows:
+        return
+    sql = "INSERT INTO station_total_update (station_id, timestamp, total_count) VALUES (%s, %s, %s)"
+    with conn.cursor() as cur:
+        cur.executemany(sql, rows)
+    conn.commit()
+
+
 def main():
     rng = np.random.default_rng(RANDOM_SEED)
 
@@ -180,6 +189,7 @@ def main():
     step = timedelta(minutes = FREQ_MINUTES)
     last_by_camera = {}
     buffer = []
+    station_totals_buffer = []
 
     # Iterate timestamps
     ts = start_dt_local
@@ -197,18 +207,31 @@ def main():
             noise_scale=NOISE
         )
         # For each camera, insert only on change
+        camera_changes_this_tick = False
         for st_id, cam_map in per_station.items():
             for cam_id, val in cam_map.items():
                 prev = last_by_camera.get(cam_id, None)
                 if prev is None or prev != val:
                     buffer.append((cam_id, ts_naive.strftime("%Y-%m-%d %H:%M:%S.%f"), int(val)))
                     last_by_camera[cam_id] = int(val)
+                    camera_changes_this_tick = True
+
+        # Calculate station totals if any camera changed
+        if camera_changes_this_tick:
+            for st_id, cam_map in per_station.items():
+                # Calculate total count for this station at this timestamp
+                station_total = sum(last_by_camera.get(cam_id, 0) for cam_id in cam_map.keys())
+                station_totals_buffer.append((st_id, ts_naive.strftime("%Y-%m-%d %H:%M:%S.%f"), station_total))
 
         # Flush in batches
         if len(buffer) >= BATCH_SIZE:
             bulk_insert_bcu(conn, buffer)
             total_inserts += len(buffer)
             buffer.clear()
+        
+        if len(station_totals_buffer) >= BATCH_SIZE:
+            bulk_insert_station_totals(conn, station_totals_buffer)
+            station_totals_buffer.clear()
         total_ticks += 1
         ts += step
 
@@ -217,6 +240,10 @@ def main():
         bulk_insert_bcu(conn, buffer)
         total_inserts += len(buffer)
         buffer.clear()
+    
+    if station_totals_buffer:
+        bulk_insert_station_totals(conn, station_totals_buffer)
+        station_totals_buffer.clear()
 
     print(f"Done. Iterations: {total_ticks}. Rows inserted: {total_inserts}.")
 

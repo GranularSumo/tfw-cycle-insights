@@ -91,6 +91,19 @@ CREATE TABLE bicycle_count_update
     INDEX idx_bcu_camera_timestamp (camera_id, timestamp)
 ) ENGINE = InnoDB;
 
+CREATE TABLE station_total_update
+(
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    station_id  INT UNSIGNED NOT NULL,
+    timestamp   DATETIME(3)  NOT NULL,
+    total_count INT UNSIGNED NOT NULL,
+    CONSTRAINT fk_stu_station FOREIGN KEY (station_id)
+        REFERENCES station (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    INDEX idx_stu_station_timestamp (station_id, timestamp DESC),
+    UNIQUE KEY uk_stu_station_timestamp (station_id, timestamp)
+) ENGINE = InnoDB;
+
 CREATE TABLE sensor
 (
     id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
