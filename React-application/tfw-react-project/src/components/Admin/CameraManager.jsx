@@ -132,6 +132,14 @@ function CameraManager() {
         continue;
       }
 
+      const duplicate = cameras.find(
+        cam => cam.name.toLowerCase() === trimmed.toLowerCase()
+      );
+      if (duplicate) {
+        alert("A camera with this name already exists at this station");
+        continue;
+      }
+
       nameInput = trimmed;
       break;
     }

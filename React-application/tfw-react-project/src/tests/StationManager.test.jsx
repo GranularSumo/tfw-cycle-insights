@@ -82,17 +82,19 @@ const renderStationManager = () => {
 describe("StationManager Component", () => {
   test("showElements", async () => {
     renderStationManager();
-
+  
     expect(screen.getByText("Station Manager")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Station Name")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Capacity")).toBeInTheDocument();
-    expect(
-      screen.getByDisplayValue("Select Local Authority"),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText("Add")).toBeInTheDocument();
-    expect(screen.getByText("Update")).toBeInTheDocument();
-    expect(screen.getByText("Delete")).toBeInTheDocument();
+    expect(screen.getByText("Add New Station")).toBeInTheDocument();
+    
+    // Form hidden without input
+    expect(screen.queryByPlaceholderText("Station Name")).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Capacity")).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Select Local Authority")).not.toBeInTheDocument();
+    
+    // Buttons hidden without input
+    expect(screen.queryByText("Add")).not.toBeInTheDocument();
+    expect(screen.queryByText("Update")).not.toBeInTheDocument();
+    expect(screen.queryByText("Delete")).not.toBeInTheDocument();
   });
 
   test("loadAuthorities", async () => {
@@ -101,6 +103,9 @@ describe("StationManager Component", () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith("/api/localAuthorities");
     });
+
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
 
     await waitFor(() => {
       expect(screen.getByText("Swansea")).toBeInTheDocument();
@@ -131,34 +136,35 @@ describe("StationManager Component", () => {
       );
       expect(screen.getByPlaceholderText("Capacity")).toHaveValue(50);
     });
+
+    // Visible on station selection
+    expect(screen.getByText("Update")).toBeInTheDocument();
+    expect(screen.getByText("Delete")).toBeInTheDocument();
+    expect(screen.getByText("Clear Selection")).toBeInTheDocument();
   });
 
-  test("clearOnAdd", async () => {
+  test("showFormWhenAdding", async () => {
     renderStationManager();
 
-    await waitFor(() => {
-      expect(screen.getByTestId("station-dropdown")).toBeInTheDocument();
-    });
-
-    const dropdown = screen.getByTestId("station-dropdown");
-    fireEvent.change(dropdown, { target: { value: "1" } });
-
-    await waitFor(() => {
-      expect(screen.getByPlaceholderText("Station Name")).toHaveValue(
-        "Cardiff",
-      );
-    });
-
-    fireEvent.change(dropdown, { target: { value: "null" } });
-
+    expect(screen.queryByPlaceholderText("Station Name")).not.toBeInTheDocument();
+  
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
+  
     await waitFor(() => {
       expect(screen.getByPlaceholderText("Station Name")).toHaveValue("");
       expect(screen.getByPlaceholderText("Capacity")).toHaveValue(null);
     });
+  
+    expect(screen.getByText("Add")).toBeInTheDocument();
+    expect(screen.getByText("Cancel")).toBeInTheDocument();
   });
 
   test("disableAdd", async () => {
     renderStationManager();
+
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText("Station Name")).toBeInTheDocument();
@@ -176,6 +182,9 @@ describe("StationManager Component", () => {
 
   test("enableAdd", async () => {
     renderStationManager();
+
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
 
     await waitFor(() => {
       expect(screen.getByText("Cardiff")).toBeInTheDocument();
@@ -198,6 +207,9 @@ describe("StationManager Component", () => {
 
   test("preventDuplicates", async () => {
     renderStationManager();
+
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
 
     await waitFor(() => {
       expect(screen.getByText("Cardiff")).toBeInTheDocument();
@@ -267,6 +279,9 @@ describe("StationManager Component", () => {
 
     renderStationManager();
 
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
+
     await waitFor(() => {
       expect(screen.getByText("Cardiff")).toBeInTheDocument();
     });
@@ -303,6 +318,25 @@ describe("StationManager Component", () => {
       );
       expect(global.alert).toHaveBeenCalledWith("Test successfully added");
     });
+  });
+
+  test("cancelAdd", async () => {
+    renderStationManager();
+  
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
+  
+    expect(screen.getByPlaceholderText("Station Name")).toBeInTheDocument();
+    expect(screen.getByText("Cancel")).toBeInTheDocument();
+  
+    fireEvent.click(screen.getByText("Cancel"));
+  
+    await waitFor(() => {
+      expect(screen.queryByPlaceholderText("Station Name")).not.toBeInTheDocument();
+      expect(screen.queryByText("Cancel")).not.toBeInTheDocument();
+    });
+    
+    expect(screen.getByText("Add New Station")).not.toBeDisabled();
   });
 
   test("handleUpdate", async () => {
@@ -424,12 +458,32 @@ describe("StationManager Component", () => {
   test("disableDeleteOnStart", () => {
     renderStationManager();
 
-    const deleteButton = screen.getByText("Delete");
-    expect(deleteButton).toBeDisabled();
+    const deleteButton = screen.queryByText("Delete");
+    expect(deleteButton).not.toBeInTheDocument();
+  });
+
+  test("clearSelection", async () => {
+    renderStationManager();
+  
+    const dropdown = screen.getByTestId("station-dropdown");
+    fireEvent.change(dropdown, { target: { value: "1" } });
+  
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText("Station Name")).toHaveValue("Cardiff");
+    });
+  
+    fireEvent.click(screen.getByText("Clear Selection"));
+  
+    await waitFor(() => {
+      expect(screen.queryByPlaceholderText("Station Name")).not.toBeInTheDocument();
+    });
   });
 
   test("validateCapacity", async () => {
     renderStationManager();
+
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
 
     await waitFor(() => {
       expect(screen.getByText("Cardiff")).toBeInTheDocument();
@@ -468,6 +522,9 @@ describe("StationManager Component", () => {
     });
 
     renderStationManager();
+
+    const addNewButton = screen.getByText("Add New Station");
+    fireEvent.click(addNewButton);
 
     await waitFor(() => {
       expect(screen.getByText("Cardiff")).toBeInTheDocument();
