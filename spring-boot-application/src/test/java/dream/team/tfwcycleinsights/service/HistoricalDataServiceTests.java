@@ -31,7 +31,7 @@ class HistoricalDataServiceTests {
     @Test
     void duplicatesAreDroppedFirstValueKept() {
 
-        when(repo.getAveragesByStation(2,
+        when(repo.getDailyAveragesByStation(2,
                 LocalDate.parse("2025-07-01"),
                 LocalDate.parse("2025-07-03")))
                 .thenReturn(List.of(

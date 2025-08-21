@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.controller;
 
+import dream.team.tfwcycleinsights.dto.TimeGranularity;
 import dream.team.tfwcycleinsights.service.BicycleCountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +23,20 @@ public class OverflowController {
     public Map<String, Integer> getFrequency(
             @PathVariable int id,
             @RequestParam LocalDate start,
-            @RequestParam LocalDate end) {
-        return bicycleCountService.overflowFrequency(id, start, end);
+            @RequestParam LocalDate end,
+            @RequestParam(required = false, defaultValue = "daily")
+            String granularity) {
+
+        TimeGranularity timeGranularity =
+                TimeGranularity.fromString(granularity);
+
+        if (timeGranularity == TimeGranularity.DAILY) {
+            // Use existing method for daily data (backward compatibility)
+            return bicycleCountService.overflowFrequency(id, start, end);
+        } else {
+            // Use granular method for hourly data
+            return bicycleCountService.overflowFrequency(id, start, end,
+                    timeGranularity);
+        }
     }
 }

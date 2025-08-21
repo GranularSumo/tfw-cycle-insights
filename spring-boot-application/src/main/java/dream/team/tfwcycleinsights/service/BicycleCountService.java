@@ -3,6 +3,7 @@ package dream.team.tfwcycleinsights.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.dto.StationUsageDTO;
+import dream.team.tfwcycleinsights.dto.TimeGranularity;
 import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
@@ -29,7 +30,6 @@ public class BicycleCountService {
     private final OverflowRepository overflowRepository;
     private final ObjectMapper objectMapper;
     private final List<Integer> counts = new ArrayList<>();
-    private final Map<Integer, Boolean> lastState = new ConcurrentHashMap<>();
     final Map<Integer, Sinks.Many<String>> stationSinks =
             new ConcurrentHashMap<>();
 
@@ -69,7 +69,16 @@ public class BicycleCountService {
     public Map<String, Integer> overflowFrequency(int stationId,
                                                   LocalDate start,
                                                   LocalDate end) {
-        return overflowRepository.frequency(stationId, start, end);
+        return overflowRepository.getDailyOverflowFrequency(stationId, start,
+                end);
+    }
+
+    public Map<String, Integer> overflowFrequency(int stationId,
+                                                  LocalDate start,
+                                                  LocalDate end,
+                                                  TimeGranularity granularity) {
+        return overflowRepository.getOverflowFrequencyWithGranularity(stationId,
+                start, end, granularity);
     }
 
     public Map<String, Object> processBicycleCount(BicycleCount payload) {
@@ -93,7 +102,8 @@ public class BicycleCountService {
             // Only insert the count if it's not an overflow, or if it's an overflow that should be recorded
             if (!isOverflow || shouldRecordOverflow) {
                 bicycleCountRepository.insertCount(payload.getCameraId(),
-                        payload.getCount(), String.valueOf(payload.getTimestamp()));
+                        payload.getCount(),
+                        String.valueOf(payload.getTimestamp()));
             }
 
             Map<String, Object> result = new HashMap<>();

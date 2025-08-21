@@ -15,4 +15,5 @@ export const ENDPOINTS = {
     OVERVIEW_STREAM: () => `${API_BASE_URL}/overview/stream`,
     STATION_CURRENT_USAGE: (id) => `${API_BASE_URL}/stations/${id}/current-usage`,
     OVERFLOW_FREQUENCY: id => `${API_BASE_URL}/stations/${id}/overflow-frequency`,
+    HISTORICAL_DATA: (id) => `${API_BASE_URL}/stations/${id}/historical-data`,
 };
