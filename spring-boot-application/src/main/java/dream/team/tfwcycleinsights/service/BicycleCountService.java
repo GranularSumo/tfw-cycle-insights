@@ -151,9 +151,10 @@ public class BicycleCountService {
             } catch (Exception e) {
                 bicycleCount.setTimestamp(new Timestamp(System.currentTimeMillis()));
             }
-        } else bicycleCount.setTimestamp(
-                new Timestamp(System.currentTimeMillis()));
-
+        } else {
+            bicycleCount.setTimestamp(
+                    new Timestamp(System.currentTimeMillis()));
+        }
         Map<String, Object> result = processBicycleCount(bicycleCount);
         return result;
     }
