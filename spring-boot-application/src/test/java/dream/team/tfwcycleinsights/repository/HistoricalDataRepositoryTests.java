@@ -57,7 +57,7 @@ class HistoricalDataRepositoryTests {
 
         // Act
         List<ChartData> result =
-                historicalDataRepository.getAveragesByStation(stationId, start,
+                historicalDataRepository.getDailyAveragesByStation(stationId, start,
                         end);
 
         // Assert
@@ -84,7 +84,7 @@ class HistoricalDataRepositoryTests {
 
         // Act
         List<ChartData> result =
-                historicalDataRepository.getAveragesByStation(stationId, start,
+                historicalDataRepository.getDailyAveragesByStation(stationId, start,
                         end);
 
         // Assert
@@ -115,7 +115,7 @@ class HistoricalDataRepositoryTests {
                 .thenReturn(List.of());
 
         // Act
-        historicalDataRepository.getAveragesByStation(stationId, start, end);
+        historicalDataRepository.getDailyAveragesByStation(stationId, start, end);
 
         // Assert
         verify(jdbcTemplate).query(eq(expectedSql), any(RowMapper.class),
@@ -136,7 +136,7 @@ class HistoricalDataRepositoryTests {
                 .thenReturn(List.of());
 
         // Act
-        historicalDataRepository.getAveragesByStation(stationId, start, end);
+        historicalDataRepository.getDailyAveragesByStation(stationId, start, end);
 
         // Assert
         verify(jdbcTemplate).query(anyString(), any(RowMapper.class),
@@ -158,7 +158,7 @@ class HistoricalDataRepositoryTests {
                 .thenReturn(List.of());
 
         // Act
-        historicalDataRepository.getAveragesByStation(stationId, start, end);
+        historicalDataRepository.getDailyAveragesByStation(stationId, start, end);
 
         // Assert - verify that LocalDate is properly converted to java.sql.Date
         verify(jdbcTemplate).query(anyString(), any(RowMapper.class),
@@ -180,7 +180,7 @@ class HistoricalDataRepositoryTests {
 
         // Act
         List<ChartData> result =
-                historicalDataRepository.getAveragesByStation(stationId,
+                historicalDataRepository.getDailyAveragesByStation(stationId,
                         singleDay,
                         singleDay);
 
