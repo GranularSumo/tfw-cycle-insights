@@ -118,7 +118,7 @@ function ManualUpload() {
         setDetectionResult({
           count: result.count,
           referenceValue: referenceValue ? parseInt(referenceValue, 10) : null,
-          timestamp: new Date().toLocaleString(),
+          timestamp: new Date().toISOString(),
           mode: 'detection',
           camera: selectedCamera?.name
         });

@@ -15,6 +15,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -135,26 +136,21 @@ public class BicycleCountService {
     }
 
     public Map<String, Object> processManualCount(ManualCountDTO request) {
-        // Convert manual request to BicycleCount
         BicycleCount bicycleCount = new BicycleCount();
         bicycleCount.setCameraId(request.getCameraId());
         bicycleCount.setCount(request.getCount());
 
         if (request.getTimestamp() != null) {
             try {
-                LocalDateTime dt = LocalDateTime.parse(
-                        request.getTimestamp().replace("Z", "")
-                );
-                bicycleCount.setTimestamp(
-                        Timestamp.from(dt.atZone(ZoneId.systemDefault()).toInstant())
-                );
+                Instant instant = Instant.parse(request.getTimestamp());
+                bicycleCount.setTimestamp(Timestamp.from(instant));
             } catch (Exception e) {
                 bicycleCount.setTimestamp(new Timestamp(System.currentTimeMillis()));
             }
         } else {
-            bicycleCount.setTimestamp(
-                    new Timestamp(System.currentTimeMillis()));
+            bicycleCount.setTimestamp(new Timestamp(System.currentTimeMillis()));
         }
+
         Map<String, Object> result = processBicycleCount(bicycleCount);
         return result;
     }
