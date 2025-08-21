@@ -8,6 +8,7 @@ import StatsList from "../StatsList/StatsList.jsx";
 import TabContainer from "../TabContainer/TabContainer.jsx";
 import HistoricalUsageChartView from "../HistoricalChartView/HistoricalUsageChartToggle.jsx";
 import HistoricalUsageChartToggle from "../HistoricalChartView/HistoricalUsageChartToggle.jsx";
+import Sensors from "../SensorDisplay/SensorDisplay.jsx";
 
 export default function StationLatestCountView() {
   const { id } = useParams();
@@ -96,6 +97,12 @@ export default function StationLatestCountView() {
       </div>
   )
 
+  const sensorStats = (
+      <div id="sensorStats">
+        <Sensors/>
+      </div>
+  )
+
   const tabs = [
     {
       label: "Live Data",
@@ -106,6 +113,11 @@ export default function StationLatestCountView() {
       label: "Historical Data",
       icon: "📅",
       content: historicalStats,
+    },
+    {
+      label: "Sensor Data",
+      icon: "🤖",
+      content: sensorStats,
     }
   ];
 

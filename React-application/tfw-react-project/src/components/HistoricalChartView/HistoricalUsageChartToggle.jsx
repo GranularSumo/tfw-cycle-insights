@@ -1,15 +1,20 @@
 import { useParams } from "react-router";
-import { useState } from "react";
+import React, {useContext, useState} from "react";
 import HistoricalUsageChartView from "./HistoricalUsageChartView.jsx";
 import "./HistoricalUsageChartToggle.css";
 import OverflowFrequencyChart from "../OverflowChart/OverflowFrequencyChart.jsx";
 import MaxBicycleCountChart from "../MaxBicycleCountChart/MaxBicycleCountChart.jsx";
 // uses the DateTimeRangeFilter component (developed by 23080036) instead of the original two DatePickers
 import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFilter.jsx";
+import {StationsContext} from "../../contexts/StationsContext.js";
 
 export default function HistoricalUsageChartToggle() {
   const { id } = useParams();
   const stationId = Number(id);
+  const {
+    stations,
+  } = useContext(StationsContext);
+  const station = stations.find((s) => s.id === stationId);
 
   const toYMD = (d) => d?.toLocaleDateString("sv-SE");
 
@@ -40,6 +45,7 @@ export default function HistoricalUsageChartToggle() {
 
   return (
       <div className="historical-chart-container">
+        <h2>{station.name}</h2>
           <div className="date-filter">
             <DateTimeRangeFilter
               value={rangeDraft}
