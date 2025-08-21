@@ -108,20 +108,17 @@ public class BicycleCountService {
                 payload.getCount();
 
         if (delta != 0) {
-            // Only insert the count if it's not an overflow, or if it's an overflow that should be recorded
-            if (!isOverflow || shouldRecordOverflow) {
-                bicycleCountRepository.insertCount(payload.getCameraId(),
-                        payload.getCount(), String.valueOf(payload.getTimestamp()));
-                
-                // Calculate and insert station total
-                var snap = bicycleCountRepository.getSnapshotForStation(stationId);
-                stationTotalRepository.insertOrUpdateStationTotal(stationId, 
-                        snap.total(), String.valueOf(payload.getTimestamp()));
-            }
+            // Always save the bicycle count data to maintain complete history
+            bicycleCountRepository.insertCount(payload.getCameraId(),
+                    payload.getCount(), String.valueOf(payload.getTimestamp()));
+            
+            // Calculate and insert station total
+            var snap = bicycleCountRepository.getSnapshotForStation(stationId);
+            stationTotalRepository.insertOrUpdateStationTotal(stationId, 
+                    snap.total(), String.valueOf(payload.getTimestamp()));
 
             Map<String, Object> result = new HashMap<>();
             result.put("stationId", stationId);
-            var snap = bicycleCountRepository.getSnapshotForStation(stationId);
             result.put("count", snap.total());
             result.put("delta", delta);
             result.put("timestamp", payload.getTimestamp());
