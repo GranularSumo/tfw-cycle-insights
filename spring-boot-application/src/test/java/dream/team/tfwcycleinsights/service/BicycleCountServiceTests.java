@@ -158,7 +158,7 @@ class BicycleCountServiceTests {
         @Test
         void delegatesToOverflowRepository() {
             var expected = Map.of("2025-07-01", 3);
-            when(overflowRepo.frequency(eq(7), any(LocalDate.class),
+            when(overflowRepo.getDailyOverflowFrequency(eq(7), any(LocalDate.class),
                     any(LocalDate.class)))
                     .thenReturn(expected);
 

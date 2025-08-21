@@ -9,6 +9,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import dream.team.tfwcycleinsights.service.HistoricalDataService;
+import dream.team.tfwcycleinsights.dto.TimeGranularity;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -35,7 +36,7 @@ public class HistoricalDataControllerTests {
         LocalDate to = LocalDate.of(2025, 7, 5);
 
         Mockito.when(historicalDataService.getDailyAveragesByStation(eq(id),
-                        eq(from), eq(to)))
+                        eq(from), eq(to), eq(TimeGranularity.DAILY)))
                 .thenReturn(Map.of("2025-07-01", 4,
                         "2025-07-02", 6));
 
@@ -51,7 +52,7 @@ public class HistoricalDataControllerTests {
     @Test
     void passesNullsWhenNoQueryParams() throws Exception {
         Mockito.when(
-                        historicalDataService.getDailyAveragesByStation(7, null, null))
+                        historicalDataService.getDailyAveragesByStation(7, null, null, TimeGranularity.DAILY))
                 .thenReturn(Map.of());
 
         mvc.perform(get("/api/stations/7/historical-data"))

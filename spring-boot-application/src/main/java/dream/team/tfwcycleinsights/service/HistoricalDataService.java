@@ -1,6 +1,7 @@
 package dream.team.tfwcycleinsights.service;
 
 import dream.team.tfwcycleinsights.dto.BicycleUpdateDTO;
+import dream.team.tfwcycleinsights.dto.TimeGranularity;
 import dream.team.tfwcycleinsights.object.ChartData;
 import dream.team.tfwcycleinsights.repository.HistoricalDataRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,47 +22,81 @@ public class HistoricalDataService {
     public Map<String, Integer> getDailyAveragesByStation(int stationId,
                                                           LocalDate start,
                                                           LocalDate end) {
-        List<ChartData> list = historicalDataRepository
-                .getAveragesByStation(stationId, start, end);
-        // The following turns the List<ChartData> into a LinkedHashMap
-        // In case the same date appearing twice, this keeps the first value
-        LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
-        for (ChartData chartData : list) {
-            map.putIfAbsent(chartData.getDate(), chartData.getOccupancy());
+        return getDailyAveragesByStation(stationId, start, end,
+                TimeGranularity.DAILY);
+    }
+
+    public Map<String, Integer> getDailyAveragesByStation(int stationId,
+                                                          LocalDate start,
+                                                          LocalDate end,
+                                                          TimeGranularity granularity) {
+        List<ChartData> list;
+        if (granularity == TimeGranularity.DAILY) {
+            list = historicalDataRepository.getDailyAveragesByStation(stationId,
+                    start, end);
+        } else {
+            list = historicalDataRepository.getAveragesByStationWithGranularity(
+                    stationId,
+                    start, end, granularity);
         }
-        return map;
+        return convertToMap(list);
     }
 
     public Map<String, Integer> getMaxCountsByStation(int stationId,
                                                       LocalDate start,
                                                       LocalDate end) {
-        // Gets all individual camera readings (also handles null dates)
-        List<BicycleUpdateDTO> updates =
-                historicalDataRepository.getAllUpdatesForStation(stationId,
-                        start, end);
+        return getMaxCountsByStation(stationId, start, end,
+                TimeGranularity.DAILY);
+    }
 
-        // Calculate cumulative station totals at each timestamp
-        Map<String, Integer> dailyMaxCounts = new LinkedHashMap<>();
-        // camera_id -> latest_count
+    public Map<String, Integer> getMaxCountsByStation(int stationId,
+                                                      LocalDate start,
+                                                      LocalDate end,
+                                                      TimeGranularity granularity) {
+        List<BicycleUpdateDTO> updates;
+        if (granularity == TimeGranularity.DAILY) {
+            updates =
+                    historicalDataRepository.getAllUpdatesForStation(stationId,
+                            start, end);
+        } else {
+            updates =
+                    historicalDataRepository.getAllUpdatesForStation(stationId,
+                            start, end);
+        }
+
+        return calculateMaxCounts(updates, granularity);
+    }
+
+    private Map<String, Integer> convertToMap(List<ChartData> chartDataList) {
+        LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
+        for (ChartData chartData : chartDataList) {
+            map.putIfAbsent(chartData.getDate(), chartData.getOccupancy());
+        }
+        return map;
+    }
+
+    private Map<String, Integer> calculateMaxCounts(
+            List<BicycleUpdateDTO> updates, TimeGranularity granularity) {
+        Map<String, Integer> maxCounts = new LinkedHashMap<>();
         Map<Integer, Integer> latestCameraCounts = new HashMap<>();
 
         for (BicycleUpdateDTO update : updates) {
-            // Updates the latest count for this camera
             latestCameraCounts.put(update.getCameraId(), update.getBikeCount());
 
-            // Calculates total station count at this timestamp
             int totalStationCount = latestCameraCounts.values().stream()
                     .mapToInt(Integer::intValue)
                     .sum();
 
-            // Gets the date string and updates the daily max
-            String dateStr =
+            String timeStr = granularity == TimeGranularity.DAILY ?
                     update.getTimestamp().toLocalDateTime().toLocalDate()
-                            .toString();
-            dailyMaxCounts.merge(dateStr, totalStationCount, Math::max);
+                            .toString() :
+                    granularity.formatDateTime(
+                            update.getTimestamp().toLocalDateTime());
+
+            maxCounts.merge(timeStr, totalStationCount, Math::max);
         }
 
-        return dailyMaxCounts;
+        return maxCounts;
     }
 }
 

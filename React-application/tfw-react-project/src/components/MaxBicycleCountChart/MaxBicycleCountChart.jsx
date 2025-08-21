@@ -7,6 +7,8 @@ export default function MaxBicycleCountChart({
   stationId,
   startDate,
   endDate,
+  granularity = "daily",
+  onDateClick,
 }) {
   const [rawData, setRawData] = useState({});
   const [loading, setLoading] = useState(true);
@@ -17,6 +19,7 @@ export default function MaxBicycleCountChart({
     const params = new URLSearchParams();
     if (startDate) params.append("start", startDate);
     if (endDate) params.append("end", endDate);
+    if (granularity) params.append("granularity", granularity);
     const url = params.toString()
       ? `${ENDPOINTS.MAX_COUNTS(stationId)}?${params}`
       : ENDPOINTS.MAX_COUNTS(stationId);
@@ -36,7 +39,7 @@ export default function MaxBicycleCountChart({
         setError(err.message);
         setLoading(false);
       });
-  }, [stationId, startDate, endDate]);
+  }, [stationId, startDate, endDate, granularity]);
 
   if (loading) return <div>Loading max counts chart...</div>;
   if (error) return <div>Error: {error}</div>;
@@ -49,20 +52,39 @@ export default function MaxBicycleCountChart({
     return <div>No data available for the selected date range.</div>;
   }
 
+  const getChartTitle = () => {
+    const granularityText = {
+      "hourly": "Hourly", 
+      "daily": "Daily"
+    }[granularity] || "Daily";
+    return `${granularityText} Maximum Bicycle Counts`;
+  };
+
+  const getXAxisName = () => {
+    return granularity === "daily" ? "Date" : "Time";
+  };
+
+  const handleChartClick = (params) => {
+    if (granularity === "daily" && onDateClick && params.name) {
+      onDateClick(params.name, "max");
+    }
+  };
+
   const option = {
-    title: { text: "Maximum Bicycle Counts per Day", left: "center" },
+    title: { text: getChartTitle(), left: "center" },
     tooltip: {
       trigger: "axis",
       formatter: function (params) {
-        const date = params[0].name;
+        const timeLabel = params[0].name;
         const maxCount = params[0].value;
-        return `${date}<br/>Max Count: ${maxCount}`;
+        const clickHint = granularity === "daily" ? "<br/><em>Click to view hourly data</em>" : "";
+        return `${timeLabel}<br/>Max Count: ${maxCount}${clickHint}`;
       },
     },
     xAxis: {
       type: "category",
       data: labels,
-      name: "Date",
+      name: getXAxisName(),
       axisLabel: { rotate: 45 },
     },
     yAxis: { type: "value", name: "Maximum Count" },
@@ -74,7 +96,8 @@ export default function MaxBicycleCountChart({
         lineStyle: { color: "#e74c3c" },
         itemStyle: { color: "#e74c3c" },
         symbol: "circle",
-        symbolSize: 6,
+        symbolSize: granularity === "daily" ? 8 : 6,
+        cursor: granularity === "daily" ? "pointer" : "default",
       },
     ],
     // grid: {
@@ -87,7 +110,13 @@ export default function MaxBicycleCountChart({
 
   return (
     <div className="max-bicycle-count-chart">
-      <ReactECharts option={option} style={{ width: "100%", height: "100%" }} />
+      <ReactECharts 
+        option={option} 
+        style={{ width: "100%", height: "100%" }} 
+        onEvents={{
+          click: handleChartClick
+        }}
+      />
     </div>
   );
 }
