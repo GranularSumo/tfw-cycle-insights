@@ -79,7 +79,6 @@ def create_sensors_for_stations(connection, stations):
     station_sensor_map = {}
     
     for station in stations:
-        sensor_ids = []
         for i in range(SENSORS_PER_STATION):
             sensor_name = f"Sensor-{station.id}-{i+1}"
             sensor_rows.append((station.id, sensor_name))
@@ -94,8 +93,8 @@ def create_sensors_for_stations(connection, stations):
             cur.executemany(sql, sensor_rows)
             
             cur.execute("""
-                SELECT s.id, s.station_id, s.name 
-                FROM sensor s 
+                SELECT s.id, s.station_id, s.name
+                FROM sensor s
                 ORDER BY s.station_id, s.id
             """)
             
@@ -353,7 +352,7 @@ def main():
         
         # For each camera, insert only on change
         camera_changes_this_tick = False
-        for st_id, cam_map in per_station.items():
+        for _st_id, cam_map in per_station.items():
             for cam_id, val in cam_map.items():
                 prev = last_by_camera.get(cam_id, None)
                 if prev is None or prev != val:
@@ -368,13 +367,12 @@ def main():
             if prev is None or prev != is_on:
                 sensor_events_buffer.append((sensor_id, ts_naive.strftime("%Y-%m-%d %H:%M:%S.%f"), int(is_on)))
                 last_by_sensor[sensor_id] = int(is_on)
-                sensor_changes_this_tick = True
 
         # Calculate station totals if any camera changed
         if camera_changes_this_tick:
             for st_id, cam_map in per_station.items():
                 # Calculate total count for this station at this timestamp
-                station_total = sum(last_by_camera.get(cam_id, 0) for cam_id in cam_map.keys())
+                station_total = sum(last_by_camera.get(cam_id, 0) for cam_id in cam_map)
                 station_totals_buffer.append((st_id, ts_naive.strftime("%Y-%m-%d %H:%M:%S.%f"), station_total))
 
         if len(buffer) >= BATCH_SIZE:
