@@ -18,6 +18,7 @@ BATCH_SIZE = 1000
 TIMEZONE = "Europe/London"
 NOISE = 0.15
 RANDOM_SEED = 42
+SENSORS_PER_STATION = 10
 
 CAP_REF  = 39.0
 CAM_REF  = 2.0
@@ -71,6 +72,45 @@ def fetch_stations_and_cameras(connection):
             station_camera_map.setdefault(row["station_id"], []).append(row["camera_id"])
 
         return stations, station_camera_map
+
+
+def create_sensors_for_stations(connection, stations):
+    sensor_rows = []
+    station_sensor_map = {}
+    
+    for station in stations:
+        sensor_ids = []
+        for i in range(SENSORS_PER_STATION):
+            sensor_name = f"Sensor-{station.id}-{i+1}"
+            sensor_rows.append((station.id, sensor_name))
+        
+    with connection.cursor() as cur:
+        if sensor_rows:
+            cur.execute("DELETE FROM sensor_update_event")
+            cur.execute("DELETE FROM station_sensors") 
+            cur.execute("DELETE FROM sensor")
+            
+            sql = "INSERT INTO sensor (station_id, name) VALUES (%s, %s)"
+            cur.executemany(sql, sensor_rows)
+            
+            cur.execute("""
+                SELECT s.id, s.station_id, s.name 
+                FROM sensor s 
+                ORDER BY s.station_id, s.id
+            """)
+            
+            for row in cur.fetchall():
+                station_id = row["station_id"]
+                sensor_id = row["id"]
+                station_sensor_map.setdefault(station_id, []).append(sensor_id)
+                
+                cur.execute(
+                    "INSERT INTO station_sensors (station_id, sensor_id) VALUES (%s, %s)",
+                    (station_id, sensor_id)
+                )
+    
+    connection.commit()
+    return station_sensor_map
 
 
 def bell_curve(x, midpoint, sigma):
@@ -154,6 +194,41 @@ def split_across_cameras(total, camera_ids, rng):
             alloc[i] += 1
     return alloc.tolist()
 
+def generate_sensor_events_for_timestamp(ts_local, 
+                                        stations,
+                                        station_to_sensors,
+                                        station_to_cameras,
+                                        rng):
+    
+    is_weekend = ts_local.weekday() >= 5
+    hour = ts_local.hour
+    month = ts_local.month
+    d = ts_local.date()
+    
+    sensor_events = {}
+    season = monthly_seasonality(month)
+    
+    for st in stations:
+        sensors = station_to_sensors.get(st.id, [])
+        cams = station_to_cameras.get(st.id, [])
+        if not sensors:
+            continue
+            
+        base_rate = hourly_profile(hour, is_weekend)
+        di = day_intensity(d, st, len(cams), rng)
+        
+        rate = base_rate * season * di
+        station_max_util = get_max_utilisation_for_stations(st.capacity)
+        rate = min(rate, 1.0) * station_max_util
+        
+        for sensor_id in sensors:
+            prob_on = min(0.95, rate + rng.normal(0, 0.1))
+            is_on = 1 if rng.random() < prob_on else 0
+            sensor_events[sensor_id] = is_on
+            
+    return sensor_events
+
+
 def generate_counts_for_timestamp(ts_local,
                                   stations,
                                   station_to_cameras,
@@ -222,6 +297,15 @@ def bulk_insert_station_totals(conn, rows):
     conn.commit()
 
 
+def bulk_insert_sensor_events(conn, rows):
+    if not rows:
+        return
+    sql = "INSERT INTO sensor_update_event (sensor_id, timestamp, is_on) VALUES (%s, %s, %s)"
+    with conn.cursor() as cur:
+        cur.executemany(sql, rows)
+    conn.commit()
+
+
 def main():
     rng = np.random.default_rng(RANDOM_SEED)
 
@@ -239,6 +323,7 @@ def main():
     conn = connect_mariadb(DB_HOST, PORT, USER, PASSWORD, DATABASE)
 
     stations, mapping = fetch_stations_and_cameras(conn)
+    sensor_mapping = create_sensors_for_stations(conn, stations)
 
     if not stations:
         print("No stations found (check DB or --stations filter).")
@@ -246,8 +331,10 @@ def main():
 
     step = timedelta(minutes = FREQ_MINUTES)
     last_by_camera = {}
+    last_by_sensor = {}
     buffer = []
     station_totals_buffer = []
+    sensor_events_buffer = []
 
     ts = start_dt_local
     total_inserts = 0
@@ -260,6 +347,10 @@ def main():
             ts, stations, mapping, rng,
             noise_scale=NOISE
         )
+        sensor_events = generate_sensor_events_for_timestamp(
+            ts, stations, sensor_mapping, mapping, rng
+        )
+        
         # For each camera, insert only on change
         camera_changes_this_tick = False
         for st_id, cam_map in per_station.items():
@@ -269,6 +360,15 @@ def main():
                     buffer.append((cam_id, ts_naive.strftime("%Y-%m-%d %H:%M:%S.%f"), int(val)))
                     last_by_camera[cam_id] = int(val)
                     camera_changes_this_tick = True
+
+        # For each sensor, insert only on change
+        sensor_changes_this_tick = False
+        for sensor_id, is_on in sensor_events.items():
+            prev = last_by_sensor.get(sensor_id, None)
+            if prev is None or prev != is_on:
+                sensor_events_buffer.append((sensor_id, ts_naive.strftime("%Y-%m-%d %H:%M:%S.%f"), int(is_on)))
+                last_by_sensor[sensor_id] = int(is_on)
+                sensor_changes_this_tick = True
 
         # Calculate station totals if any camera changed
         if camera_changes_this_tick:
@@ -285,6 +385,11 @@ def main():
         if len(station_totals_buffer) >= BATCH_SIZE:
             bulk_insert_station_totals(conn, station_totals_buffer)
             station_totals_buffer.clear()
+            
+        if len(sensor_events_buffer) >= BATCH_SIZE:
+            bulk_insert_sensor_events(conn, sensor_events_buffer)
+            sensor_events_buffer.clear()
+            
         total_ticks += 1
         ts += step
 
@@ -296,6 +401,10 @@ def main():
     if station_totals_buffer:
         bulk_insert_station_totals(conn, station_totals_buffer)
         station_totals_buffer.clear()
+        
+    if sensor_events_buffer:
+        bulk_insert_sensor_events(conn, sensor_events_buffer)
+        sensor_events_buffer.clear()
 
     print(f"Done. Iterations: {total_ticks}. Rows inserted: {total_inserts}.")
 
