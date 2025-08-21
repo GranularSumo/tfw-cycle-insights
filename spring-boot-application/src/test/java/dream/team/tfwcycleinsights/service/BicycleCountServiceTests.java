@@ -159,7 +159,7 @@ class BicycleCountServiceTests {
         void delegatesToStationTotalRepository() {
             var expected = Map.of("2025-07-01", 3);
             when(stationRepo.getStationById(7)).thenReturn(station(7, 50));
-            when(stationTotalRepo.getOverflowCounts(eq(7), eq(50), 
+            when(stationTotalRepo.getOverflowCounts(eq(7), eq(50),
                     any(LocalDate.class), any(LocalDate.class)))
                     .thenReturn(expected);
 

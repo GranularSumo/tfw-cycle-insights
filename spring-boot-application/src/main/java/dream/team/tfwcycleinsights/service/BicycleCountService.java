@@ -52,14 +52,14 @@ public class BicycleCountService {
     public StationUsageDTO getLiveUsage(int stationId) {
 
         Station station = stationRepository.getStationById(stationId);
-        
+
         // Try to get from station totals first, fall back to camera aggregation
         var stationTotalSnap = stationTotalRepository.getLatestTotalForStation(stationId);
-        
+
         int capacity = station.getCapacity();
         int count;
         LocalDateTime lastUpdated;
-        
+
         if (stationTotalSnap != null) {
             count = stationTotalSnap.totalCount();
             lastUpdated = stationTotalSnap.timestamp();
@@ -69,9 +69,9 @@ public class BicycleCountService {
             count = cameraSnap.total();
             lastUpdated = cameraSnap.lastUpdated();
         }
-        
+
         boolean isOverNow = count > capacity;
-        
+
         return new StationUsageDTO(
                 stationId,
                 capacity,
@@ -94,7 +94,7 @@ public class BicycleCountService {
                                                   LocalDate end,
                                                   TimeGranularity granularity) {
         Station station = stationRepository.getStationById(stationId);
-        return stationTotalRepository.getOverflowCountsWithGranularity(stationId, 
+        return stationTotalRepository.getOverflowCountsWithGranularity(stationId,
                 station.getCapacity(), start, end, granularity);
     }
 
@@ -123,10 +123,10 @@ public class BicycleCountService {
             // Always save the bicycle count data to maintain complete history
             bicycleCountRepository.insertCount(payload.getCameraId(),
                     payload.getCount(), String.valueOf(payload.getTimestamp()));
-            
+
             // Calculate and insert station total
             var snap = bicycleCountRepository.getSnapshotForStation(stationId);
-            stationTotalRepository.insertOrUpdateStationTotal(stationId, 
+            stationTotalRepository.insertOrUpdateStationTotal(stationId,
                     snap.total(), String.valueOf(payload.getTimestamp()));
 
             Map<String, Object> result = new HashMap<>();
