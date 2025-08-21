@@ -68,6 +68,36 @@ export default function OverflowFrequencyChart({ stationId, start, end, granular
         ? "{b}<br/>{a}: {c}<br/><em>Click to view hourly data</em>"
         : undefined
     },
+    grid: {
+      left: "3%",
+      right: "4%",
+      bottom: dates.length > 7 ? "80px" : "60px", // More space when there are many data points
+      containLabel: true,
+    },
+    dataZoom: dates.length > 7 ? [
+      {
+        type: 'slider',
+        start: 0,
+        end: 100,
+        xAxisIndex: 0,
+        filterMode: 'filter',
+        height: 20,
+        bottom: 10,
+        backgroundColor: '#f8f9fa',
+        selectedDataBackground: {
+          lineStyle: { color: '#e51313' },
+          areaStyle: { color: '#e51313', opacity: 0.2 }
+        }
+      },
+      {
+        type: 'inside',
+        xAxisIndex: 0,
+        filterMode: 'filter',
+        zoomOnMouseWheel: true,
+        moveOnMouseMove: true,
+        moveOnMouseWheel: false
+      }
+    ] : undefined,
     xAxis: {
       type: "category",
       data: dates,
@@ -89,11 +119,20 @@ export default function OverflowFrequencyChart({ stationId, start, end, granular
         data: counts,
         lineStyle: { color: "#e51313", width: 3 },
         itemStyle: { color: "#e51313" },
-        barMaxWidth: 60, // Limits maximum bar width for better appearance
+        barMaxWidth: dates.length > 20 ? 40 : 60, // Narrower bars for many data points
         cursor: granularity === "daily" ? "pointer" : "default",
+        emphasis: {
+          focus: 'series',
+          itemStyle: {
+            shadowBlur: 10,
+            shadowColor: 'rgba(229, 19, 19, 0.5)',
+            borderColor: '#e51313',
+            borderWidth: 2,
+            color: '#ff4757' // Slightly brighter red on hover
+          }
+        },
       },
     ],
-    // grid: { top: 60, bottom: 80, left: 60, right: 20 },
   };
 
   return (

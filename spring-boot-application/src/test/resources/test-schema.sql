@@ -67,3 +67,11 @@ CREATE TABLE bicycle_count_update
     bike_count INT
 );
 
+CREATE TABLE station_total_update
+(
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    station_id  BIGINT NOT NULL,
+    timestamp   TIMESTAMP NOT NULL,
+    total_count INTEGER NOT NULL
+);
+

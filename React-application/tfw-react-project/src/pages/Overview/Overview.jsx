@@ -14,13 +14,6 @@ const MapLegend = memo(({ setHoveredUsageRange }) => {
   const { stations } = useContext(StationsContext);
   const { stationData } = useOverviewStream();
   
-  // Create a stable string representation of the usage rates for memoization
-  const usageRatesKey = useMemo(() => {
-    if (!stationData.size) return '';
-    const rates = Array.from(stationData.values()).map(d => Math.round((d.usageRate || 0) * 100));
-    return rates.sort((a, b) => a - b).join(',');
-  }, [stationData]);
-
   const counts = useMemo(() => {
     if (!stations.length || !stationData.size) return { low: 0, high: 0, over: 0 };
     
@@ -34,7 +27,7 @@ const MapLegend = memo(({ setHoveredUsageRange }) => {
     });
     
     return { low, high, over };
-  }, [stations.length, usageRatesKey]);
+  }, [stations.length, stationData]);
   
   const totalStations = stations.length;
   

@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter;
 
 @Getter
 public enum TimeGranularity {
-    HOURLY("hourly", "DATE_FORMAT(bcu.timestamp, '%Y-%m-%d %H:00')"),
+    HOURLY("hourly", "CONCAT(CAST(bcu.timestamp AS DATE), ' ', HOUR(bcu.timestamp), ':00')"),
     DAILY("daily", "CAST(bcu.timestamp AS DATE)");
 
     private final String value;

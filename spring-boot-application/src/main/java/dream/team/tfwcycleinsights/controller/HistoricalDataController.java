@@ -30,9 +30,13 @@ public class HistoricalDataController {
             @RequestParam(required = false, defaultValue = "daily")
             String granularity) {
 
+        // Provide default date range if not specified
+        LocalDate effectiveStart = start != null ? start : LocalDate.of(2000, 1, 1);
+        LocalDate effectiveEnd = end != null ? end : LocalDate.now();
+
         TimeGranularity timeGranularity =
                 TimeGranularity.fromString(granularity);
-        return historicalDataService.getDailyAveragesByStation(id, start, end,
+        return historicalDataService.getDailyAveragesByStation(id, effectiveStart, effectiveEnd,
                 timeGranularity);
     }
 
@@ -46,9 +50,13 @@ public class HistoricalDataController {
             @RequestParam(required = false, defaultValue = "daily")
             String granularity) {
 
+        // Provide default date range if not specified
+        LocalDate effectiveStart = start != null ? start : LocalDate.of(2000, 1, 1);
+        LocalDate effectiveEnd = end != null ? end : LocalDate.now();
+
         TimeGranularity timeGranularity =
                 TimeGranularity.fromString(granularity);
-        return historicalDataService.getMaxCountsByStation(id, start, end,
+        return historicalDataService.getMaxCountsByStation(id, effectiveStart, effectiveEnd,
                 timeGranularity);
     }
 
