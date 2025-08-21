@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import ReactECharts from "echarts-for-react";
+import { ENDPOINTS } from "../../api";
 import "./HistoricalUsageChartView.css";
 
 export default function HistoricalUsageChartView({
   stationId,
   startDate,
   endDate,
+  granularity = "daily",
+  onDateClick,
 }) {
   const [rawData, setRawData] = useState({});
   const [loading, setLoading] = useState(true);
@@ -16,9 +19,10 @@ export default function HistoricalUsageChartView({
     const params = new URLSearchParams();
     if (startDate) params.append("start", startDate);
     if (endDate) params.append("end", endDate);
+    if (granularity) params.append("granularity", granularity);
     const url = params.toString()
-      ? `/api/stations/${stationId}/historical-data?${params}`
-      : `/api/stations/${stationId}/historical-data`;
+      ? `${ENDPOINTS.HISTORICAL_DATA(stationId)}?${params}`
+      : ENDPOINTS.HISTORICAL_DATA(stationId);
     setLoading(true);
     setError(null);
     // fetch(`/api/stations/${stationId}/historical-data`)
@@ -35,7 +39,7 @@ export default function HistoricalUsageChartView({
         setError(err.message);
         setLoading(false);
       });
-  }, [stationId, startDate, endDate]);
+  }, [stationId, startDate, endDate, granularity]);
 
   if (loading) return <div>Loading chart...</div>;
   if (error) return <div>Error: {error}</div>;
@@ -48,22 +52,57 @@ export default function HistoricalUsageChartView({
     return <div>No data available for the selected date range.</div>;
   }
 
+  const getChartTitle = () => {
+    const granularityText = {
+      "hourly": "Hourly", 
+      "daily": "Daily"
+    }[granularity] || "Daily";
+    return `${granularityText} Average Bicycle Counts`;
+  };
+
+  const getXAxisName = () => {
+    return granularity === "daily" ? "Date" : "Time";
+  };
+
+  const handleChartClick = (params) => {
+    if (granularity === "daily" && onDateClick && params.name) {
+      onDateClick(params.name, "avg");
+    }
+  };
+
   const option = {
-    title: { text: "Average Bicycle Counts", left: "center" },
-    tooltip: { trigger: "axis" },
+    title: { text: getChartTitle(), left: "center" },
+    tooltip: { 
+      trigger: "axis",
+      formatter: granularity === "daily" 
+        ? "{b}<br/>{a}: {c}<br/><em>Click to view hourly data</em>"
+        : undefined
+    },
     xAxis: {
       type: "category",
       data: labels,
-      name: "Date",
-      axisLabel: { rotate: 0 },
+      name: getXAxisName(),
+      axisLabel: { rotate: granularity === "daily" ? 0 : 45 },
     },
     yAxis: { type: "value", name: "Average Count" },
-    series: [{ name: "Avg Count", type: "bar", data: seriesData, barMaxWidth: 60,}],
+    series: [{ 
+      name: "Avg Count", 
+      type: "bar", 
+      data: seriesData, 
+      barMaxWidth: 60,
+      cursor: granularity === "daily" ? "pointer" : "default",
+    }],
   };
 
   return (
     <div className="historical-view-chart">
-      <ReactECharts option={option} style={{ width: "100%", height: "100%" }} />
+      <ReactECharts 
+        option={option} 
+        style={{ width: "100%", height: "100%" }} 
+        onEvents={{
+          click: handleChartClick
+        }}
+      />
     </div>
   );
 }
