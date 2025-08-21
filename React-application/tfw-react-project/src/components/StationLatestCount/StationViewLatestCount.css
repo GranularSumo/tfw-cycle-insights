@@ -1,24 +1,19 @@
+.donut-and-stats {
+  display: flex;
+  align-items: center;
+}
+
+.donut-area {
+  flex: 0 0 300px; /* fixed donut size */
+}
+
 .live-info {
   display: flex;
-  gap: 2rem;
-  padding: 1rem;
-  background: #fafafa;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  margin-bottom: 1.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.95rem;
 }
 
-.gauge-box {
-  position: relative; /* so the alert can be absolute */
-  display: inline-block;
-}
-
-.gauge-box .over {
-  position: absolute;
-  left: calc(100% + 0.8rem); /* just to the right of gauge  */
-  top: 50%;
-  transform: translateY(-50%);
-  font-weight: 700;
-  color: #e51313;
-  white-space: nowrap;
+.live-info p {
+  margin: 0;
 }
