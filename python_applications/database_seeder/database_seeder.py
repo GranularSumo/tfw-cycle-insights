@@ -16,7 +16,6 @@ END_DATE = date.today().isoformat()
 FREQ_MINUTES = 30
 BATCH_SIZE = 1000
 TIMEZONE = "Europe/London"
-MAX_UTILISATION = 1.2
 NOISE = 0.15
 RANDOM_SEED = 42
 
@@ -24,6 +23,22 @@ CAP_REF  = 39.0
 CAM_REF  = 2.0
 MIN_S    = 0.2
 MAX_S    = 1.0
+
+def get_max_utilisation_for_stations(capacity):
+    small_def = 20
+    large_def = 40
+
+    min_utilisation = 1.0
+    max_utilisation = 2.0
+
+    if capacity <= small_def:
+        return min_utilisation
+    elif capacity >= large_def:
+        return max_utilisation
+    else:
+        ratio = (capacity - small_def) / (large_def - small_def)
+        return min_utilisation + ratio * (max_utilisation - min_utilisation)
+
 
 _day_intensity_cache = {}
 
@@ -143,7 +158,6 @@ def generate_counts_for_timestamp(ts_local,
                                   stations,
                                   station_to_cameras,
                                   rng,
-                                  max_utilization_scale,
                                   noise_scale):
 
     # returns count data for a timestamp
@@ -166,7 +180,8 @@ def generate_counts_for_timestamp(ts_local,
         di = day_intensity(d, st, len(cams), rng)
 
         rate = base_rate * season * di
-        rate = min(rate, 1.0) * max_utilization_scale
+        station_max_util = get_max_utilisation_for_stations(st.capacity)
+        rate = min(rate, 1.0) * station_max_util
 
         cap = max(1, st.capacity)
         cams_count = max(1, len(cams))
@@ -243,7 +258,6 @@ def main():
         ts_naive = ts.replace(tzinfo=None)
         per_station = generate_counts_for_timestamp(
             ts, stations, mapping, rng,
-            max_utilization_scale=MAX_UTILISATION,
             noise_scale=NOISE
         )
         # For each camera, insert only on change
