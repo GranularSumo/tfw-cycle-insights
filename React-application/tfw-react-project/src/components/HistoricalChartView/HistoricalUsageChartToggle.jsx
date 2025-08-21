@@ -10,12 +10,22 @@ import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFil
 export default function HistoricalUsageChartToggle() {
   const { id } = useParams();
   const stationId = Number(id);
-  const [showHistorical, setShowHistorical] = useState(false);
-  const [mode, setMode] = useState("avg");
-  const [rangeDraft, setRangeDraft] = useState({ start: null, end: null });
-  const [appliedDates, setAppliedDates] = useState({ start: "", end: "" });
-  // format to YYYY-MM-DD (like the previous toLocaleDateString('sv-SE'))
+
   const toYMD = (d) => d?.toLocaleDateString("sv-SE");
+
+  const today = new Date();
+  const lastWeek = new Date();
+  lastWeek.setDate(today.getDate() - 7);
+
+  const [mode, setMode] = useState("avg");
+  const [rangeDraft, setRangeDraft] = useState({
+      start: lastWeek,
+      end: today,
+  });
+  const [appliedDates, setAppliedDates] = useState({
+      start: toYMD(lastWeek),
+      end: toYMD(today),
+  });
 
   const canApply =
     rangeDraft.start && rangeDraft.end && rangeDraft.start <= rangeDraft.end;
@@ -29,19 +39,7 @@ export default function HistoricalUsageChartToggle() {
   };
 
   return (
-    <div id="station-toggle-button">
-      <button
-        className="toggle-btn"
-        onClick={() => {
-          setShowHistorical((sh) => !sh);
-          if (showHistorical) setAppliedDates({ start: "", end: "" });
-        }}
-      >
-        {showHistorical ? "Hide" : "Show"} Historical View
-      </button>
-
-      {showHistorical && (
-        <div className="historical-chart-container">
+      <div className="historical-chart-container">
           <div className="date-filter">
             <DateTimeRangeFilter
               value={rangeDraft}
@@ -59,7 +57,7 @@ export default function HistoricalUsageChartToggle() {
                   checked={mode === "avg"}
                   onChange={() => setMode("avg")}
                 />
-                Avg&nbsp;count
+                Average&nbsp;count
               </label>
               <label>
                 <input
@@ -67,7 +65,7 @@ export default function HistoricalUsageChartToggle() {
                   checked={mode === "max"}
                   onChange={() => setMode("max")}
                 />
-                Max&nbsp;count
+                Maximum&nbsp;count
               </label>
               <label>
                 <input
@@ -75,7 +73,7 @@ export default function HistoricalUsageChartToggle() {
                   checked={mode === "overflow"}
                   onChange={() => setMode("overflow")}
                 />
-                Overflows
+                Overflow count
               </label>
             </div>
           </div>
@@ -101,7 +99,6 @@ export default function HistoricalUsageChartToggle() {
               />
             ))}
         </div>
-      )}
-    </div>
-  );
-}
+      );
+    }
+

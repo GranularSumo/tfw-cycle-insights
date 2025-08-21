@@ -1,62 +1,117 @@
 import { useParams } from "react-router";
-import { useContext } from "react";
+import React, {useContext} from "react";
 import { StationsContext } from "../../contexts/StationsContext.js";
 import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
+import DonutChart from "../DonutChart/DonutChart.jsx";
 import "./StationViewLatestCount.css";
-import CircularGauge from "../StationGauge/CircularGauge.jsx";
+import StatsList from "../StatsList/StatsList.jsx";
+import TabContainer from "../TabContainer/TabContainer.jsx";
+import HistoricalUsageChartView from "../HistoricalChartView/HistoricalUsageChartToggle.jsx";
+import HistoricalUsageChartToggle from "../HistoricalChartView/HistoricalUsageChartToggle.jsx";
 
 export default function StationLatestCountView() {
   const { id } = useParams();
   const stationId = +id;
-  
+
   const {
     stations,
     loading: stationsLoading,
     error: stationsError,
   } = useContext(StationsContext);
-  
-  const { stationData } = useOverviewStream();
 
+  const { stationData } = useOverviewStream();
   const station = stations.find((s) => s.id === stationId);
   const usage = stationData.get(stationId);
 
   const lastUpdatedText = usage?.lastUpdated
-    ? new Date(usage.lastUpdated).toLocaleString()
-    : "–";
+      ? new Date(usage.lastUpdated).toLocaleString()
+      : "–";
 
-  // Show loading while stations are loading OR while station data is still being initialized
   if (stationsLoading) return <p>Loading…</p>;
   if (stationsError) return <p className="error">{stationsError}</p>;
   if (!station) return <p className="error">Station not found</p>;
-  
-  // Show loading if station data hasn't loaded yet (but we know the station exists)
   if (!usage) return <p>Loading station data…</p>;
 
-  return (
-    <div id="station-latest-count">
-      <h2>{station.name}</h2>
+  const current = Math.min(usage.currentCount, usage.capacity);
+  const remaining = Math.max(usage.capacity - usage.currentCount, 0);
+  const usageRate = usage.currentCount / usage.capacity;
 
-      <div className="circular-gauge">
-        <h3> Live Usage</h3>
-        <br />
-        <div className="gauge-box">
-          <CircularGauge usage={usage.usageRate} />
-          {usage.isOverCapacity && <p className="over">Over capacity!</p>}
-          <br />
+  let usageColor = "#fdd835";
+  if (usageRate >= 1) {
+    usageColor = "#f44336";
+  } else if (usageRate >= 0.75) {
+    usageColor = "#ff9800";
+  }
+
+  const donutData = [
+    { value: current, name: "Current", color: usageColor },
+    { value: remaining, name: "Remaining", color: "#e0e0e0" },
+  ];
+
+  const stationStatsData = [
+    {
+      label: "Total Spaces",
+      value: usage?.capacity?.toLocaleString() ?? "–",
+      className: "capacity-stat"
+    },
+    {
+      label: "Occupied Spaces",
+      value: usage?.currentCount?.toLocaleString() ?? "–",
+      className: usage?.overCapacity ? "over-capacity-stat" : "occupied-stat"
+    },
+    {
+      label: "Available Spaces",
+      value: remaining,
+      className: "available-stat"
+    }
+  ];
+
+
+  const liveStats = (
+      <div id="station-latest-count">
+        <h2>{station.name}</h2>
+
+        <div className="donut-wrapper">
+          <div className="donut-and-stats">
+            <div className="donut-area">
+              <DonutChart
+                  data={donutData}
+                  centerText={`${Math.round(usageRate * 100)}%`}
+                  tooltipFormatter="{b}: {c}"
+                  height="300px"
+              />
+              {usage.isOverCapacity && <p className="over">Over capacity!</p>}
+            </div>
+            <div className="live-info">
+              <StatsList stats={stationStatsData} />
+            </div>
+          </div>
         </div>
       </div>
+  );
 
-      <div className="live-info">
-        <p>
-          <strong>Capacity :</strong> {usage.capacity}
-        </p>
-        <p>
-          <strong>Current :</strong> {usage.currentCount}
-        </p>
-        <p>
-          <strong>Last&nbsp;Updated:</strong> {lastUpdatedText}
-        </p>
+  const historicalStats = (
+      <div id="historicalUsageChart">
+        <HistoricalUsageChartToggle />
       </div>
-    </div>
+  )
+
+  const tabs = [
+    {
+      label: "Live Data",
+      icon: "📊",
+      content: liveStats,
+    },
+    {
+      label: "Historical Data",
+      icon: "📅",
+      content: historicalStats,
+    }
+  ];
+
+  return (
+      <div className="stations-dashboard">
+        <TabContainer tabs={tabs} defaultTab={0} lastUpdate={lastUpdatedText} />
+      </div>
   );
 }
