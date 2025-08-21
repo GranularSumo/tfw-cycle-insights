@@ -3,6 +3,7 @@ package dream.team.tfwcycleinsights.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dream.team.tfwcycleinsights.dto.StationUsageDTO;
+import dream.team.tfwcycleinsights.dto.TimeGranularity;
 import dream.team.tfwcycleinsights.object.BicycleCount;
 import dream.team.tfwcycleinsights.object.Station;
 import dream.team.tfwcycleinsights.repository.BicycleCountRepository;
@@ -30,7 +31,6 @@ public class BicycleCountService {
     private final StationTotalRepository stationTotalRepository;
     private final ObjectMapper objectMapper;
     private final List<Integer> counts = new ArrayList<>();
-    private final Map<Integer, Boolean> lastState = new ConcurrentHashMap<>();
     final Map<Integer, Sinks.Many<String>> stationSinks =
             new ConcurrentHashMap<>();
 
@@ -84,6 +84,15 @@ public class BicycleCountService {
                                                   LocalDate end) {
         Station station = stationRepository.getStationById(stationId);
         return stationTotalRepository.getOverflowCounts(stationId, station.getCapacity(), start, end);
+    }
+
+    public Map<String, Integer> overflowFrequency(int stationId,
+                                                  LocalDate start,
+                                                  LocalDate end,
+                                                  TimeGranularity granularity) {
+        Station station = stationRepository.getStationById(stationId);
+        return stationTotalRepository.getOverflowCountsWithGranularity(stationId, 
+                station.getCapacity(), start, end, granularity);
     }
 
     public Map<String, Object> processBicycleCount(BicycleCount payload) {

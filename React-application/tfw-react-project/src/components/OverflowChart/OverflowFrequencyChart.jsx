@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import ReactECharts from "echarts-for-react";
 import { ENDPOINTS } from "../../api.js";
 
-export default function OverflowFrequencyChart({ stationId, start, end }) {
+export default function OverflowFrequencyChart({ stationId, start, end, granularity = "daily", onDateClick }) {
   const [dataset, setDataset] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!stationId) return;
-    const qs = new URLSearchParams({ start, end }).toString();
-    const url = `${ENDPOINTS.OVERFLOW_FREQUENCY(stationId)}?${qs}`;
+    const params = new URLSearchParams({ start, end });
+    if (granularity) params.append("granularity", granularity);
+    const url = `${ENDPOINTS.OVERFLOW_FREQUENCY(stationId)}?${params.toString()}`;
 
     setLoading(true);
     setError(null);
@@ -27,7 +28,7 @@ export default function OverflowFrequencyChart({ stationId, start, end }) {
         setError(e.message);
         setLoading(false);
       });
-  }, [stationId, start, end]);
+  }, [stationId, start, end, granularity]);
 
   if (loading) return <p>Loading chart…</p>;
   if (error) return <p className="error">{error}</p>;
@@ -40,14 +41,37 @@ export default function OverflowFrequencyChart({ stationId, start, end }) {
     return <div>No data available for the selected date range.</div>;
   }
 
+  const getChartTitle = () => {
+    const granularityText = {
+      "hourly": "Hourly", 
+      "daily": "Daily"
+    }[granularity] || "Daily";
+    return `${granularityText} Overflow Frequency`;
+  };
+
+  const getXAxisName = () => {
+    return granularity === "daily" ? "Date" : "Time";
+  };
+
+  const handleChartClick = (params) => {
+    if (granularity === "daily" && onDateClick && params.name) {
+      onDateClick(params.name, "overflow");
+    }
+  };
+
   // ECharts config
   const option = {
-    title: { text: "Overflow frequency", left: "center" },
-    tooltip: { trigger: "axis" },
+    title: { text: getChartTitle(), left: "center" },
+    tooltip: { 
+      trigger: "axis",
+      formatter: granularity === "daily" 
+        ? "{b}<br/>{a}: {c}<br/><em>Click to view hourly data</em>"
+        : undefined
+    },
     xAxis: {
       type: "category",
       data: dates,
-      name: "Date",
+      name: getXAxisName(),
       axisLabel: { rotate: 35 }, // tilt a bit for readability
     },
     yAxis: {type: "value", name: "Times over 100 %",
@@ -66,6 +90,7 @@ export default function OverflowFrequencyChart({ stationId, start, end }) {
         lineStyle: { color: "#e51313", width: 3 },
         itemStyle: { color: "#e51313" },
         barMaxWidth: 60, // Limits maximum bar width for better appearance
+        cursor: granularity === "daily" ? "pointer" : "default",
       },
     ],
     // grid: { top: 60, bottom: 80, left: 60, right: 20 },
@@ -76,6 +101,9 @@ export default function OverflowFrequencyChart({ stationId, start, end }) {
       option={option}
       style={{ width: "100%", height: 300 }}
       autoResize // ensures to re-draw when dates change
+      onEvents={{
+        click: handleChartClick
+      }}
     />
   );
 }

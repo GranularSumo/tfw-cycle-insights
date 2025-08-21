@@ -198,7 +198,7 @@ def generate_counts_for_timestamp(ts_local,
 
         per_cam = split_across_cameras(target_total, cams, rng)
 
-        result[st.id] = {cam_id: cnt for cam_id, cnt in zip(cams, per_cam)}
+        result[st.id] = dict(zip(cams, per_cam))
 
     return result
 

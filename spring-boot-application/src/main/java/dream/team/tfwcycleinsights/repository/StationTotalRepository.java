@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.repository;
 
+import dream.team.tfwcycleinsights.dto.TimeGranularity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -123,6 +124,86 @@ public class StationTotalRepository {
             Map<String, Integer> result = new LinkedHashMap<>();
             while (rs.next()) {
                 result.put(rs.getString("overflow_day"), rs.getInt("hits"));
+            }
+            return result;
+        }, stationId, startDate, endDate, capacity);
+    }
+    
+    public Map<String, Integer> getAveragesWithGranularity(int stationId, LocalDate start, LocalDate end, TimeGranularity granularity) {
+        String dateFormat = granularity.getMysqlDateFormat().replace("bcu.timestamp", "stu.timestamp");
+        String sql = """
+            SELECT %s as time_period, ROUND(AVG(stu.total_count)) as avg_count
+            FROM station_total_update stu
+            WHERE stu.station_id = ?
+              AND DATE(stu.timestamp) >= ?
+              AND DATE(stu.timestamp) <= ?
+            GROUP BY %s
+            ORDER BY %s
+            """.formatted(dateFormat, dateFormat, dateFormat);
+        
+        Date startDate = Date.valueOf(start);
+        Date endDate = Date.valueOf(end);
+        
+        return jdbc.query(sql, rs -> {
+            Map<String, Integer> result = new LinkedHashMap<>();
+            while (rs.next()) {
+                result.put(rs.getString("time_period"), rs.getInt("avg_count"));
+            }
+            return result;
+        }, stationId, startDate, endDate);
+    }
+    
+    public Map<String, Integer> getMaximumsWithGranularity(int stationId, LocalDate start, LocalDate end, TimeGranularity granularity) {
+        String dateFormat = granularity.getMysqlDateFormat().replace("bcu.timestamp", "stu.timestamp");
+        String sql = """
+            SELECT %s as time_period, MAX(stu.total_count) as max_count
+            FROM station_total_update stu
+            WHERE stu.station_id = ?
+              AND DATE(stu.timestamp) >= ?
+              AND DATE(stu.timestamp) <= ?
+            GROUP BY %s
+            ORDER BY %s
+            """.formatted(dateFormat, dateFormat, dateFormat);
+        
+        Date startDate = Date.valueOf(start);
+        Date endDate = Date.valueOf(end);
+        
+        return jdbc.query(sql, rs -> {
+            Map<String, Integer> result = new LinkedHashMap<>();
+            while (rs.next()) {
+                result.put(rs.getString("time_period"), rs.getInt("max_count"));
+            }
+            return result;
+        }, stationId, startDate, endDate);
+    }
+    
+    public Map<String, Integer> getOverflowCountsWithGranularity(int stationId, int capacity, 
+                                                                LocalDate start, LocalDate end,
+                                                                TimeGranularity granularity) {
+        String dateFormat = granularity.getMysqlDateFormat().replace("bcu.timestamp", "stu.timestamp");
+        String sql = """
+            SELECT time_period, COUNT(*) as hits
+            FROM (
+                SELECT DISTINCT
+                    %s AS time_period,
+                    HOUR(stu.timestamp),
+                    FLOOR(MINUTE(stu.timestamp) / 15)
+                FROM station_total_update stu
+                WHERE stu.station_id = ?
+                  AND DATE(stu.timestamp) BETWEEN ? AND ?
+                  AND stu.total_count > ?
+            ) overflow_events
+            GROUP BY time_period
+            ORDER BY time_period
+            """.formatted(dateFormat);
+        
+        Date startDate = Date.valueOf(start);
+        Date endDate = Date.valueOf(end);
+        
+        return jdbc.query(sql, rs -> {
+            Map<String, Integer> result = new LinkedHashMap<>();
+            while (rs.next()) {
+                result.put(rs.getString("time_period"), rs.getInt("hits"));
             }
             return result;
         }, stationId, startDate, endDate, capacity);

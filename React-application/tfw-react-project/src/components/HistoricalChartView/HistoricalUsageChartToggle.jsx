@@ -4,6 +4,7 @@ import HistoricalUsageChartView from "./HistoricalUsageChartView.jsx";
 import "./HistoricalUsageChartToggle.css";
 import OverflowFrequencyChart from "../OverflowChart/OverflowFrequencyChart.jsx";
 import MaxBicycleCountChart from "../MaxBicycleCountChart/MaxBicycleCountChart.jsx";
+import GranularView from "../DrillDownView/GranularView.jsx";
 // uses the DateTimeRangeFilter component (developed by 23080036) instead of the original two DatePickers
 import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFilter.jsx";
 
@@ -12,8 +13,10 @@ export default function HistoricalUsageChartToggle() {
   const stationId = Number(id);
   const [showHistorical, setShowHistorical] = useState(false);
   const [mode, setMode] = useState("avg");
+  const granularity = "daily";
   const [rangeDraft, setRangeDraft] = useState({ start: null, end: null });
   const [appliedDates, setAppliedDates] = useState({ start: "", end: "" });
+  const [drillDownData, setDrillDownData] = useState(null);
   // format to YYYY-MM-DD (like the previous toLocaleDateString('sv-SE'))
   const toYMD = (d) => d?.toLocaleDateString("sv-SE");
 
@@ -26,6 +29,17 @@ export default function HistoricalUsageChartToggle() {
       start: toYMD(rangeDraft.start),
       end: toYMD(rangeDraft.end),
     });
+  };
+
+  const handleDateClick = (selectedDate, chartMode) => {
+    setDrillDownData({
+      date: selectedDate,
+      mode: chartMode,
+    });
+  };
+
+  const closeTheGranularView = () => {
+    setDrillDownData(null);
   };
 
   return (
@@ -86,21 +100,36 @@ export default function HistoricalUsageChartToggle() {
                 stationId={stationId}
                 startDate={appliedDates.start}
                 endDate={appliedDates.end}
+                granularity={granularity}
+                onDateClick={handleDateClick}
               />
             ) : mode === "max" ? (
               <MaxBicycleCountChart
                 stationId={stationId}
                 startDate={appliedDates.start}
                 endDate={appliedDates.end}
+                granularity={granularity}
+                onDateClick={handleDateClick}
               />
             ) : (
               <OverflowFrequencyChart
                 stationId={stationId}
                 start={appliedDates.start}
                 end={appliedDates.end}
+                granularity={granularity}
+                onDateClick={handleDateClick}
               />
             ))}
         </div>
+      )}
+
+      {drillDownData && (
+        <GranularView
+          stationId={stationId}
+          selectedDate={drillDownData.date}
+          mode={drillDownData.mode}
+          onClose={closeTheGranularView}
+        />
       )}
     </div>
   );
