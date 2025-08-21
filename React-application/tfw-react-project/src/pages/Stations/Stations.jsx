@@ -9,7 +9,6 @@ export default function Stations() {
   return (
     <div id="station-details">
       <StationLatestCountView />
-      <HistoricalUsageChartToggle />
     </div>
   );
 }

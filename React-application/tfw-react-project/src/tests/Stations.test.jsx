@@ -16,8 +16,5 @@ describe("Stations page", () => {
   it("renders StationLatestCountView and HistoricalUsageChartToggle", () => {
     render(<Stations />);
     expect(screen.getByTestId("station-latest-count-view")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("historical-usage-chart-toggle"),
-    ).toBeInTheDocument();
   });
 });
