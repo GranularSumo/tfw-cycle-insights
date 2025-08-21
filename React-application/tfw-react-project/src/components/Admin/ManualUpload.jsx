@@ -248,8 +248,14 @@ function ManualUpload() {
         <div className="camera-section">
           <div className="section-header">
             <h3 className="section-title">Cameras</h3>
+            <button
+              onClick={() => handleModeSelect(null)}
+              className="cancel-button"
+              title="Return to entry method"
+            >
+            Cancel
+            </button>
           </div>
-          
           {cameras.length === 0 ? (
             <div className="no-cameras-message">
               <span>No cameras available for this station</span>
@@ -289,6 +295,13 @@ function ManualUpload() {
         <div ref={uploadSectionRef} className="camera-section">
           <div className="section-header">
             <h3 className="section-title">Manual Count Entry</h3>
+            <button
+                  onClick={() => handleModeSelect(null)}
+                  disabled={isProcessing}
+                  className="cancel-button"
+                >
+                  Cancel
+                </button>
           </div>
           
           {cameras.length === 0 ? (
@@ -348,13 +361,6 @@ function ManualUpload() {
                   className="add-button"
                 >
                   {isProcessing ? "Submitting" : "Submit Count"}
-                </button>
-                <button
-                  onClick={() => handleModeSelect(null)}
-                  disabled={isProcessing}
-                  className="cancel-button"
-                >
-                  Cancel
                 </button>
               </div>
             </div>
