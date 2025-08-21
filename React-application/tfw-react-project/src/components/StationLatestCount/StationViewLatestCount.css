@@ -3,6 +3,10 @@
   align-items: center;
 }
 
+h2 {
+  text-transform: uppercase;
+}
+
 .donut-area {
   flex: 0 0 300px; /* fixed donut size */
 }

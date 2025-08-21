@@ -1,10 +1,13 @@
 import { useParams } from "react-router";
-import {useContext, useMemo} from "react";
+import React, {useContext} from "react";
 import { StationsContext } from "../../contexts/StationsContext.js";
 import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 import DonutChart from "../DonutChart/DonutChart.jsx";
 import "./StationViewLatestCount.css";
 import StatsList from "../StatsList/StatsList.jsx";
+import TabContainer from "../TabContainer/TabContainer.jsx";
+import HistoricalUsageChartView from "../HistoricalChartView/HistoricalUsageChartToggle.jsx";
+import HistoricalUsageChartToggle from "../HistoricalChartView/HistoricalUsageChartToggle.jsx";
 
 export default function StationLatestCountView() {
   const { id } = useParams();
@@ -64,12 +67,11 @@ export default function StationLatestCountView() {
   ];
 
 
-  return (
+  const liveStats = (
       <div id="station-latest-count">
         <h2>{station.name}</h2>
 
         <div className="donut-wrapper">
-          <h3>Live Usage</h3>
           <div className="donut-and-stats">
             <div className="donut-area">
               <DonutChart
@@ -85,6 +87,31 @@ export default function StationLatestCountView() {
             </div>
           </div>
         </div>
+      </div>
+  );
+
+  const historicalStats = (
+      <div id="historicalUsageChart">
+        <HistoricalUsageChartToggle />
+      </div>
+  )
+
+  const tabs = [
+    {
+      label: "Live Data",
+      icon: "📊",
+      content: liveStats,
+    },
+    {
+      label: "Historical Data",
+      icon: "📅",
+      content: historicalStats,
+    }
+  ];
+
+  return (
+      <div className="stations-dashboard">
+        <TabContainer tabs={tabs} defaultTab={0} lastUpdate={lastUpdatedText} />
       </div>
   );
 }
