@@ -17,8 +17,15 @@ FREQ_MINUTES = 30
 BATCH_SIZE = 1000
 TIMEZONE = "Europe/London"
 MAX_UTILISATION = 1.2
-NOISE = 0.07
+NOISE = 0.15
 RANDOM_SEED = 42
+
+CAP_REF  = 39.0
+CAM_REF  = 2.0
+MIN_S    = 0.2
+MAX_S    = 1.0
+
+_day_intensity_cache = {}
 
 @dataclass
 class Station:
@@ -63,25 +70,54 @@ def asym_bell_curve(x, midpoint, sigma_left, sigma_right):
 
 
 def hourly_profile(hour, is_weekend):
+    base_value = 0.05
+    # when i was running the script before there were never really any zeros happening
+    # in the small stations, so this will hopefully spread the charts out a bit
+    # by making it so that the stations are 'closed' between 12am and 4am
+    if 0 <= hour <= 4:
+        return 0.0
+
     # gives weekend days a peak in the middle of the day with a long rolloff
     if is_weekend:
         peak_time = bell_curve(hour, 13, 3.5)
-        return 0.05 + 0.65 * peak_time
+        return base_value + 0.65 * peak_time
     # gives weekdays 3 smaller peaks throughout the day to try to make the data look like
     # there are rush hours
     else:
         morning_rush = asym_bell_curve(hour, 8, 0.8, 0.6)
         evening_rush = asym_bell_curve(hour, 17, 0.8, 1.5)
         lunchtime = bell_curve(hour, 12, 2.5) * 0.25
-        baseline = 0.03
 
-        return baseline + 0.75 * morning_rush + 0.65 * evening_rush  + lunchtime
+        return base_value + 0.75 * morning_rush + 0.65 * evening_rush  + lunchtime
+
+def day_intensity(d, station: Station, n_cams: int, rng):
+
+    key = (d.year, d.month, d.day, station.id)
+    if key in _day_intensity_cache:
+        return _day_intensity_cache[key]
+
+    cap = max(1, station.capacity)
+    cams = max(1, n_cams)
+
+    shape = max(-1.35, min(1.0, 0.25 + 12/(cap + 20.0)))
+    raw = float(rng.gamma(shape = shape, scale=1.0/0.7))
+
+    s_cap = CAP_REF / (CAP_REF + cap)
+    s_cam = CAM_REF / (CAM_REF + float(cams))
+    s = max(MIN_S, min(MAX_S, s_cap * s_cam))
+
+    di = 1.0 + s * (raw - 1.0)
+
+    di = max(0.00, min(1.8, di))
+
+    _day_intensity_cache[key] = di
+    return di
 
 def monthly_seasonality(month):
     # adds a small multiplier based on the month of the year, winter months are
     # less busy and summer months are more busy
     angle = 2 * math.pi * (month - 1) / 12
-    return 1.0 + 0.2 * math.cos(angle - math.pi / 2)
+    return 1.0 + 0.5 * math.cos(angle - math.pi / 2)
 
 
 def split_across_cameras(total, camera_ids, rng):
@@ -115,6 +151,7 @@ def generate_counts_for_timestamp(ts_local,
     is_weekend = ts_local.weekday() >= 5
     hour = ts_local.hour
     month = ts_local.month
+    d = ts_local.date()
 
     result = {}
     season = monthly_seasonality(month)
@@ -126,14 +163,23 @@ def generate_counts_for_timestamp(ts_local,
 
         base_rate = hourly_profile(hour, is_weekend)
 
-        rate = base_rate * season
+        di = day_intensity(d, st, len(cams), rng)
 
+        rate = base_rate * season * di
         rate = min(rate, 1.0) * max_utilization_scale
 
-        noise = rng.normal(loc=1.0, scale=noise_scale)
+        cap = max(1, st.capacity)
+        cams_count = max(1, len(cams))
+        s_cap = CAP_REF / (CAP_REF + cap)
+        s_cam = CAM_REF / (CAM_REF + float(cams_count))
+        s = max(0.18, min(1.0, s_cap * s_cam))
+
+        scaler = max(0.02, noise_scale * s)
+        noise = rng.normal(loc = 1.0, scale = scaler)
         rate = max(0.0, min(1.2, rate * noise))
 
-        target_total = int(round(st.capacity * rate))
+        lam = max(0.0, st.capacity * rate)
+        target_total = int(rng.poisson(lam))
 
         per_cam = split_across_cameras(target_total, cams, rng)
 
@@ -172,11 +218,9 @@ def main():
         print("ERROR: end must be after start")
         sys.exit(1)
 
-    # Inclusive start, exclusive end of day
     start_dt_local = datetime.combine(start_date, datetime.min.time()).replace(tzinfo=local_tz)
     end_dt_local = datetime.combine(end_date, datetime.min.time()).replace(tzinfo=local_tz)
 
-    # Connect
     conn = connect_mariadb(DB_HOST, PORT, USER, PASSWORD, DATABASE)
 
     stations, mapping = fetch_stations_and_cameras(conn)
@@ -185,22 +229,18 @@ def main():
         print("No stations found (check DB or --stations filter).")
         sys.exit(1)
 
-    # Prepare iteration
     step = timedelta(minutes = FREQ_MINUTES)
     last_by_camera = {}
     buffer = []
     station_totals_buffer = []
 
-    # Iterate timestamps
     ts = start_dt_local
     total_inserts = 0
     total_ticks = 0
 
     print(f"Seeding from {START_DATE} to {END_DATE} every {FREQ_MINUTES} minutes...")
     while ts < end_dt_local:
-        # Drop timezone -> naive local string for DB
         ts_naive = ts.replace(tzinfo=None)
-        # Compute station/camera counts
         per_station = generate_counts_for_timestamp(
             ts, stations, mapping, rng,
             max_utilization_scale=MAX_UTILISATION,
@@ -223,24 +263,22 @@ def main():
                 station_total = sum(last_by_camera.get(cam_id, 0) for cam_id in cam_map.keys())
                 station_totals_buffer.append((st_id, ts_naive.strftime("%Y-%m-%d %H:%M:%S.%f"), station_total))
 
-        # Flush in batches
         if len(buffer) >= BATCH_SIZE:
             bulk_insert_bcu(conn, buffer)
             total_inserts += len(buffer)
             buffer.clear()
-        
+
         if len(station_totals_buffer) >= BATCH_SIZE:
             bulk_insert_station_totals(conn, station_totals_buffer)
             station_totals_buffer.clear()
         total_ticks += 1
         ts += step
 
-    # Flush remaining
     if buffer:
         bulk_insert_bcu(conn, buffer)
         total_inserts += len(buffer)
         buffer.clear()
-    
+
     if station_totals_buffer:
         bulk_insert_station_totals(conn, station_totals_buffer)
         station_totals_buffer.clear()
