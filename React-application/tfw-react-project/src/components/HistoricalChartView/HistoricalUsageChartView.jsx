@@ -78,6 +78,36 @@ export default function HistoricalUsageChartView({
         ? "{b}<br/>{a}: {c}<br/><em>Click to view hourly data</em>"
         : undefined
     },
+    grid: {
+      left: "3%",
+      right: "4%",
+      bottom: labels.length > 7 ? "80px" : "60px", // More space when there are many data points
+      containLabel: true,
+    },
+    dataZoom: labels.length > 7 ? [
+      {
+        type: 'slider',
+        start: 0,
+        end: 100,
+        xAxisIndex: 0,
+        filterMode: 'filter',
+        height: 20,
+        bottom: 10,
+        backgroundColor: '#f8f9fa',
+        selectedDataBackground: {
+          lineStyle: { color: '#007bff' },
+          areaStyle: { color: '#007bff', opacity: 0.2 }
+        }
+      },
+      {
+        type: 'inside',
+        xAxisIndex: 0,
+        filterMode: 'filter',
+        zoomOnMouseWheel: true,
+        moveOnMouseMove: true,
+        moveOnMouseWheel: false
+      }
+    ] : undefined,
     xAxis: {
       type: "category",
       data: labels,
@@ -89,8 +119,17 @@ export default function HistoricalUsageChartView({
       name: "Avg Count", 
       type: "bar", 
       data: seriesData, 
-      barMaxWidth: 60,
+      barMaxWidth: labels.length > 20 ? 40 : 60, // Narrower bars for many data points
       cursor: granularity === "daily" ? "pointer" : "default",
+      emphasis: {
+        focus: 'series',
+        itemStyle: {
+          shadowBlur: 10,
+          shadowColor: 'rgba(0, 123, 255, 0.5)',
+          borderColor: '#007bff',
+          borderWidth: 2
+        }
+      },
     }],
   };
 
