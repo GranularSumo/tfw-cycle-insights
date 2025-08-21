@@ -361,7 +361,6 @@ def main():
                     camera_changes_this_tick = True
 
         # For each sensor, insert only on change
-        sensor_changes_this_tick = False
         for sensor_id, is_on in sensor_events.items():
             prev = last_by_sensor.get(sensor_id, None)
             if prev is None or prev != is_on:
