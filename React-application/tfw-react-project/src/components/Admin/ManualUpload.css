@@ -162,3 +162,25 @@
     color: #495057;
     font-size: 15px;
 }
+
+.entry-mode-selection {
+    display: flex;
+    gap: 20px;
+}
+
+.entry-mode-button:active {
+    background-color: lightblue;
+}
+
+.manual-entry-form .detection-action-buttons {
+    display: flex;
+    gap: 10px;
+    max-width: 350px;
+}
+
+.manual-entry-form .detection-action-buttons .add-button {
+    flex: initial;
+    min-width: 140px;
+}
+
+

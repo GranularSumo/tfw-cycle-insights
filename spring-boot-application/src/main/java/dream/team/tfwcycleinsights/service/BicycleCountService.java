@@ -2,6 +2,7 @@ package dream.team.tfwcycleinsights.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dream.team.tfwcycleinsights.dto.ManualCountDTO;
 import dream.team.tfwcycleinsights.dto.StationUsageDTO;
 import dream.team.tfwcycleinsights.dto.TimeGranularity;
 import dream.team.tfwcycleinsights.object.BicycleCount;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -138,5 +141,25 @@ public class BicycleCountService {
         } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
+    }
+
+    public Map<String, Object> processManualCount(ManualCountDTO request) {
+        BicycleCount bicycleCount = new BicycleCount();
+        bicycleCount.setCameraId(request.getCameraId());
+        bicycleCount.setCount(request.getCount());
+
+        if (request.getTimestamp() != null) {
+            try {
+                Instant instant = Instant.parse(request.getTimestamp());
+                bicycleCount.setTimestamp(Timestamp.from(instant));
+            } catch (Exception e) {
+                bicycleCount.setTimestamp(new Timestamp(System.currentTimeMillis()));
+            }
+        } else {
+            bicycleCount.setTimestamp(new Timestamp(System.currentTimeMillis()));
+        }
+
+        Map<String, Object> result = processBicycleCount(bicycleCount);
+        return result;
     }
 }

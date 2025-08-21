@@ -93,6 +93,47 @@
   background-color: darkred;
 }
 
+.station-selection-area {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.add-new-station-btn {
+  padding: 10px 20px;
+  background: transparent;
+  color: black;
+  border: 1px solid black;
+  border-radius: 4px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.add-new-station-btn:hover:not(:disabled) {
+  background-color: lightgreen;
+}
+
+.add-new-station-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cancel-button {
+  padding: 10px 20px;
+  background: #9ca3af;
+  color: white;
+  border: 1px solid black;
+  border-radius: 5px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background: #666;
+}
+
 /* Camera manager styles */
 .calibrate-button:hover:not(:disabled) {
   background-color: lightgreen;
