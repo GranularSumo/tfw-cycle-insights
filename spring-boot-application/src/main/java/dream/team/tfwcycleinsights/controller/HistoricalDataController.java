@@ -1,5 +1,6 @@
 package dream.team.tfwcycleinsights.controller;
 
+import dream.team.tfwcycleinsights.dto.TimeGranularity;
 import dream.team.tfwcycleinsights.service.HistoricalDataService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,9 +26,14 @@ public class HistoricalDataController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
-        return historicalDataService.getDailyAveragesByStation(id, start,
-                end);
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
+            @RequestParam(required = false, defaultValue = "daily")
+            String granularity) {
+
+        TimeGranularity timeGranularity =
+                TimeGranularity.fromString(granularity);
+        return historicalDataService.getDailyAveragesByStation(id, start, end,
+                timeGranularity);
     }
 
     @GetMapping("/stations/{id}/max-counts")
@@ -36,7 +42,38 @@ public class HistoricalDataController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
-        return historicalDataService.getMaxCountsByStation(id, start, end);
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
+            @RequestParam(required = false, defaultValue = "daily")
+            String granularity) {
+
+        TimeGranularity timeGranularity =
+                TimeGranularity.fromString(granularity);
+        return historicalDataService.getMaxCountsByStation(id, start, end,
+                timeGranularity);
+    }
+
+    /*
+     Dedicated endpoint for granular data analysis.
+     This gives a detailed breakdown by clicking on the charts' values.
+     */
+    @GetMapping("/stations/{id}/granular-data")
+    public Map<String, Integer> getGranularData(
+            @PathVariable int id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate date,
+            @RequestParam(defaultValue = "hourly") String granularity,
+            @RequestParam(defaultValue = "max") String metric) {
+
+        TimeGranularity timeGranularity =
+                TimeGranularity.fromString(granularity);
+
+        // For granular analysis, we typically look at a single day
+        return switch (metric.toLowerCase()) {
+            case "avg", "average" ->
+                    historicalDataService.getDailyAveragesByStation(
+                            id, date, date, timeGranularity);
+            default -> historicalDataService.getMaxCountsByStation(
+                    id, date, date, timeGranularity);
+        };
     }
 }
