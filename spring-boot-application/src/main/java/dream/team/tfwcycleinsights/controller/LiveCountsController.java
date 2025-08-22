@@ -34,12 +34,6 @@ public class LiveCountsController {
     private final Sinks.Many<LiveCountEventDTO> sink =
             Sinks.many().multicast().onBackpressureBuffer();
 
-    // Create a shared, cached flux to prevent subscription multiplication
-    private final Flux<LiveCountEventDTO> sharedEventStream =
-            sink.asFlux()
-                .doOnNext(dto -> System.out.println("→ [SSE] emitting overview event: " + dto))
-                .share(); // This ensures all subscribers share the same stream instance
-
     @PostMapping("/upload")
     public ResponseEntity<?> handleUpload(@RequestBody BicycleCount payload) {
         Map<String, Object> deltaEvent =
@@ -62,8 +56,11 @@ public class LiveCountsController {
     public Flux<ServerSentEvent<LiveCountEventDTO>> streamData() {
         Flux<LiveCountEventDTO> initialState = Flux.just(getCurrentInitialCount());
 
-        // Use the shared event stream instead of creating new subscriptions
-        Flux<LiveCountEventDTO> combined = Flux.concat(initialState, sharedEventStream)
+        // Create direct flux for each connection
+        Flux<LiveCountEventDTO> liveStream = sink.asFlux()
+                .doOnNext(dto -> System.out.println("→ [SSE] emitting overview event: " + dto));
+        
+        Flux<LiveCountEventDTO> combined = Flux.concat(initialState, liveStream)
                 .doOnSubscribe(s -> System.out.println("→ [SSE] overview subscriber connected"))
                 .doOnError(err -> System.err.println("→ [SSE] overview flux error: " + err.getMessage()))
                 .doOnCancel(() -> System.out.println("→ [SSE] overview subscriber cancelled"));
