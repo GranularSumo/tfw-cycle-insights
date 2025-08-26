@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, memo } from "react";
 import HistoricalUsageChartView from "./HistoricalUsageChartView.jsx";
 import "./HistoricalUsageChartToggle.css";
 import OverflowFrequencyChart from "../OverflowChart/OverflowFrequencyChart.jsx";
@@ -9,7 +9,7 @@ import GranularView from "../DrillDownView/GranularView.jsx";
 import DateTimeRangeFilter from "../Filters/DateTimeRangeFilter/dateTimeRangeFilter.jsx";
 import { StationsContext } from "../../contexts/StationsContext.js";
 
-export default function HistoricalUsageChartToggle() {
+function HistoricalUsageChartToggle() {
     const { id } = useParams();
     const stationId = Number(id);
     const { stations } = useContext(StationsContext);
@@ -137,3 +137,5 @@ export default function HistoricalUsageChartToggle() {
         </div>
     );
 }
+
+export default memo(HistoricalUsageChartToggle);

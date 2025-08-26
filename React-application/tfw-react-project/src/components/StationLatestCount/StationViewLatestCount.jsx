@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import React, {useContext} from "react";
+import React, {useContext, useMemo} from "react";
 import { StationsContext } from "../../contexts/StationsContext.js";
 import { useOverviewStream } from "../../hooks/useOverviewStream.jsx";
 import DonutChart from "../DonutChart/DonutChart.jsx";
@@ -68,7 +68,7 @@ export default function StationLatestCountView() {
   ];
 
 
-  const liveStats = (
+  const liveStats = useMemo(() => (
       <div id="station-latest-count">
         <h2>{station.name}</h2>
 
@@ -89,19 +89,19 @@ export default function StationLatestCountView() {
           </div>
         </div>
       </div>
-  );
+  ), [station.name, donutData, usageRate, usage.isOverCapacity, stationStatsData]);
 
-  const historicalStats = (
+  const historicalStats = useMemo(() => (
       <div id="historicalUsageChart">
         <HistoricalUsageChartToggle />
       </div>
-  )
+  ), []);
 
-  const sensorStats = (
+  const sensorStats = useMemo(() => (
       <div id="sensorStats">
         <Sensors/>
       </div>
-  )
+  ), []);
 
   const tabs = [
     {

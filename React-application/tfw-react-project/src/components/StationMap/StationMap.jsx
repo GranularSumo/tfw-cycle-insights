@@ -235,7 +235,7 @@ const StationMap = ({ hoveredUsageRange }) => {
         chartInstanceRef.current = null;
       }
     };
-  }, [navigate, stationsWithUsage, stationData, setHoveredStationId]);
+  }, [navigate]);
 
   // Update data only when stationsWithUsage changes
   useEffect(() => {
