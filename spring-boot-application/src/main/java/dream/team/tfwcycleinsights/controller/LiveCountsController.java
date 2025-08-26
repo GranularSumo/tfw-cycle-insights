@@ -59,7 +59,6 @@ public class LiveCountsController {
         // Create direct flux for each connection
         Flux<LiveCountEventDTO> liveStream = sink.asFlux()
                 .doOnNext(dto -> System.out.println("→ [SSE] emitting overview event: " + dto));
-        
         Flux<LiveCountEventDTO> combined = Flux.concat(initialState, liveStream)
                 .doOnSubscribe(s -> System.out.println("→ [SSE] overview subscriber connected"))
                 .doOnError(err -> System.err.println("→ [SSE] overview flux error: " + err.getMessage()))
