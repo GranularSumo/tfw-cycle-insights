@@ -235,6 +235,7 @@ const StationMap = ({ hoveredUsageRange }) => {
         chartInstanceRef.current = null;
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
   // Update data only when stationsWithUsage changes
