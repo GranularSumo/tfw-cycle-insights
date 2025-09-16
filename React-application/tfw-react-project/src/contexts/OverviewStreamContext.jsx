@@ -12,6 +12,7 @@ export function OverviewStreamProvider({ children }) {
   const [snapshotError, setSnapshotError] = useState(null);
   const [streamError, setStreamError] = useState(null);
   const [lastUpdate, setLastUpdate] = useState(null);
+  const [eventBuffer, setEventBuffer] = useState([]);
   
   const eventSourceRef = useRef(null);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -88,7 +89,6 @@ export function OverviewStreamProvider({ children }) {
 
   // SSE connection
   useEffect(() => {
-    if (!isInitialized) return;
 
     let isMounted = true;
 
@@ -102,47 +102,59 @@ export function OverviewStreamProvider({ children }) {
         setStreamError(null);
       };
 
+      const handleSSEEvent = (eventData) => {
+        const { stationId, count } = eventData;
+        
+        // Skip SSE initial events since we calculate from station data
+        if (stationId === null) {
+          return;
+        }
+
+        // Update occupied count
+        if (typeof count === "number") {
+          setLastUpdate(Date.now());
+        }
+        
+        // Update specific station data
+        if (stationId) {
+          setStationData((prevData) => {
+            const newData = new Map(prevData);
+            const existingStation = newData.get(stationId);
+            if (existingStation) {
+              const updatedCount = count;
+              const updatedUsageRate = existingStation.capacity > 0 ? updatedCount / existingStation.capacity : 0;
+              const updatedIsOverCapacity = existingStation.capacity > 0 && updatedCount >= existingStation.capacity;
+              
+              const updatedStation = {
+                ...existingStation,
+                currentCount: updatedCount,
+                usageRate: updatedUsageRate,
+                isOverCapacity: updatedIsOverCapacity,
+                lastUpdated: new Date().toISOString()
+              };
+              
+              newData.set(stationId, updatedStation);
+            }
+            const newTotal = Array.from(newData.values()).reduce((sum, station) => sum + station.currentCount, 0);
+            setOccupiedCount(newTotal);
+
+            return newData;
+          });
+        }
+      };
+
       es.onmessage = async (e) => {
         try {
-          const { stationId, count } = JSON.parse(e.data);
+          const eventData = JSON.parse(e.data);
           
           if (!isMounted) return;
 
-          // Skip SSE initial events since we calculate from station data
-          if (stationId === null) {
-            return;
-          }
-
-          // Update occupied count
-          if (typeof count === "number") {
-            setLastUpdate(Date.now());
-          }
-          
-          // Update specific station data
-          if (stationId) {
-            setStationData((prevData) => {
-              const newData = new Map(prevData);
-              const existingStation = newData.get(stationId);
-              if (existingStation) {
-                const updatedCount = count;
-                const updatedUsageRate = existingStation.capacity > 0 ? updatedCount / existingStation.capacity : 0;
-                const updatedIsOverCapacity = existingStation.capacity > 0 && updatedCount >= existingStation.capacity;
-                
-                const updatedStation = {
-                  ...existingStation,
-                  currentCount: updatedCount,
-                  usageRate: updatedUsageRate,
-                  isOverCapacity: updatedIsOverCapacity,
-                  lastUpdated: new Date().toISOString()
-                };
-                
-                newData.set(stationId, updatedStation);
-              }
-              const newTotal = Array.from(newData.values()).reduce((sum, station) => sum + station.currentCount, 0);
-              setOccupiedCount(newTotal);
-
-              return newData;
-            });
+          if (!isInitialized) {
+            // Buffer events during initialization
+            setEventBuffer(prev => [...prev, eventData]);
+          } else {
+            // Process events immediately if initialized
+            handleSSEEvent(eventData);
           }
         } catch (err) {
           console.error("Invalid SSE JSON", err);
@@ -169,6 +181,53 @@ export function OverviewStreamProvider({ children }) {
       console.log("SSE connection closed.");
     };
   }, [isInitialized]);
+
+  // Process buffered events after initialization
+  useEffect(() => {
+    if (isInitialized && eventBuffer.length > 0) {
+      eventBuffer.forEach(eventData => {
+        const { stationId, count } = eventData;
+        
+        // Skip SSE initial events since we calculate from station data
+        if (stationId === null) {
+          return;
+        }
+
+        // Update occupied count
+        if (typeof count === "number") {
+          setLastUpdate(Date.now());
+        }
+        
+        // Update specific station data
+        if (stationId) {
+          setStationData((prevData) => {
+            const newData = new Map(prevData);
+            const existingStation = newData.get(stationId);
+            if (existingStation) {
+              const updatedCount = count;
+              const updatedUsageRate = existingStation.capacity > 0 ? updatedCount / existingStation.capacity : 0;
+              const updatedIsOverCapacity = existingStation.capacity > 0 && updatedCount >= existingStation.capacity;
+              
+              const updatedStation = {
+                ...existingStation,
+                currentCount: updatedCount,
+                usageRate: updatedUsageRate,
+                isOverCapacity: updatedIsOverCapacity,
+                lastUpdated: new Date().toISOString()
+              };
+              
+              newData.set(stationId, updatedStation);
+            }
+            const newTotal = Array.from(newData.values()).reduce((sum, station) => sum + station.currentCount, 0);
+            setOccupiedCount(newTotal);
+
+            return newData;
+          });
+        }
+      });
+      setEventBuffer([]); // Clear buffer after processing
+    }
+  }, [isInitialized, eventBuffer]);
 
   const error = snapshotError || streamError;
   

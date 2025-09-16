@@ -67,6 +67,7 @@ Thumbs.db
 node_modules
 **/yolov8x.pt
 **/yolo11x.pt
+yolo*.pt
 rf-detr-base.pth
 rf-detr-large.pth
 

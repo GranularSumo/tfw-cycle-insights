@@ -1,13 +1,32 @@
-# TFW Dissertation Project
+# TfW Cycle Insights
 
-[![Pipeline Status](https://git.cardiff.ac.uk/c24023996/tfw-transport-information/badges/main/pipeline.svg)](https://git.cardiff.ac.uk/c24023996/tfw-transport-information/-/pipelines?page=1&scope=all&ref=main)
-[![coverage report](https://git.cardiff.ac.uk/c24023996/tfw-transport-information/badges/main/coverage.svg)](https://git.cardiff.ac.uk/c24023996/tfw-transport-information/-/commits/main) 
-[![Latest Release](https://git.cardiff.ac.uk/c24023996/tfw-transport-information/-/badges/release.svg)](https://git.cardiff.ac.uk/c24023996/tfw-transport-information/-/releases) 
+**A university group project for Transport for Wales (TfW)**
 
-## How to access the app:
+## Project Overview
 
-[Staging environment frontend](http://10.72.97.238)
+This was developed as a capstone project during my Software Engineering MSc at Cardiff University in collaboration with Transport for Wales. 
+The system provides bicycle counting and monitoring at train stations using YOLO (You Only Look Once) object detection models.
 
-[Production Server](http://10.72.99.61)
+### What it does:
+- **Real-time bicycle detection** using CCTV cameras and YOLO computer vision models
+- **Live dashboard** showing bicycle counts, station capacity, and usage trends
+- **Historical data analysis** with charts, reports, and CSV exports
+- **Admin interface** for managing stations, cameras, and system configuration
+- **Network simulation tools** for testing and development
 
-If you want to run the cctv simulator or sensor simulator aginst the server then you have change the BACKEND_URL in the config file for the cctv simulator, and the API_BASE in the sensor simulator to match this: `10.72.99.61` this is actually the frontend ip, I know it's weird but it works so just go with it.
+### Key Features:
+- Multi-service architecture (Spring Boot backend, React frontend, Python ML services)
+- Real-time data streaming with Server-Sent Events (SSE)
+- Interactive Transport for Wales route map
+- Camera calibration system for improved detection accuracy
+
+## Team Contributors
+
+This was a collaborative group project developed by a team of Software Engineering students at Cardiff University. All team members contributed to different aspects of the system.
+
+## Architecture
+
+- **Backend**: Spring Boot REST API with MariaDB database
+- **Frontend**: React SPA with real-time data updates
+- **ML Services**: Python FastAPI services for YOLO object detection
+- **Infrastructure**: Terraform for deployment automation
